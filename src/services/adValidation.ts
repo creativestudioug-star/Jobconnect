@@ -20,13 +20,34 @@ export const ALLOWED_AD_MIME_TYPES = [
 ] as const;
 
 export const AD_PLACEMENT_LABELS: Record<AdPlacement, string> = {
-  interstitial: 'Timed Pop-Up Overlay',
-  homepage_banner: 'Timed Pop-Up (Legacy Banner)',
-  sidebar: 'Timed Pop-Up (Legacy Sidebar)',
-  in_feed: 'Timed Pop-Up (Legacy In-Feed)',
-  sponsored_job: 'Timed Pop-Up (Sponsored)',
-  career_news: 'Timed Pop-Up (Career Advice)',
+  interstitial: 'Pop-Up Overlay (10s Countdown)',
+  homepage_banner: 'Banner Advertisement',
+  sidebar: 'Banner Advertisement (Sidebar)',
+  in_feed: 'Banner Advertisement (In-Feed)',
+  sponsored_job: 'Banner Advertisement (Sponsored)',
+  career_news: 'Banner Advertisement (Career Advice)',
 };
+
+export const AD_TYPE_OPTIONS: Array<{ value: 'interstitial' | 'homepage_banner'; label: string; hint: string }> = [
+  {
+    value: 'interstitial',
+    label: 'Popup Advertisement (10s Countdown)',
+    hint: 'Timed full-screen overlay with 10s close countdown',
+  },
+  {
+    value: 'homepage_banner',
+    label: 'Banner Advertisement (Inline)',
+    hint: 'Responsive sponsored banner displayed on public pages',
+  },
+];
+
+export function isPopupPlacement(placement?: AdPlacement): boolean {
+  return !placement || placement === 'interstitial';
+}
+
+export function getAdTypeLabel(placement?: AdPlacement): string {
+  return isPopupPlacement(placement) ? 'Popup (10s)' : 'Banner';
+}
 
 export const AD_DEVICE_LABELS: Record<AdDeviceTarget, string> = {
   both: 'Desktop & Mobile',
@@ -46,9 +67,9 @@ export const AD_TARGET_PAGE_LABELS: Record<AdTargetPage, string> = {
 };
 
 export const AD_PRIORITY_OPTIONS: Array<{ value: number; label: string; hint: string }> = [
-  { value: 10, label: 'High Priority', hint: 'Shown first in rotation' },
-  { value: 5, label: 'Normal Priority', hint: 'Standard campaign rotation' },
-  { value: 1, label: 'Low Priority', hint: 'Shown when higher tiers cap out' },
+  { value: 10, label: 'High Priority', hint: 'Shown first in sequential cycle' },
+  { value: 5, label: 'Normal Priority', hint: 'Standard sequential rotation' },
+  { value: 1, label: 'Low Priority', hint: 'Shown after higher priority ads' },
 ];
 
 export function getPriorityLabel(priority: number): string {
@@ -224,8 +245,9 @@ export function computeCtrPercent(impressions: number, clicks: number): string {
 }
 
 /**
- * Maps current SPA pathname to an eligible interstitial target page,
- * or returns `null` when the route is a restricted auth, checkout, or dashboard flow.
+ * Maps current SPA pathname to an eligible public target page,
+ * or returns `null` when the route is an authentication, registration, password reset,
+ * or protected dashboard/employer/seeker workflow.
  */
 export function resolveTargetPageFromPath(pathname: string): AdTargetPage | null {
   const clean = pathname.split('?')[0].replace(/\/+$/, '') || '/';
@@ -239,12 +261,16 @@ export function resolveTargetPageFromPath(pathname: string): AdTargetPage | null
     clean.startsWith('/dashboard') ||
     clean === '/wishlist' ||
     clean === '/profile' ||
-    clean === '/post-job'
+    clean === '/applications' ||
+    clean === '/post-job' ||
+    clean === '/manage-jobs' ||
+    clean === '/applicants' ||
+    clean === '/company-profile'
   ) {
     return null;
   }
 
-  if (clean === '/') return 'home';
+  if (clean === '/' || clean === '/home') return 'home';
   if (clean === '/jobs') return 'jobs';
   if (clean.startsWith('/jobs/')) return 'job_details';
   if (clean === '/companies' || clean.startsWith('/companies/')) return 'companies';
@@ -258,3 +284,79 @@ export function isAdEligibleForPage(ad: Advertisement, page: AdTargetPage): bool
   const targets = ad.targetPages && ad.targetPages.length > 0 ? ad.targetPages : ['all'];
   return targets.includes('all') || targets.includes(page);
 }
+
+/**
+ * Deterministic sequential round-robin selector.
+ * Ensures every active eligible advertisement displays in order (A -> B -> C -> A...)
+ * before repeating any advertisement in the cycle.
+ */
+export function selectNextSequentialAd(params: {
+  ads: Advertisement[];
+  page: AdTargetPage;
+  device: 'desktop' | 'mobile';
+  placementKind: 'popup' | 'banner';
+  shownCycleIds: string[];
+  lastShownAdId: string | null;
+  dailyCounts?: Record<string, number>;
+  now?: Date;
+}): {
+  ad: Advertisement | null;
+  nextShownCycleIds: string[];
+} {
+  const {
+    ads,
+    page,
+    device,
+    placementKind,
+    shownCycleIds,
+    lastShownAdId,
+    dailyCounts = {},
+    now = new Date(),
+  } = params;
+
+  const eligible = ads
+    .filter((ad) =>
+      placementKind === 'popup'
+        ? isPopupPlacement(ad.placement)
+        : !isPopupPlacement(ad.placement)
+    )
+    .filter((ad) => isAdCurrentlyActive(ad, now))
+    .filter((ad) => ad.deviceTarget === 'both' || ad.deviceTarget === device)
+    .filter((ad) => isAdEligibleForPage(ad, page))
+    .filter((ad) => (dailyCounts[ad.id] || 0) < (ad.maxImpressionsPerDay || 100))
+    .sort((a, b) => {
+      if (b.priority !== a.priority) return b.priority - a.priority;
+      const timeDiff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      if (!Number.isNaN(timeDiff) && timeDiff !== 0) return timeDiff;
+      return a.id.localeCompare(b.id);
+    });
+
+  if (eligible.length === 0) {
+    return { ad: null, nextShownCycleIds: [] };
+  }
+
+  const eligibleIds = new Set(eligible.map((item) => item.id));
+  const sanitizedShown = shownCycleIds.filter((id) => eligibleIds.has(id));
+  const unshown = eligible.filter((item) => !sanitizedShown.includes(item.id));
+
+  if (unshown.length > 0) {
+    const picked = unshown[0];
+    return {
+      ad: picked,
+      nextShownCycleIds: [...sanitizedShown, picked.id],
+    };
+  }
+
+  // All eligible ads in the current cycle have been shown once; start a fresh cycle
+  // avoiding repeating the immediately preceding ad back-to-back if >1 ads exist.
+  const picked =
+    eligible.length > 1 && lastShownAdId
+      ? eligible.find((item) => item.id !== lastShownAdId) || eligible[0]
+      : eligible[0];
+
+  return {
+    ad: picked,
+    nextShownCycleIds: [picked.id],
+  };
+}
+

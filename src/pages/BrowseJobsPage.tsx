@@ -19,6 +19,8 @@ import { EmploymentType, JobListing } from '../types/database';
 import { JobCard } from '../components/JobCard';
 import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
+import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
+import { BannerAdSlot } from '../components/BannerAdSlot';
 
 const EMPLOYMENT_TYPES: Array<'All' | EmploymentType> = [
   'All',
@@ -37,7 +39,9 @@ export const BrowseJobsPage: React.FC = () => {
 
   const [keyword, setKeyword] = useState(searchIntent.keyword || '');
   const [location, setLocation] = useState(searchIntent.location || 'All Locations');
-  const [category, setCategory] = useState(searchIntent.category || 'All');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    searchIntent.category && searchIntent.category !== 'All' ? [searchIntent.category] : []
+  );
   const [employmentType, setEmploymentType] = useState<'All' | EmploymentType>('All');
   const [minSalary, setMinSalary] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'recent' | 'salary'>('recent');
@@ -50,7 +54,9 @@ export const BrowseJobsPage: React.FC = () => {
     if (searchIntent.keyword || searchIntent.location || searchIntent.category) {
       if (searchIntent.keyword !== undefined) setKeyword(searchIntent.keyword);
       if (searchIntent.location) setLocation(searchIntent.location);
-      if (searchIntent.category) setCategory(searchIntent.category);
+      if (searchIntent.category && searchIntent.category !== 'All') {
+        setSelectedCategories([searchIntent.category]);
+      }
       setVisibleCount(PAGE_SIZE);
       setSearchIntent({});
     }
@@ -86,7 +92,9 @@ export const BrowseJobsPage: React.FC = () => {
           if (!haystack.includes(q)) return false;
         }
         if (location !== 'All Locations' && job.location !== location) return false;
-        if (category !== 'All' && job.category !== category) return false;
+        if (selectedCategories.length > 0 && !selectedCategories.includes(job.category)) {
+          return false;
+        }
         if (employmentType !== 'All' && job.employmentType !== employmentType) return false;
         if (minSalary > 0 && job.salaryMaxUgx < minSalary) return false;
         return true;
@@ -95,7 +103,16 @@ export const BrowseJobsPage: React.FC = () => {
         if (sortBy === 'salary') return b.salaryMaxUgx - a.salaryMaxUgx;
         return Number(b.featured) - Number(a.featured);
       });
-  }, [approvedJobs, companies, keyword, location, category, employmentType, minSalary, sortBy]);
+  }, [
+    approvedJobs,
+    companies,
+    keyword,
+    location,
+    selectedCategories,
+    employmentType,
+    minSalary,
+    sortBy,
+  ]);
 
   const visibleJobs = useMemo(
     () => filteredJobs.slice(0, visibleCount),
@@ -109,14 +126,14 @@ export const BrowseJobsPage: React.FC = () => {
   const hasActiveFilters =
     Boolean(keyword.trim()) ||
     location !== 'All Locations' ||
-    category !== 'All' ||
+    selectedCategories.length > 0 ||
     employmentType !== 'All' ||
     minSalary > 0;
 
   const clearFilters = () => {
     setKeyword('');
     setLocation('All Locations');
-    setCategory('All');
+    setSelectedCategories([]);
     setEmploymentType('All');
     setMinSalary(0);
     triggerBriefLoad();
@@ -275,22 +292,17 @@ export const BrowseJobsPage: React.FC = () => {
                   >
                     Sector / Category
                   </label>
-                  <select
+                  <JobCategoryDropdown
                     id="filter-category"
-                    value={category}
-                    onChange={(e) => {
-                      setCategory(e.target.value);
+                    options={JOB_CATEGORIES}
+                    selected={selectedCategories}
+                    onChange={(next) => {
+                      setSelectedCategories(next);
                       triggerBriefLoad();
                     }}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-[#00182D] bg-white focus:border-[#00182D] focus:outline-none"
-                  >
-                    <option value="All">All Categories ({approvedJobs.length})</option>
-                    {JOB_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat} ({categoryCounts[cat] || 0})
-                      </option>
-                    ))}
-                  </select>
+                    counts={categoryCounts}
+                    ariaLabel="Filter jobs by category"
+                  />
                 </div>
 
                 <div>
@@ -457,15 +469,19 @@ export const BrowseJobsPage: React.FC = () => {
                         {location} <X className="w-3 h-3" />
                       </button>
                     )}
-                    {category !== 'All' && (
+                    {selectedCategories.map((cat) => (
                       <button
+                        key={cat}
                         type="button"
-                        onClick={() => setCategory('All')}
+                        onClick={() => {
+                          setSelectedCategories((prev) => prev.filter((item) => item !== cat));
+                          triggerBriefLoad();
+                        }}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-semibold"
                       >
-                        {category} <X className="w-3 h-3" />
+                        {cat} <X className="w-3 h-3" />
                       </button>
-                    )}
+                    ))}
                     {employmentType !== 'All' && (
                       <button
                         type="button"
@@ -487,6 +503,8 @@ export const BrowseJobsPage: React.FC = () => {
                   </div>
                 )}
               </div>
+
+              <BannerAdSlot />
 
               {/* Job Listings */}
               {isFiltering || (dataLoading && jobs.length === 0) ? (
@@ -555,7 +573,7 @@ export const BrowseJobsPage: React.FC = () => {
                         key={cat}
                         type="button"
                         onClick={() => {
-                          setCategory(cat);
+                          setSelectedCategories([cat]);
                           triggerBriefLoad();
                         }}
                         className="bg-white rounded-xl border border-slate-200/90 hover:border-[#00182D] p-4 text-left flex items-center justify-between gap-3 transition-colors group"

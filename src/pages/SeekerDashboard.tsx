@@ -30,6 +30,11 @@ import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { JobCard } from '../components/JobCard';
 import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
+import {
+  JobCategoryDropdown,
+  parseCategoryList,
+  serializeCategoryList,
+} from '../components/JobCategoryDropdown';
 
 type ProfileStepId = 'info' | 'education' | 'experience' | 'skills';
 
@@ -391,10 +396,17 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
   const completion = useMemo(() => calculateProfileCompletion(seekerProfile), [seekerProfile]);
 
-  const suggestedSkills = useMemo(
-    () => SUGGESTED_SKILLS_BY_SECTOR[preferredCategory] || SUGGESTED_SKILLS_BY_SECTOR.default,
-    [preferredCategory]
-  );
+  const suggestedSkills = useMemo(() => {
+    const selectedCats = parseCategoryList(preferredCategory);
+    if (selectedCats.length === 0) return SUGGESTED_SKILLS_BY_SECTOR.default;
+    const merged = new Set<string>();
+    for (const cat of selectedCats) {
+      for (const skill of SUGGESTED_SKILLS_BY_SECTOR[cat] || SUGGESTED_SKILLS_BY_SECTOR.default) {
+        merged.add(skill);
+      }
+    }
+    return Array.from(merged);
+  }, [preferredCategory]);
 
   const myApplications = useMemo(
     () => applications.filter((a) => a.seekerId === seekerProfile.id),
@@ -408,10 +420,11 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
   const recommendedJobs = useMemo(() => {
     const approved = jobs.filter((j) => j.approvalStatus === 'approved');
+    const seekerCats = parseCategoryList(seekerProfile.preferredCategory);
     return approved
       .filter(
         (j) =>
-          j.category === seekerProfile.preferredCategory ||
+          seekerCats.includes(j.category) ||
           j.location === seekerProfile.location ||
           seekerProfile.skills.some(
             (s) =>
@@ -1377,20 +1390,16 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       htmlFor="seeker-sector"
                       className="block text-xs font-semibold text-slate-700 mb-1"
                     >
-                      Preferred Sector <span className="text-slate-400 font-normal">(Optional)</span>
+                      Preferred Job Categories{' '}
+                      <span className="text-slate-400 font-normal">(Optional)</span>
                     </label>
-                    <select
+                    <JobCategoryDropdown
                       id="seeker-sector"
-                      value={preferredCategory}
-                      onChange={(e) => setPreferredCategory(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
-                    >
-                      {JOB_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
+                      options={JOB_CATEGORIES}
+                      selected={parseCategoryList(preferredCategory)}
+                      onChange={(next) => setPreferredCategory(serializeCategoryList(next))}
+                      ariaLabel="Preferred job categories"
+                    />
                   </div>
                 </div>
 
@@ -2051,7 +2060,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               {/* Suggested Skills */}
               <div>
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  Suggested Skills for {preferredCategory}
+                  Suggested Skills for {preferredCategory || 'Your Profile'}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {suggestedSkills.map((suggested) => {
@@ -2155,7 +2164,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
           <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold text-[#102A43]">
-                Recommended for {seekerProfile.preferredCategory}
+                Recommended for {seekerProfile.preferredCategory || 'Your Profile'}
               </h2>
               <p className="text-sm text-slate-600">
                 Matched using your skills, preferred industry, and Ugandan location.
@@ -2364,18 +2373,19 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-              <select
-                value={alertCategory}
-                onChange={(e) => setAlertCategory(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              <label
+                htmlFor="alert-categories"
+                className="block text-xs font-semibold text-slate-600 mb-1"
               >
-                {JOB_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                Job Categories
+              </label>
+              <JobCategoryDropdown
+                id="alert-categories"
+                options={JOB_CATEGORIES}
+                selected={parseCategoryList(alertCategory)}
+                onChange={(next) => setAlertCategory(serializeCategoryList(next))}
+                ariaLabel="Alert job categories"
+              />
             </div>
             <button
               type="submit"

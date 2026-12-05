@@ -7,20 +7,20 @@ import {
   adService,
 } from '../services/adService';
 import {
-  isAdCurrentlyActive,
-  isAdEligibleForPage,
   resolveTargetPageFromPath,
+  selectNextSequentialAd,
 } from '../services/adValidation';
 import { AdDisplaySettings, AdTargetPage, Advertisement } from '../types/database';
 import { InterstitialAdModal } from './InterstitialAdModal';
 
-const SESSION_STORAGE_KEY = 'jobconnect_interstitial_session_v1';
+const SESSION_STORAGE_KEY = 'jobconnect_interstitial_session_v2';
 const DAILY_CAPS_STORAGE_KEY = 'jobconnect_interstitial_daily_v1';
 
 interface AdSessionState {
   activeElapsedMs: number;
   hasShownFirstAd: boolean;
   lastShownAdId: string | null;
+  shownCycleIds: string[];
   lastClosedAt: number;
 }
 
@@ -37,31 +37,32 @@ function getTodayDateKey(): string {
   return `${y}-${m}-${d}`;
 }
 
+function defaultSessionState(): AdSessionState {
+  return {
+    activeElapsedMs: 0,
+    hasShownFirstAd: false,
+    lastShownAdId: null,
+    shownCycleIds: [],
+    lastClosedAt: 0,
+  };
+}
+
 function readSessionState(): AdSessionState {
   try {
     const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) {
-      return {
-        activeElapsedMs: 0,
-        hasShownFirstAd: false,
-        lastShownAdId: null,
-        lastClosedAt: 0,
-      };
-    }
+    if (!raw) return defaultSessionState();
     const parsed = JSON.parse(raw) as Partial<AdSessionState>;
     return {
       activeElapsedMs: Number(parsed.activeElapsedMs ?? 0) || 0,
       hasShownFirstAd: Boolean(parsed.hasShownFirstAd),
       lastShownAdId: typeof parsed.lastShownAdId === 'string' ? parsed.lastShownAdId : null,
+      shownCycleIds: Array.isArray(parsed.shownCycleIds)
+        ? parsed.shownCycleIds.filter((x): x is string => typeof x === 'string')
+        : [],
       lastClosedAt: Number(parsed.lastClosedAt ?? 0) || 0,
     };
   } catch {
-    return {
-      activeElapsedMs: 0,
-      hasShownFirstAd: false,
-      lastShownAdId: null,
-      lastClosedAt: 0,
-    };
+    return defaultSessionState();
   }
 }
 
@@ -116,7 +117,7 @@ function isAnyBlockingModalOpen(): boolean {
 }
 
 export const InterstitialAdManager: React.FC = () => {
-  const { currentPath } = useApp();
+  const { currentPath, currentUser } = useApp();
 
   const [device, setDevice] = useState<'desktop' | 'mobile'>(() =>
     typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop'
@@ -126,16 +127,21 @@ export const InterstitialAdManager: React.FC = () => {
   const [activeAd, setActiveAd] = useState<Advertisement | null>(null);
 
   const sessionRef = useRef<AdSessionState>(
-    typeof window !== 'undefined'
-      ? readSessionState()
-      : { activeElapsedMs: 0, hasShownFirstAd: false, lastShownAdId: null, lastClosedAt: 0 }
+    typeof window !== 'undefined' ? readSessionState() : defaultSessionState()
   );
   const lastInputAtRef = useRef<number>(0);
   const lastBlockingModalAtRef = useRef<number>(0);
   const lastRestrictedAtRef = useRef<number>(0);
   const lastTickAtRef = useRef<number>(Date.now());
   const activeAdRef = useRef<Advertisement | null>(null);
-  const targetPageRef = useRef<AdTargetPage | null>(resolveTargetPageFromPath(currentPath));
+
+  const cleanRoute = currentPath.split('?')[0].replace(/\/+$/, '') || '/';
+  const isAuthLandingView = !currentUser && cleanRoute === '/';
+  const currentTargetPage: AdTargetPage | null = isAuthLandingView
+    ? null
+    : resolveTargetPageFromPath(currentPath);
+
+  const targetPageRef = useRef<AdTargetPage | null>(currentTargetPage);
   const currentPathRef = useRef<string>(currentPath);
   const adsRef = useRef<Advertisement[]>(ads);
   const settingsRef = useRef<AdDisplaySettings>(settings);
@@ -146,8 +152,6 @@ export const InterstitialAdManager: React.FC = () => {
   settingsRef.current = settings;
   deviceRef.current = device;
   currentPathRef.current = currentPath;
-
-  const currentTargetPage = resolveTargetPageFromPath(currentPath);
   targetPageRef.current = currentTargetPage;
 
   // Track responsive breakpoint
@@ -177,7 +181,7 @@ export const InterstitialAdManager: React.FC = () => {
     };
   }, []);
 
-  // Load settings & eligible ads from Supabase
+  // Load settings & eligible popup ads from Supabase
   const loadCampaignData = useCallback(async () => {
     const [loadedSettings, loadedAds] = await Promise.all([
       adService.fetchAdSettings(),
@@ -188,21 +192,23 @@ export const InterstitialAdManager: React.FC = () => {
   }, [device]);
 
   useEffect(() => {
-    loadCampaignData();
+    void loadCampaignData();
 
     const handleAdsChange = () => {
       void loadCampaignData();
     };
     window.addEventListener(ADS_UPDATED_EVENT, handleAdsChange);
     window.addEventListener(AD_SETTINGS_UPDATED_EVENT, handleAdsChange);
+    window.addEventListener('focus', handleAdsChange);
 
     const refreshInterval = window.setInterval(() => {
       void loadCampaignData();
-    }, 60000);
+    }, 30000);
 
     return () => {
       window.removeEventListener(ADS_UPDATED_EVENT, handleAdsChange);
       window.removeEventListener(AD_SETTINGS_UPDATED_EVENT, handleAdsChange);
+      window.removeEventListener('focus', handleAdsChange);
       window.clearInterval(refreshInterval);
     };
   }, [loadCampaignData]);
@@ -223,32 +229,18 @@ export const InterstitialAdManager: React.FC = () => {
     }
   }, [currentTargetPage]);
 
-  const selectEligibleAd = useCallback(
-    (page: AdTargetPage): Advertisement | null => {
-      const now = new Date();
-      const dailyCounts = readDailyCounts();
-      const activeDevice = deviceRef.current;
-
-      const eligible = adsRef.current
-        .filter((ad) => isAdCurrentlyActive(ad, now))
-        .filter((ad) => ad.deviceTarget === 'both' || ad.deviceTarget === activeDevice)
-        .filter((ad) => isAdEligibleForPage(ad, page))
-        .filter((ad) => (dailyCounts[ad.id] || 0) < ad.maxImpressionsPerDay)
-        .sort((a, b) => {
-          if (b.priority !== a.priority) return b.priority - a.priority;
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        });
-
-      if (eligible.length === 0) return null;
-
-      // Prevent showing the exact same ad back-to-back when alternatives exist
-      const lastId = sessionRef.current.lastShownAdId;
-      if (eligible.length > 1 && lastId) {
-        const nonRepeating = eligible.find((ad) => ad.id !== lastId);
-        if (nonRepeating) return nonRepeating;
-      }
-
-      return eligible[0];
+  const pickNextAd = useCallback(
+    (page: AdTargetPage): { ad: Advertisement | null; nextShownCycleIds: string[] } => {
+      return selectNextSequentialAd({
+        ads: adsRef.current,
+        page,
+        device: deviceRef.current,
+        placementKind: 'popup',
+        shownCycleIds: sessionRef.current.shownCycleIds,
+        lastShownAdId: sessionRef.current.lastShownAdId,
+        dailyCounts: readDailyCounts(),
+        now: new Date(),
+      });
     },
     []
   );
@@ -276,8 +268,7 @@ export const InterstitialAdManager: React.FC = () => {
         return;
       }
 
-      const modalOpen = isAnyBlockingModalOpen();
-      if (modalOpen) {
+      if (isAnyBlockingModalOpen()) {
         lastBlockingModalAtRef.current = nowMs;
         return;
       }
@@ -302,19 +293,20 @@ export const InterstitialAdManager: React.FC = () => {
       if (nowMs - lastBlockingModalAtRef.current < 5000) return;
       if (nowMs - lastRestrictedAtRef.current < 5000) return;
 
-      // Also guard against rapid post-close trigger
+      // Guard against rapid post-close trigger
       if (sessionRef.current.lastClosedAt > 0 && nowMs - sessionRef.current.lastClosedAt < 5000) {
         return;
       }
 
-      const candidate = selectEligibleAd(page);
+      const { ad: candidate, nextShownCycleIds } = pickNextAd(page);
       if (!candidate) return;
 
-      // Show single interstitial modal & record impression reliably
+      // Show single interstitial modal & advance sequential round-robin cycle
       sessionRef.current = {
         activeElapsedMs: 0,
         hasShownFirstAd: true,
         lastShownAdId: candidate.id,
+        shownCycleIds: nextShownCycleIds,
         lastClosedAt: sessionRef.current.lastClosedAt,
       };
       writeSessionState(sessionRef.current);
@@ -333,7 +325,7 @@ export const InterstitialAdManager: React.FC = () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.clearInterval(interval);
     };
-  }, [selectEligibleAd]);
+  }, [pickNextAd]);
 
   const handleClose = useCallback(() => {
     setActiveAd(null);
@@ -370,3 +362,4 @@ export const InterstitialAdManager: React.FC = () => {
     <InterstitialAdModal ad={activeAd} onClose={handleClose} onCtaClick={handleCtaClick} />
   );
 };
+

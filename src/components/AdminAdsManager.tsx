@@ -23,6 +23,7 @@ import {
   AdDeviceTarget,
   AdDisplaySettings,
   AdMediaType,
+  AdPlacement,
   AdStatus,
   AdTargetPage,
   Advertisement,
@@ -32,10 +33,13 @@ import {
   AD_DEVICE_LABELS,
   AD_PRIORITY_OPTIONS,
   AD_TARGET_PAGE_LABELS,
+  AD_TYPE_OPTIONS,
   computeCtrPercent,
+  getAdTypeLabel,
   getPriorityLabel,
   isAdCurrentlyActive,
   isAdExpired,
+  isPopupPlacement,
   validateAdDisplaySettings,
   validateAdMediaFile,
   validateAdSchedule,
@@ -43,6 +47,7 @@ import {
 } from '../services/adValidation';
 import { useApp } from '../context/AppContext';
 import { InterstitialAdCard } from './InterstitialAdModal';
+import { BannerAdCard } from './BannerAdSlot';
 import { CAREER_BANNER_IMAGE_URL } from '../data/constants';
 
 function toDatetimeLocalValue(iso: string): string {
@@ -90,6 +95,7 @@ export const AdminAdsManager: React.FC = () => {
     'all' | 'active' | 'paused' | 'expired' | 'archived' | 'draft'
   >('all');
   const [mediaFilter, setMediaFilter] = useState<'all' | AdMediaType>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'popup' | 'banner'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Form / Editor state
@@ -103,6 +109,7 @@ export const AdminAdsManager: React.FC = () => {
   const [imageUrl, setImageUrl] = useState('');
   const [imageStoragePath, setImageStoragePath] = useState<string | undefined>(undefined);
   const [mediaType, setMediaType] = useState<AdMediaType>('image');
+  const [placement, setPlacement] = useState<AdPlacement>('interstitial');
   const [deviceTarget, setDeviceTarget] = useState<AdDeviceTarget>('both');
   const [priority, setPriority] = useState<number>(5);
   const [maxImpressionsPerDay, setMaxImpressionsPerDay] = useState<number>(3);
@@ -150,6 +157,7 @@ export const AdminAdsManager: React.FC = () => {
     setImageUrl('');
     setImageStoragePath(undefined);
     setMediaType('image');
+    setPlacement('interstitial');
     setDeviceTarget('both');
     setPriority(5);
     setMaxImpressionsPerDay(3);
@@ -175,6 +183,7 @@ export const AdminAdsManager: React.FC = () => {
     setImageUrl(ad.imageUrl);
     setImageStoragePath(ad.imageStoragePath);
     setMediaType(ad.mediaType || 'image');
+    setPlacement(isPopupPlacement(ad.placement) ? 'interstitial' : 'homepage_banner');
     setDeviceTarget(ad.deviceTarget);
     setPriority(ad.priority ?? 5);
     setMaxImpressionsPerDay(ad.maxImpressionsPerDay ?? 3);
@@ -314,7 +323,7 @@ export const AdminAdsManager: React.FC = () => {
         priority,
         maxImpressionsPerDay: Math.round(maxImpressionsPerDay),
         targetPages: targetPages.length > 0 ? targetPages : (['all'] as AdTargetPage[]),
-        placement: 'interstitial' as const,
+        placement,
         deviceTarget,
         status,
         startsAt: new Date(startsAt).toISOString(),
@@ -323,10 +332,15 @@ export const AdminAdsManager: React.FC = () => {
 
       if (editingId) {
         await adService.updateAd(editingId, payload);
-        pushToast('Advertisement updated', 'Interstitial campaign changes saved.');
+        pushToast('Advertisement updated', 'Campaign changes are now live.');
       } else {
         await adService.createAd(payload);
-        pushToast('Advertisement created', 'Campaign added to timed pop-up rotation.');
+        pushToast(
+          'Advertisement created',
+          isPopupPlacement(placement)
+            ? 'Campaign added to timed pop-up sequential rotation.'
+            : 'Banner campaign published to public placements.'
+        );
       }
 
       await loadAds();
@@ -429,20 +443,22 @@ export const AdminAdsManager: React.FC = () => {
         return false;
       }
       if (mediaFilter !== 'all' && ad.mediaType !== mediaFilter) return false;
+      if (typeFilter === 'popup' && !isPopupPlacement(ad.placement)) return false;
+      if (typeFilter === 'banner' && isPopupPlacement(ad.placement)) return false;
       if (q && !`${ad.advertiserName} ${ad.title} ${ad.description}`.toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [ads, statusFilter, mediaFilter, searchQuery]);
+  }, [ads, statusFilter, mediaFilter, typeFilter, searchQuery]);
 
   const previewAdModel: Advertisement = {
     id: editingId || 'preview',
     advertiserName: advertiserName || 'Advertiser Name',
-    title: title || 'Your Interstitial Headline Appears Here',
+    title: title || 'Your Advertisement Headline Appears Here',
     description:
       description ||
-      'Preview your timed pop-up creative, Sponsored disclosure, and CTA button before publishing live.',
+      'Preview your advertisement creative, Sponsored disclosure, and full-card destination link before publishing live.',
     ctaLabel: ctaLabel || 'Learn More',
     destinationUrl: destinationUrl || 'https://jobconnect.ug',
     imageUrl: imageUrl || CAREER_BANNER_IMAGE_URL,
@@ -450,7 +466,7 @@ export const AdminAdsManager: React.FC = () => {
     priority,
     maxImpressionsPerDay,
     targetPages,
-    placement: 'interstitial',
+    placement,
     deviceTarget,
     status,
     startsAt: startsAt || new Date().toISOString(),
@@ -719,7 +735,23 @@ export const AdminAdsManager: React.FC = () => {
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
             {/* Left: Form */}
             <form onSubmit={handleSaveAd} className="xl:col-span-7 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Advertisement Type
+                  </label>
+                  <select
+                    value={isPopupPlacement(placement) ? 'interstitial' : 'homepage_banner'}
+                    onChange={(e) => setPlacement(e.target.value as AdPlacement)}
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                  >
+                    {AD_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Advertiser Name
@@ -999,11 +1031,11 @@ export const AdminAdsManager: React.FC = () => {
               </div>
             </form>
 
-            {/* Right: Live Pop-Up Modal Preview */}
+            {/* Right: Live Preview */}
             <div className="xl:col-span-5 bg-[#F4F7FA] rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#102A43] uppercase tracking-wider">
-                  Live Pop-Up Overlay Preview
+                  {isPopupPlacement(placement) ? 'Live Pop-Up Overlay Preview' : 'Live Banner Preview'}
                 </span>
                 <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
                   <button
@@ -1036,10 +1068,14 @@ export const AdminAdsManager: React.FC = () => {
               <div className="rounded-xl bg-[#102A43]/75 p-4 sm:p-6 flex items-center justify-center">
                 <div
                   className={`mx-auto transition-all w-full ${
-                    previewDevice === 'mobile' ? 'max-w-[320px]' : 'max-w-[440px]'
+                    previewDevice === 'mobile' ? 'max-w-[320px]' : 'max-w-[460px]'
                   }`}
                 >
-                  <InterstitialAdCard ad={previewAdModel} isPreview />
+                  {isPopupPlacement(placement) ? (
+                    <InterstitialAdCard ad={previewAdModel} isPreview />
+                  ) : (
+                    <BannerAdCard ad={previewAdModel} isPreview />
+                  )}
                 </div>
               </div>
 
@@ -1072,6 +1108,15 @@ export const AdminAdsManager: React.FC = () => {
           placeholder="Search advertiser, headline, or description..."
           className="flex-1 rounded-lg border border-slate-200 px-3.5 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
         />
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value as 'all' | 'popup' | 'banner')}
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white md:w-44"
+        >
+          <option value="all">All Ad Types</option>
+          <option value="popup">Popup (10s)</option>
+          <option value="banner">Banner Ads</option>
+        </select>
         <select
           value={mediaFilter}
           onChange={(e) => setMediaFilter(e.target.value as 'all' | AdMediaType)}
@@ -1148,7 +1193,7 @@ export const AdminAdsManager: React.FC = () => {
                         <div className="min-w-0">
                           <p className="font-semibold text-sm text-[#102A43] truncate">{ad.title}</p>
                           <p className="text-xs text-slate-500 truncate">
-                            {ad.advertiserName} · {AD_DEVICE_LABELS[ad.deviceTarget]}
+                            {ad.advertiserName} · {getAdTypeLabel(ad.placement)} · {AD_DEVICE_LABELS[ad.deviceTarget]}
                           </p>
                         </div>
                       </div>
@@ -1283,7 +1328,7 @@ export const AdminAdsManager: React.FC = () => {
                                 {ad.title}
                               </p>
                               <p className="text-xs text-slate-500 truncate max-w-[220px]">
-                                {ad.advertiserName} · {ad.mediaType === 'video' ? 'Video' : 'Image'}
+                                {ad.advertiserName} · {getAdTypeLabel(ad.placement)} · {ad.mediaType === 'video' ? 'Video' : 'Image'}
                               </p>
                             </div>
                           </div>

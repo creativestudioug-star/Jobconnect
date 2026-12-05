@@ -26,13 +26,15 @@ import { JobCard } from '../components/JobCard';
 import { ResilientImage } from '../components/ResilientImage';
 import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
+import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
+import { BannerAdSlot } from '../components/BannerAdSlot';
 
 export const HomePage: React.FC = () => {
   const { jobs, companies, dataLoading, dataError, navigate, setSearchIntent } = useApp();
 
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState('All Locations');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedType, setSelectedType] = useState<string>('All');
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
 
@@ -52,13 +54,15 @@ export const HomePage: React.FC = () => {
   const displayedJobs = useMemo(() => {
     return approvedJobs
       .filter((job) => {
-        if (selectedCategory !== 'All' && job.category !== selectedCategory) return false;
+        if (selectedCategories.length > 0 && !selectedCategories.includes(job.category)) {
+          return false;
+        }
         if (selectedType !== 'All' && job.employmentType !== selectedType) return false;
         return true;
       })
       .sort((a, b) => Number(b.featured) - Number(a.featured))
       .slice(0, 8);
-  }, [approvedJobs, selectedCategory, selectedType]);
+  }, [approvedJobs, selectedCategories, selectedType]);
 
   const featuredCompanies = useMemo(() => {
     return [...companies]
@@ -264,15 +268,15 @@ export const HomePage: React.FC = () => {
             {/* Job Categories Sidebar */}
             <aside className="lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-20">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5">
-                <div className="flex items-center justify-between mb-3.5">
+                <div className="flex items-center justify-between mb-3">
                   <h3 className="font-display text-base font-bold text-[#00182D] flex items-center gap-2">
                     <SlidersHorizontal className="w-4 h-4 text-[#047857]" />
                     Job Categories
                   </h3>
-                  {selectedCategory !== 'All' && (
+                  {selectedCategories.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => setSelectedCategory('All')}
+                      onClick={() => setSelectedCategories([])}
                       className="text-xs font-semibold text-[#047857] hover:underline"
                     >
                       Reset
@@ -280,43 +284,13 @@ export const HomePage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory('All')}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
-                      selectedCategory === 'All'
-                        ? 'bg-[#00182D] text-white font-semibold'
-                        : 'text-slate-700 hover:bg-[#EAF0F4]'
-                    }`}
-                  >
-                    <span>All Categories</span>
-                    <span className="font-mono text-xs tabular-nums opacity-80">
-                      {approvedJobs.length}
-                    </span>
-                  </button>
-
-                  {JOB_CATEGORIES.map((category) => {
-                    const isActive = selectedCategory === category;
-                    return (
-                      <button
-                        key={category}
-                        type="button"
-                        onClick={() => setSelectedCategory(category)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
-                          isActive
-                            ? 'bg-[#00182D] text-white font-semibold'
-                            : 'text-slate-700 hover:bg-[#EAF0F4]'
-                        }`}
-                      >
-                        <span className="truncate pr-2">{category}</span>
-                        <span className="font-mono text-xs tabular-nums opacity-80 shrink-0">
-                          {categoryCounts[category] || 0}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <JobCategoryDropdown
+                  options={JOB_CATEGORIES}
+                  selected={selectedCategories}
+                  onChange={setSelectedCategories}
+                  counts={categoryCounts}
+                  ariaLabel="Filter featured vacancies by job category"
+                />
 
                 <div className="mt-5 pt-4 border-t border-slate-100">
                   <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5">
@@ -372,6 +346,7 @@ export const HomePage: React.FC = () => {
 
             {/* Featured Job Listings Grid */}
             <div className="lg:col-span-8 xl:col-span-9 space-y-5">
+              <BannerAdSlot />
               {dataLoading && jobs.length === 0 ? (
                 <div
                   className="grid grid-cols-1 md:grid-cols-2 gap-4"
@@ -412,11 +387,11 @@ export const HomePage: React.FC = () => {
                           : 'Clear your category or employment type selection to view all active openings.'}
                       </p>
                     </div>
-                    {selectedCategory !== 'All' || selectedType !== 'All' ? (
+                    {selectedCategories.length > 0 || selectedType !== 'All' ? (
                       <button
                         type="button"
                         onClick={() => {
-                          setSelectedCategory('All');
+                          setSelectedCategories([]);
                           setSelectedType('All');
                         }}
                         className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-sm font-semibold whitespace-nowrap shrink-0"

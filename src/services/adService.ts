@@ -268,6 +268,7 @@ export const adService = {
     const now = new Date();
     const nowIso = now.toISOString();
 
+    let isLegacy = false;
     let { data, error } = await supabase
       .from(SUPABASE_TABLES.advertisements)
       .select('*')
@@ -276,9 +277,10 @@ export const adService = {
       .gt('expires_at', nowIso)
       .in('device_target', ['both', device])
       .order('priority', { ascending: false })
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: true });
 
     if (error && isLegacyAdSchemaError(error)) {
+      isLegacy = true;
       const fallback = await supabase
         .from(SUPABASE_TABLES.advertisements)
         .select('*')
@@ -286,7 +288,7 @@ export const adService = {
         .lte('starts_at', nowIso)
         .gt('expires_at', nowIso)
         .in('device_target', ['both', device])
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: true });
       data = fallback.data;
       error = fallback.error;
     }
@@ -297,7 +299,47 @@ export const adService = {
 
     return ((data || []) as SupabaseAdRow[])
       .map(mapRowToAd)
-      .filter((ad) => isAdCurrentlyActive(ad, now));
+      .filter((ad) => isAdCurrentlyActive(ad, now))
+      .filter((ad) => isLegacy || ad.placement === 'interstitial');
+  },
+
+  async fetchActiveBannerAds(device: 'desktop' | 'mobile'): Promise<Advertisement[]> {
+    if (!supabase) return [];
+    const now = new Date();
+    const nowIso = now.toISOString();
+
+    let { data, error } = await supabase
+      .from(SUPABASE_TABLES.advertisements)
+      .select('*')
+      .eq('status', 'active')
+      .lte('starts_at', nowIso)
+      .gt('expires_at', nowIso)
+      .in('device_target', ['both', device])
+      .neq('placement', 'interstitial')
+      .order('priority', { ascending: false })
+      .order('created_at', { ascending: true });
+
+    if (error && isLegacyAdSchemaError(error)) {
+      const fallback = await supabase
+        .from(SUPABASE_TABLES.advertisements)
+        .select('*')
+        .eq('status', 'active')
+        .lte('starts_at', nowIso)
+        .gt('expires_at', nowIso)
+        .in('device_target', ['both', device])
+        .order('created_at', { ascending: true });
+      data = fallback.data;
+      error = fallback.error;
+    }
+
+    if (error) {
+      return [];
+    }
+
+    return ((data || []) as SupabaseAdRow[])
+      .map(mapRowToAd)
+      .filter((ad) => isAdCurrentlyActive(ad, now))
+      .filter((ad) => ad.placement !== 'interstitial');
   },
 
   async fetchAnalyticsEvents(limit = 500): Promise<AdAnalyticsEvent[]> {

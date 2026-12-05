@@ -36,13 +36,16 @@ import {
   mapProfileRowToUser,
 } from '../services/authService';
 import { supabaseDataService } from '../services/supabaseDataService';
+import {
+  MAX_VISIBLE_TOASTS,
+  TOAST_DURATIONS_MS,
+  ToastMessage,
+  ToastOptions,
+  ToastTone,
+} from '../services/toastConfig';
 
-export interface ToastMessage {
-  id: string;
-  title: string;
-  description?: string;
-  tone: 'success' | 'info' | 'error';
-}
+export type { ToastMessage, ToastOptions, ToastTone };
+export { MAX_VISIBLE_TOASTS, TOAST_DURATIONS_MS };
 
 export interface SearchQueryParams {
   keyword?: string;
@@ -208,7 +211,12 @@ interface AppContextValue {
   markNotificationRead: (id: string) => Promise<void>;
   markAllNotificationsRead: () => Promise<void>;
   toasts: ToastMessage[];
-  pushToast: (title: string, description?: string, tone?: ToastMessage['tone']) => void;
+  pushToast: (
+    title: string,
+    description?: string,
+    tone?: ToastTone,
+    options?: ToastOptions
+  ) => void;
   dismissToast: (id: string) => void;
 }
 
@@ -259,6 +267,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const hadSessionRef = useRef(false);
   const explicitLogoutRef = useRef(false);
+  const toastTimersRef = useRef<Map<string, number>>(new Map());
 
   const navigate = useCallback((path: string) => {
     const currentFull = `${window.location.pathname}${window.location.search}`;
@@ -269,20 +278,86 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+  const clearToastTimer = useCallback((id: string) => {
+    const existingTimer = toastTimersRef.current.get(id);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+      toastTimersRef.current.delete(id);
+    }
   }, []);
 
-  const pushToast = useCallback(
-    (title: string, description?: string, tone: ToastMessage['tone'] = 'success') => {
-      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setToasts((prev) => [...prev, { id, title, description, tone }]);
-      window.setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4500);
+  const dismissToast = useCallback(
+    (id: string) => {
+      clearToastTimer(id);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
     },
-    []
+    [clearToastTimer]
   );
+
+  const pushToast = useCallback(
+    (
+      title: string,
+      description?: string,
+      tone: ToastTone = 'success',
+      options?: ToastOptions
+    ) => {
+      const cleanTitle = title.trim();
+      const cleanDesc = description?.trim() || undefined;
+      const persistent = Boolean(options?.persistent);
+      const durationMs = options?.durationMs ?? TOAST_DURATIONS_MS[tone];
+      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const now = Date.now();
+
+      setToasts((prev) => {
+        // Prevent identical duplicate notifications from stacking; move refreshed toast to top
+        const filtered = prev.filter((item) => {
+          const isDuplicate =
+            item.tone === tone &&
+            item.title === cleanTitle &&
+            (item.description || undefined) === cleanDesc;
+          if (isDuplicate) {
+            clearToastTimer(item.id);
+          }
+          return !isDuplicate;
+        });
+
+        const nextList: ToastMessage[] = [
+          { id, title: cleanTitle, description: cleanDesc, tone, persistent, createdAt: now },
+          ...filtered,
+        ];
+
+        // Cap visible stack cleanly so mobile and desktop viewports never get flooded
+        if (nextList.length > MAX_VISIBLE_TOASTS) {
+          const dropped = nextList.slice(MAX_VISIBLE_TOASTS);
+          for (const item of dropped) {
+            clearToastTimer(item.id);
+          }
+          return nextList.slice(0, MAX_VISIBLE_TOASTS);
+        }
+
+        return nextList;
+      });
+
+      if (!persistent) {
+        const timerId = window.setTimeout(() => {
+          toastTimersRef.current.delete(id);
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, durationMs);
+        toastTimersRef.current.set(id, timerId);
+      }
+    },
+    [clearToastTimer]
+  );
+
+  useEffect(() => {
+    const timersMap = toastTimersRef.current;
+    return () => {
+      for (const timerId of timersMap.values()) {
+        window.clearTimeout(timerId);
+      }
+      timersMap.clear();
+    };
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -540,7 +615,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setProfileRow(row);
           await loadWorkspaceForProfile(row);
         }
-        pushToast(`Welcome back, ${res.user.fullName}`, 'Signed in securely.');
+        pushToast(
+          `Welcome back, ${res.user.fullName}!`,
+          'Good to see you on JobConnect.',
+          'welcome'
+        );
       }
       return res;
     },
