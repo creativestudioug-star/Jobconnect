@@ -1124,159 +1124,281 @@ export const AdminAdsManager: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
-                <tr>
-                  <th className="px-5 py-3">Campaign</th>
-                  <th className="px-4 py-3">Priority & Rules</th>
-                  <th className="px-4 py-3">Schedule</th>
-                  <th className="px-4 py-3 text-right">Impressions</th>
-                  <th className="px-4 py-3 text-right">Clicks / CTR</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredAds.map((ad) => {
-                  const expired = isAdExpired(ad);
-                  const live = isAdCurrentlyActive(ad);
-
-                  return (
-                    <tr key={ad.id} className="hover:bg-slate-50/70">
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3 min-w-[220px]">
-                          {ad.mediaType === 'video' ? (
-                            <div className="w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 shrink-0">
-                              <Film className="w-4 h-4 text-[#08A66A]" />
-                            </div>
-                          ) : (
-                            <img
-                              src={ad.imageUrl}
-                              alt={ad.title}
-                              className="w-12 h-9 rounded-md object-cover border border-slate-200 shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <p className="font-semibold text-[#102A43] truncate max-w-[220px]">
-                              {ad.title}
-                            </p>
-                            <p className="text-xs text-slate-500 truncate max-w-[220px]">
-                              {ad.advertiserName} · {ad.mediaType === 'video' ? 'Video' : 'Image'}
-                            </p>
+          <>
+            {/* Mobile Stacked Campaign Cards */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredAds.map((ad) => {
+                const expired = isAdExpired(ad);
+                const live = isAdCurrentlyActive(ad);
+                return (
+                  <div key={ad.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {ad.mediaType === 'video' ? (
+                          <div className="w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 shrink-0">
+                            <Film className="w-4 h-4 text-[#08A66A]" />
                           </div>
+                        ) : (
+                          <img
+                            src={ad.imageUrl}
+                            alt={ad.title}
+                            className="w-12 h-9 rounded-md object-cover border border-slate-200 shrink-0"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-[#102A43] truncate">{ad.title}</p>
+                          <p className="text-xs text-slate-500 truncate">
+                            {ad.advertiserName} · {AD_DEVICE_LABELS[ad.deviceTarget]}
+                          </p>
                         </div>
-                      </td>
-                      <td className="px-4 py-4 text-xs text-slate-700 whitespace-nowrap">
-                        <p className="font-semibold text-[#102A43]">
-                          {getPriorityLabel(ad.priority)} · Max {ad.maxImpressionsPerDay}/day
+                      </div>
+                      {expired ? (
+                        <span className="text-xs font-semibold text-red-600 shrink-0">Expired</span>
+                      ) : live ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A] shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Active
+                        </span>
+                      ) : (
+                        <span className="text-xs font-semibold capitalize text-amber-700 shrink-0">
+                          {ad.status}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#F4F7FA] p-2.5 text-center text-xs tabular-nums">
+                      <div>
+                        <p className="text-[10px] text-slate-500">Views</p>
+                        <p className="font-bold text-[#102A43]">
+                          {ad.impressionsCount.toLocaleString()}
                         </p>
-                        <p className="text-slate-500 mt-0.5">
-                          {AD_DEVICE_LABELS[ad.deviceTarget]} ·{' '}
-                          {ad.targetPages.includes('all')
-                            ? 'All public pages'
-                            : `${ad.targetPages.length} ${ad.targetPages.length === 1 ? 'page' : 'pages'}`}
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-500">Clicks</p>
+                        <p className="font-bold text-[#102A43]">
+                          {ad.clicksCount.toLocaleString()}
                         </p>
-                      </td>
-                      <td className="px-4 py-4 text-xs text-slate-600 tabular-nums whitespace-nowrap">
-                        <p>Start: {new Date(ad.startsAt).toLocaleDateString()}</p>
-                        <p className={expired ? 'text-red-600 font-semibold' : ''}>
-                          End: {new Date(ad.expiresAt).toLocaleDateString()}
-                        </p>
-                      </td>
-                      <td className="px-4 py-4 text-right font-semibold text-[#102A43] tabular-nums">
-                        {ad.impressionsCount.toLocaleString()}
-                      </td>
-                      <td className="px-4 py-4 text-right text-xs tabular-nums whitespace-nowrap">
-                        <p className="font-semibold text-[#102A43]">
-                          {ad.clicksCount.toLocaleString()} clicks
-                        </p>
-                        <p className="text-[#08A66A] font-semibold">
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-500">CTR</p>
+                        <p className="font-bold text-[#08A66A]">
                           {computeCtrPercent(ad.impressionsCount, ad.clicksCount)}
                         </p>
-                      </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        {expired ? (
-                          <span className="text-xs font-semibold text-red-600">Expired</span>
-                        ) : live ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A]">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Active
-                          </span>
-                        ) : (
-                          <span className="text-xs font-semibold capitalize text-amber-700">
-                            {ad.status}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          {ad.status === 'active' ? (
-                            <button
-                              type="button"
-                              onClick={() => handleStatusChange(ad, 'paused')}
-                              title="Pause advertisement"
-                              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-amber-700 hover:bg-amber-50"
-                            >
-                              <PauseCircle className="w-4 h-4" />
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleStatusChange(ad, 'active')}
-                              title="Activate advertisement"
-                              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#08A66A] hover:bg-[#EAF8F2]"
-                            >
-                              <PlayCircle className="w-4 h-4" />
-                            </button>
-                          )}
+                      </div>
+                    </div>
 
-                          {ad.status !== 'archived' && (
-                            <button
-                              type="button"
-                              onClick={() => handleStatusChange(ad, 'archived')}
-                              title="Archive advertisement"
-                              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#102A43] hover:bg-slate-100"
-                            >
-                              <Archive className="w-4 h-4" />
-                            </button>
-                          )}
-
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-500 tabular-nums">
+                        Ends {new Date(ad.expiresAt).toLocaleDateString()}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {ad.status === 'active' ? (
                           <button
                             type="button"
-                            onClick={() => openEditForm(ad)}
-                            title="Edit advertisement"
-                            className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#102A43] hover:bg-slate-100"
+                            onClick={() => handleStatusChange(ad, 'paused')}
+                            title="Pause advertisement"
+                            className="p-2 rounded-md border border-slate-200 text-slate-600 hover:text-amber-700 hover:bg-amber-50 min-h-[38px] min-w-[38px] flex items-center justify-center"
                           >
-                            <Edit3 className="w-4 h-4" />
+                            <PauseCircle className="w-4 h-4" />
                           </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(ad, 'active')}
+                            title="Activate advertisement"
+                            className="p-2 rounded-md border border-slate-200 text-slate-600 hover:text-[#08A66A] hover:bg-[#EAF8F2] min-h-[38px] min-w-[38px] flex items-center justify-center"
+                          >
+                            <PlayCircle className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(ad)}
+                          title="Edit advertisement"
+                          className="p-2 rounded-md border border-slate-200 text-slate-600 hover:text-[#102A43] hover:bg-slate-100 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        {confirmDeleteId === ad.id ? (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAd(ad)}
+                            className="px-2.5 py-1.5 rounded-md bg-red-600 text-white text-xs font-semibold min-h-[38px]"
+                          >
+                            Confirm
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(ad.id)}
+                            title="Delete advertisement"
+                            className="p-2 rounded-md border border-slate-200 text-slate-600 hover:text-red-600 hover:bg-red-50 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
 
-                          {confirmDeleteId === ad.id ? (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteAd(ad)}
-                              className="px-2.5 py-1 rounded-md bg-red-600 text-white text-xs font-semibold"
-                            >
-                              Confirm
-                            </button>
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th className="px-5 py-3">Campaign</th>
+                    <th className="px-4 py-3">Priority & Rules</th>
+                    <th className="px-4 py-3">Schedule</th>
+                    <th className="px-4 py-3 text-right">Impressions</th>
+                    <th className="px-4 py-3 text-right">Clicks / CTR</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredAds.map((ad) => {
+                    const expired = isAdExpired(ad);
+                    const live = isAdCurrentlyActive(ad);
+
+                    return (
+                      <tr key={ad.id} className="hover:bg-slate-50/70">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3 min-w-[220px]">
+                            {ad.mediaType === 'video' ? (
+                              <div className="w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 shrink-0">
+                                <Film className="w-4 h-4 text-[#08A66A]" />
+                              </div>
+                            ) : (
+                              <img
+                                src={ad.imageUrl}
+                                alt={ad.title}
+                                className="w-12 h-9 rounded-md object-cover border border-slate-200 shrink-0"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <p className="font-semibold text-[#102A43] truncate max-w-[220px]">
+                                {ad.title}
+                              </p>
+                              <p className="text-xs text-slate-500 truncate max-w-[220px]">
+                                {ad.advertiserName} · {ad.mediaType === 'video' ? 'Video' : 'Image'}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-4 text-xs text-slate-700 whitespace-nowrap">
+                          <p className="font-semibold text-[#102A43]">
+                            {getPriorityLabel(ad.priority)} · Max {ad.maxImpressionsPerDay}/day
+                          </p>
+                          <p className="text-slate-500 mt-0.5">
+                            {AD_DEVICE_LABELS[ad.deviceTarget]} ·{' '}
+                            {ad.targetPages.includes('all')
+                              ? 'All public pages'
+                              : `${ad.targetPages.length} ${ad.targetPages.length === 1 ? 'page' : 'pages'}`}
+                          </p>
+                        </td>
+                        <td className="px-4 py-4 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                          <p>Start: {new Date(ad.startsAt).toLocaleDateString()}</p>
+                          <p className={expired ? 'text-red-600 font-semibold' : ''}>
+                            End: {new Date(ad.expiresAt).toLocaleDateString()}
+                          </p>
+                        </td>
+                        <td className="px-4 py-4 text-right font-semibold text-[#102A43] tabular-nums">
+                          {ad.impressionsCount.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-4 text-right text-xs tabular-nums whitespace-nowrap">
+                          <p className="font-semibold text-[#102A43]">
+                            {ad.clicksCount.toLocaleString()} clicks
+                          </p>
+                          <p className="text-[#08A66A] font-semibold">
+                            {computeCtrPercent(ad.impressionsCount, ad.clicksCount)}
+                          </p>
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap">
+                          {expired ? (
+                            <span className="text-xs font-semibold text-red-600">Expired</span>
+                          ) : live ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A]">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Active
+                            </span>
                           ) : (
+                            <span className="text-xs font-semibold capitalize text-amber-700">
+                              {ad.status}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-5 py-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            {ad.status === 'active' ? (
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(ad, 'paused')}
+                                title="Pause advertisement"
+                                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-amber-700 hover:bg-amber-50"
+                              >
+                                <PauseCircle className="w-4 h-4" />
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(ad, 'active')}
+                                title="Activate advertisement"
+                                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#08A66A] hover:bg-[#EAF8F2]"
+                              >
+                                <PlayCircle className="w-4 h-4" />
+                              </button>
+                            )}
+
+                            {ad.status !== 'archived' && (
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(ad, 'archived')}
+                                title="Archive advertisement"
+                                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#102A43] hover:bg-slate-100"
+                              >
+                                <Archive className="w-4 h-4" />
+                              </button>
+                            )}
+
                             <button
                               type="button"
-                              onClick={() => setConfirmDeleteId(ad.id)}
-                              title="Delete advertisement"
-                              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-red-600 hover:bg-red-50"
+                              onClick={() => openEditForm(ad)}
+                              title="Edit advertisement"
+                              className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#102A43] hover:bg-slate-100"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Edit3 className="w-4 h-4" />
                             </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+
+                            {confirmDeleteId === ad.id ? (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteAd(ad)}
+                                className="px-2.5 py-1 rounded-md bg-red-600 text-white text-xs font-semibold"
+                              >
+                                Confirm
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(ad.id)}
+                                title="Delete advertisement"
+                                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-red-600 hover:bg-red-50"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

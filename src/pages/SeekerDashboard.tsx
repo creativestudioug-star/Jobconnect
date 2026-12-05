@@ -1,9 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   Bell,
   Bookmark,
   Briefcase,
   Camera,
+  Check,
   CheckCircle2,
   Clock,
   FileText,
@@ -27,6 +30,136 @@ import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { JobCard } from '../components/JobCard';
 import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
+
+type ProfileStepId = 'info' | 'education' | 'experience' | 'skills';
+
+const PROFILE_STEPS: Array<{
+  id: ProfileStepId;
+  stepNum: number;
+  shortLabel: string;
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'info', stepNum: 1, shortLabel: 'Info', title: 'Personal Information', icon: User },
+  {
+    id: 'education',
+    stepNum: 2,
+    shortLabel: 'Education',
+    title: 'Education',
+    icon: GraduationCap,
+  },
+  {
+    id: 'experience',
+    stepNum: 3,
+    shortLabel: 'Experience',
+    title: 'Work Experience',
+    icon: Briefcase,
+  },
+  { id: 'skills', stepNum: 4, shortLabel: 'Skills', title: 'Skills', icon: Wrench },
+];
+
+const SUGGESTED_SKILLS_BY_SECTOR: Record<string, string[]> = {
+  'Engineering & IT': [
+    'TypeScript',
+    'React',
+    'SQL',
+    'Python',
+    'Cloud Infrastructure',
+    'REST APIs',
+  ],
+  'Finance & Accounting': [
+    'Financial Modeling',
+    'IFRS Reporting',
+    'Excel & Power BI',
+    'Audit & Compliance',
+    'QuickBooks',
+    'Credit Risk Analysis',
+  ],
+  'Telecoms & Networks': [
+    'Network Operations',
+    'Fiber Infrastructure',
+    'LTE / 5G Optimization',
+    'Customer Retention',
+    'Project Management',
+    'SLA Reporting',
+  ],
+  default: [
+    'Project Management',
+    'Data Analysis',
+    'Stakeholder Communication',
+    'Microsoft Excel',
+    'Report Writing',
+    'Leadership',
+  ],
+};
+
+const EMPLOYMENT_TYPE_OPTIONS = [
+  'Full-time',
+  'Part-time',
+  'Contract',
+  'Internship',
+  'Self-employed',
+];
+
+interface ProfileDraftState {
+  activeStep: ProfileStepId;
+  fullName?: string;
+  phone?: string;
+  location?: string;
+  preferredCategory?: string;
+  headline?: string;
+  bio?: string;
+  eduInstitution: string;
+  eduQualification: string;
+  eduCourse: string;
+  eduStartYear: string;
+  eduCompletionYear: string;
+  eduCurrentlyStudying: boolean;
+  expTitle: string;
+  expCompany: string;
+  expEmploymentType: string;
+  expStartDate: string;
+  expEndDate: string;
+  expCurrentlyWorking: boolean;
+  expDescription: string;
+}
+
+const DEFAULT_DRAFT: ProfileDraftState = {
+  activeStep: 'info',
+  eduInstitution: '',
+  eduQualification: '',
+  eduCourse: '',
+  eduStartYear: '',
+  eduCompletionYear: '',
+  eduCurrentlyStudying: false,
+  expTitle: '',
+  expCompany: '',
+  expEmploymentType: 'Full-time',
+  expStartDate: '',
+  expEndDate: '',
+  expCurrentlyWorking: false,
+  expDescription: '',
+};
+
+function readProfileDraft(userId: string): ProfileDraftState | null {
+  if (!userId || typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(`jobconnect_profile_draft_${userId}`);
+    if (!raw) return null;
+    return { ...DEFAULT_DRAFT, ...JSON.parse(raw) };
+  } catch {
+    return null;
+  }
+}
+
+function writeProfileDraft(userId: string, draft: ProfileDraftState): void {
+  if (!userId || typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(`jobconnect_profile_draft_${userId}`, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 const STATUS_META: Record<
   ApplicationStatus,
@@ -95,48 +228,153 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
   } = useApp();
 
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [profileSubTab, setProfileSubTab] = useState<'info' | 'education' | 'experience' | 'skills'>('info');
+  const [profileSubTab, setProfileSubTab] = useState<ProfileStepId>('info');
+  const [profileJustCompleted, setProfileJustCompleted] = useState(false);
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingCv, setUploadingCv] = useState(false);
+  const [savingStep, setSavingStep] = useState(false);
+
+  const draftLoadedForRef = useRef<string>('');
 
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
 
-  // Profile form state synced when Supabase profile hydrates
+  // Step 1: Personal Information state
   const [fullName, setFullName] = useState(seekerProfile.fullName);
   const [phone, setPhone] = useState(seekerProfile.phone);
-  const [location, setLocation] = useState(seekerProfile.location);
-  const [preferredCategory, setPreferredCategory] = useState(seekerProfile.preferredCategory);
+  const [location, setLocation] = useState(seekerProfile.location || 'Kampala');
+  const [preferredCategory, setPreferredCategory] = useState(
+    seekerProfile.preferredCategory || JOB_CATEGORIES[0]
+  );
   const [headline, setHeadline] = useState(seekerProfile.headline);
   const [bio, setBio] = useState(seekerProfile.bio);
-  const [newSkill, setNewSkill] = useState('');
+  const [infoErrors, setInfoErrors] = useState<Record<string, string>>({});
 
+  // Step 2: Education form state
+  const [eduInstitution, setEduInstitution] = useState('');
+  const [eduQualification, setEduQualification] = useState('');
+  const [eduCourse, setEduCourse] = useState('');
+  const [eduStartYear, setEduStartYear] = useState('');
+  const [eduCompletionYear, setEduCompletionYear] = useState('');
+  const [eduCurrentlyStudying, setEduCurrentlyStudying] = useState(false);
+  const [eduErrors, setEduErrors] = useState<Record<string, string>>({});
+
+  // Step 3: Work Experience form state
+  const [expTitle, setExpTitle] = useState('');
+  const [expCompany, setExpCompany] = useState('');
+  const [expEmploymentType, setExpEmploymentType] = useState('Full-time');
+  const [expStartDate, setExpStartDate] = useState('');
+  const [expEndDate, setExpEndDate] = useState('');
+  const [expCurrentlyWorking, setExpCurrentlyWorking] = useState(false);
+  const [expDescription, setExpDescription] = useState('');
+  const [expErrors, setExpErrors] = useState<Record<string, string>>({});
+
+  // Step 4: Skills form state
+  const [newSkill, setNewSkill] = useState('');
+  const [skillError, setSkillError] = useState('');
+  const [yearsExpInput, setYearsExpInput] = useState<number>(seekerProfile.yearsExperience || 0);
+  const [openRecruitersInput, setOpenRecruitersInput] = useState<boolean>(
+    seekerProfile.openToRecruiters
+  );
+
+  // Hydrate from Supabase profile and restore per-user draft
   useEffect(() => {
-    setFullName(seekerProfile.fullName);
-    setPhone(seekerProfile.phone);
-    setLocation(seekerProfile.location);
-    setPreferredCategory(seekerProfile.preferredCategory);
-    setHeadline(seekerProfile.headline);
-    setBio(seekerProfile.bio);
+    if (!seekerProfile.id) return;
+    const savedDraft = readProfileDraft(seekerProfile.id);
+
+    if (draftLoadedForRef.current !== seekerProfile.id) {
+      draftLoadedForRef.current = seekerProfile.id;
+      setFullName(savedDraft?.fullName ?? seekerProfile.fullName);
+      setPhone(savedDraft?.phone ?? seekerProfile.phone);
+      setLocation(savedDraft?.location ?? (seekerProfile.location || 'Kampala'));
+      setPreferredCategory(
+        savedDraft?.preferredCategory ?? (seekerProfile.preferredCategory || JOB_CATEGORIES[0])
+      );
+      setHeadline(savedDraft?.headline ?? seekerProfile.headline);
+      setBio(savedDraft?.bio ?? seekerProfile.bio);
+
+      if (savedDraft) {
+        setProfileSubTab(savedDraft.activeStep || 'info');
+        setEduInstitution(savedDraft.eduInstitution || '');
+        setEduQualification(savedDraft.eduQualification || '');
+        setEduCourse(savedDraft.eduCourse || '');
+        setEduStartYear(savedDraft.eduStartYear || '');
+        setEduCompletionYear(savedDraft.eduCompletionYear || '');
+        setEduCurrentlyStudying(Boolean(savedDraft.eduCurrentlyStudying));
+        setExpTitle(savedDraft.expTitle || '');
+        setExpCompany(savedDraft.expCompany || '');
+        setExpEmploymentType(savedDraft.expEmploymentType || 'Full-time');
+        setExpStartDate(savedDraft.expStartDate || '');
+        setExpEndDate(savedDraft.expEndDate || '');
+        setExpCurrentlyWorking(Boolean(savedDraft.expCurrentlyWorking));
+        setExpDescription(savedDraft.expDescription || '');
+      }
+    }
+
+    setYearsExpInput(seekerProfile.yearsExperience || 0);
+    setOpenRecruitersInput(seekerProfile.openToRecruiters);
   }, [
+    seekerProfile.id,
     seekerProfile.fullName,
     seekerProfile.phone,
     seekerProfile.location,
     seekerProfile.preferredCategory,
     seekerProfile.headline,
     seekerProfile.bio,
+    seekerProfile.yearsExperience,
+    seekerProfile.openToRecruiters,
   ]);
 
-  // Education & Experience add forms
-  const [eduDegree, setEduDegree] = useState('');
-  const [eduInstitution, setEduInstitution] = useState('');
-  const [eduYear, setEduYear] = useState('');
-  const [expTitle, setExpTitle] = useState('');
-  const [expCompany, setExpCompany] = useState('');
-  const [expPeriod, setExpPeriod] = useState('');
-  const [expSummary, setExpSummary] = useState('');
+  // Persist draft and active step on change so refreshing or going Back preserves inputs
+  useEffect(() => {
+    if (!seekerProfile.id || draftLoadedForRef.current !== seekerProfile.id) return;
+    writeProfileDraft(seekerProfile.id, {
+      activeStep: profileSubTab,
+      fullName,
+      phone,
+      location,
+      preferredCategory,
+      headline,
+      bio,
+      eduInstitution,
+      eduQualification,
+      eduCourse,
+      eduStartYear,
+      eduCompletionYear,
+      eduCurrentlyStudying,
+      expTitle,
+      expCompany,
+      expEmploymentType,
+      expStartDate,
+      expEndDate,
+      expCurrentlyWorking,
+      expDescription,
+    });
+  }, [
+    seekerProfile.id,
+    profileSubTab,
+    fullName,
+    phone,
+    location,
+    preferredCategory,
+    headline,
+    bio,
+    eduInstitution,
+    eduQualification,
+    eduCourse,
+    eduStartYear,
+    eduCompletionYear,
+    eduCurrentlyStudying,
+    expTitle,
+    expCompany,
+    expEmploymentType,
+    expStartDate,
+    expEndDate,
+    expCurrentlyWorking,
+    expDescription,
+  ]);
 
   // Alert creation state
   const [alertTitle, setAlertTitle] = useState('');
@@ -152,6 +390,11 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
   const completion = useMemo(() => calculateProfileCompletion(seekerProfile), [seekerProfile]);
+
+  const suggestedSkills = useMemo(
+    () => SUGGESTED_SKILLS_BY_SECTOR[preferredCategory] || SUGGESTED_SKILLS_BY_SECTOR.default,
+    [preferredCategory]
+  );
 
   const myApplications = useMemo(
     () => applications.filter((a) => a.seekerId === seekerProfile.id),
@@ -170,9 +413,10 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
         (j) =>
           j.category === seekerProfile.preferredCategory ||
           j.location === seekerProfile.location ||
-          seekerProfile.skills.some((s) =>
-            j.title.toLowerCase().includes(s.toLowerCase()) ||
-            j.summary.toLowerCase().includes(s.toLowerCase())
+          seekerProfile.skills.some(
+            (s) =>
+              j.title.toLowerCase().includes(s.toLowerCase()) ||
+              j.summary.toLowerCase().includes(s.toLowerCase())
           )
       )
       .slice(0, 4);
@@ -181,27 +425,365 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
   const navItems: DashboardNavItem[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'profile', label: 'Profile & CV', icon: User },
-    { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles, badgeCount: recommendedJobs.length },
+    {
+      id: 'recommended',
+      label: 'Recommended Jobs',
+      icon: Sparkles,
+      badgeCount: recommendedJobs.length,
+    },
     { id: 'saved', label: 'Saved Jobs', icon: Bookmark, badgeCount: savedJobs.length },
-    { id: 'applications', label: 'My Applications', icon: Briefcase, badgeCount: myApplications.length },
-    { id: 'alerts', label: 'Job Alerts', icon: Bell, badgeCount: jobAlerts.filter((a) => a.active).length },
+    {
+      id: 'applications',
+      label: 'My Applications',
+      icon: Briefcase,
+      badgeCount: myApplications.length,
+    },
+    {
+      id: 'alerts',
+      label: 'Job Alerts',
+      icon: Bell,
+      badgeCount: jobAlerts.filter((a) => a.active).length,
+    },
     { id: 'settings', label: 'Account Settings', icon: Settings },
   ];
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (fullName.trim().length < 2) {
-      pushToast('Invalid name', 'Full name cannot be empty.', 'error');
+  // =========================================================================
+  // STEP 1: PERSONAL INFORMATION VALIDATION & SAVE
+  // =========================================================================
+  const validateInfoStep = (): boolean => {
+    const next: Record<string, string> = {};
+    if (fullName.trim().length < 2) next.fullName = 'Full name is required.';
+    if (phone.trim().length < 7) next.phone = 'Enter a valid phone number.';
+    if (!location.trim()) next.location = 'Location is required.';
+    if (headline.trim().length < 3) {
+      next.headline = 'Add a professional headline (e.g. Senior Accountant).';
+    }
+    if (bio.trim().length < 15) {
+      next.bio = 'Write a brief career summary (at least 15 characters).';
+    }
+    setInfoErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const handleSaveInfoStep = async (afterSave: 'continue' | 'exit') => {
+    if (!validateInfoStep()) {
+      pushToast('Check required fields', 'Complete all required Personal Information fields.', 'error');
       return;
     }
-    await updateSeekerProfile({
-      fullName: fullName.trim(),
-      phone: phone.trim(),
-      location,
-      preferredCategory,
-      headline: headline.trim(),
-      bio: bio.trim(),
-    });
+
+    setSavingStep(true);
+    try {
+      const ok = await updateSeekerProfile(
+        {
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          location,
+          preferredCategory,
+          headline: headline.trim(),
+          bio: bio.trim(),
+        },
+        { silentToast: true }
+      );
+      if (!ok) return;
+
+      setProfileJustCompleted(false);
+      pushToast(
+        'Personal information saved',
+        afterSave === 'continue' ? 'Moving to Education.' : 'Your draft progress is saved.'
+      );
+      if (afterSave === 'continue') {
+        setProfileSubTab('education');
+      } else {
+        setActiveTab('overview');
+      }
+    } finally {
+      setSavingStep(false);
+    }
+  };
+
+  // =========================================================================
+  // STEP 2: EDUCATION VALIDATION & SAVE
+  // =========================================================================
+  const hasEduDraftInput = Boolean(
+    eduInstitution.trim() ||
+      eduQualification.trim() ||
+      eduCourse.trim() ||
+      eduStartYear.trim() ||
+      eduCompletionYear.trim()
+  );
+
+  const validateEduForm = (): boolean => {
+    const next: Record<string, string> = {};
+    if (eduInstitution.trim().length < 2) next.institution = 'Institution name is required.';
+    if (eduQualification.trim().length < 2) {
+      next.qualification = 'Qualification (e.g. Bachelor Degree, Diploma) is required.';
+    }
+    if (eduCourse.trim().length < 2) next.course = 'Course or field of study is required.';
+    if (!/^\d{4}$/.test(eduStartYear.trim())) next.startYear = 'Enter a 4-digit start year.';
+    if (!eduCurrentlyStudying && !/^\d{4}$/.test(eduCompletionYear.trim())) {
+      next.completionYear = 'Enter a 4-digit completion year or check Currently studying.';
+    }
+    if (
+      !eduCurrentlyStudying &&
+      /^\d{4}$/.test(eduStartYear.trim()) &&
+      /^\d{4}$/.test(eduCompletionYear.trim()) &&
+      Number(eduCompletionYear.trim()) < Number(eduStartYear.trim())
+    ) {
+      next.completionYear = 'Completion year cannot be earlier than start year.';
+    }
+    setEduErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const resetEduForm = () => {
+    setEduInstitution('');
+    setEduQualification('');
+    setEduCourse('');
+    setEduStartYear('');
+    setEduCompletionYear('');
+    setEduCurrentlyStudying(false);
+    setEduErrors({});
+  };
+
+  const persistEducationDraft = async (): Promise<boolean> => {
+    if (!validateEduForm()) return false;
+    const degreeLabel = `${eduQualification.trim()} — ${eduCourse.trim()}`;
+    const yearLabel = `${eduStartYear.trim()} – ${
+      eduCurrentlyStudying ? 'Present' : eduCompletionYear.trim()
+    }`;
+    const ok = await addEducation(
+      {
+        degree: degreeLabel,
+        institution: eduInstitution.trim(),
+        year: yearLabel,
+      },
+      { silentToast: true }
+    );
+    if (ok) {
+      resetEduForm();
+    }
+    return ok;
+  };
+
+  const handleSaveEducationStep = async (afterSave: 'add_more' | 'continue' | 'exit') => {
+    setSavingStep(true);
+    try {
+      if (afterSave === 'add_more' || hasEduDraftInput) {
+        const ok = await persistEducationDraft();
+        if (!ok) {
+          pushToast(
+            'Check education details',
+            'Complete all required Education fields before saving.',
+            'error'
+          );
+          return;
+        }
+        if (afterSave === 'add_more') {
+          pushToast('Education added', 'You can add another qualification or continue.');
+          return;
+        }
+      } else if (seekerProfile.education.length === 0) {
+        setEduErrors({
+          institution: 'Add at least one education qualification to continue.',
+        });
+        pushToast(
+          'Education required',
+          'Add at least one education qualification before continuing.',
+          'error'
+        );
+        return;
+      }
+
+      setProfileJustCompleted(false);
+      pushToast(
+        'Education saved',
+        afterSave === 'continue' ? 'Moving to Work Experience.' : 'Your progress has been saved.'
+      );
+      if (afterSave === 'continue') {
+        setProfileSubTab('experience');
+      } else {
+        setActiveTab('overview');
+      }
+    } finally {
+      setSavingStep(false);
+    }
+  };
+
+  // =========================================================================
+  // STEP 3: WORK EXPERIENCE VALIDATION & SAVE
+  // =========================================================================
+  const hasExpDraftInput = Boolean(
+    expTitle.trim() ||
+      expCompany.trim() ||
+      expStartDate.trim() ||
+      expEndDate.trim() ||
+      expDescription.trim()
+  );
+
+  const validateExpForm = (): boolean => {
+    const next: Record<string, string> = {};
+    if (expTitle.trim().length < 2) next.title = 'Job title is required.';
+    if (expCompany.trim().length < 2) next.company = 'Company name is required.';
+    if (!expEmploymentType.trim()) next.employmentType = 'Select employment type.';
+    if (expStartDate.trim().length < 3) next.startDate = 'Start date is required (e.g. Jan 2022).';
+    if (!expCurrentlyWorking && expEndDate.trim().length < 3) {
+      next.endDate = 'End date is required or select Currently working here.';
+    }
+    if (expDescription.trim().length < 15) {
+      next.description = 'Add a brief job description (at least 15 characters).';
+    }
+    setExpErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const resetExpForm = () => {
+    setExpTitle('');
+    setExpCompany('');
+    setExpEmploymentType('Full-time');
+    setExpStartDate('');
+    setExpEndDate('');
+    setExpCurrentlyWorking(false);
+    setExpDescription('');
+    setExpErrors({});
+  };
+
+  const persistExperienceDraft = async (): Promise<boolean> => {
+    if (!validateExpForm()) return false;
+    const companyWithType = `${expCompany.trim()} (${expEmploymentType})`;
+    const periodLabel = `${expStartDate.trim()} – ${
+      expCurrentlyWorking ? 'Present' : expEndDate.trim()
+    }`;
+    const ok = await addExperience(
+      {
+        title: expTitle.trim(),
+        company: companyWithType,
+        period: periodLabel,
+        summary: expDescription.trim(),
+      },
+      { silentToast: true }
+    );
+    if (ok) {
+      resetExpForm();
+    }
+    return ok;
+  };
+
+  const handleSaveExperienceStep = async (afterSave: 'add_more' | 'continue' | 'exit') => {
+    setSavingStep(true);
+    try {
+      if (afterSave === 'add_more' || hasExpDraftInput) {
+        const ok = await persistExperienceDraft();
+        if (!ok) {
+          pushToast(
+            'Check experience details',
+            'Complete all required Work Experience fields before saving.',
+            'error'
+          );
+          return;
+        }
+        if (afterSave === 'add_more') {
+          pushToast('Work experience added', 'You can add another role or continue.');
+          return;
+        }
+      } else if (seekerProfile.experience.length === 0) {
+        setExpErrors({
+          title: 'Add at least one work experience entry to continue.',
+        });
+        pushToast(
+          'Work experience required',
+          'Add at least one work experience entry before continuing.',
+          'error'
+        );
+        return;
+      }
+
+      setProfileJustCompleted(false);
+      pushToast(
+        'Work experience saved',
+        afterSave === 'continue' ? 'Moving to Skills.' : 'Your progress has been saved.'
+      );
+      if (afterSave === 'continue') {
+        setProfileSubTab('skills');
+      } else {
+        setActiveTab('overview');
+      }
+    } finally {
+      setSavingStep(false);
+    }
+  };
+
+  // =========================================================================
+  // STEP 4: SKILLS VALIDATION & COMPLETE PROFILE
+  // =========================================================================
+  const handleAddSkill = async (skillToAdd?: string) => {
+    const cleaned = (skillToAdd ?? newSkill).trim();
+    if (!cleaned) return;
+    setSkillError('');
+
+    if (seekerProfile.skills.some((s) => s.trim().toLowerCase() === cleaned.toLowerCase())) {
+      setSkillError(`"${cleaned}" is already in your skills list.`);
+      if (!skillToAdd) setNewSkill('');
+      return;
+    }
+
+    const ok = await addSkill(cleaned);
+    if (ok && !skillToAdd) {
+      setNewSkill('');
+    }
+  };
+
+  const handleRemoveSkill = async (skill: string) => {
+    await removeSkill(skill);
+  };
+
+  const handleCompleteSkillsStep = async (afterSave: 'complete' | 'exit') => {
+    if (afterSave === 'complete' && seekerProfile.skills.length === 0) {
+      setSkillError('Add at least one skill before completing your profile.');
+      pushToast('Skills required', 'Add at least one skill to complete your profile.', 'error');
+      return;
+    }
+
+    setSavingStep(true);
+    try {
+      const ok = await updateSeekerProfile(
+        {
+          yearsExperience: Math.max(0, yearsExpInput),
+          openToRecruiters: openRecruitersInput,
+        },
+        { silentToast: true }
+      );
+      if (!ok) return;
+
+      if (afterSave === 'exit') {
+        pushToast('Progress saved', 'Skills preferences saved.');
+        setActiveTab('overview');
+        return;
+      }
+
+      if (
+        completion.sections.info &&
+        completion.sections.education &&
+        completion.sections.experience &&
+        seekerProfile.skills.length > 0
+      ) {
+        setProfileJustCompleted(true);
+        pushToast('Profile completed', 'Your candidate profile is ready for Ugandan employers.');
+      } else {
+        const firstIncomplete: ProfileStepId = !completion.sections.info
+          ? 'info'
+          : !completion.sections.education
+            ? 'education'
+            : 'experience';
+        pushToast(
+          'Skills saved',
+          'Complete the remaining required section to finish your profile.',
+          'info'
+        );
+        setProfileSubTab(firstIncomplete);
+      }
+    } finally {
+      setSavingStep(false);
+    }
   };
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -218,21 +800,6 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
     } finally {
       setUploadingAvatar(false);
     }
-  };
-
-  const handleAddSkill = async () => {
-    const cleaned = newSkill.trim();
-    if (!cleaned) return;
-    if (seekerProfile.skills.includes(cleaned)) {
-      setNewSkill('');
-      return;
-    }
-    await addSkill(cleaned);
-    setNewSkill('');
-  };
-
-  const handleRemoveSkill = async (skill: string) => {
-    await removeSkill(skill);
   };
 
   const handleCvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -294,47 +861,16 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
     }
   };
 
-  const handleAddEducation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!eduDegree.trim() || !eduInstitution.trim() || !eduYear.trim()) {
-      pushToast('Missing fields', 'Enter degree, institution, and graduation year.', 'error');
-      return;
-    }
-    await addEducation({
-      degree: eduDegree.trim(),
-      institution: eduInstitution.trim(),
-      year: eduYear.trim(),
-    });
-    setEduDegree('');
-    setEduInstitution('');
-    setEduYear('');
+  const currentStepMeta = PROFILE_STEPS.find((s) => s.id === profileSubTab) || PROFILE_STEPS[0];
+
+  const completedSectionFlags: Record<ProfileStepId, boolean> = {
+    info: completion.sections.info,
+    education: completion.sections.education,
+    experience: completion.sections.experience,
+    skills: completion.sections.skills,
   };
 
-  const handleDeleteEducation = async (id: string) => {
-    await deleteEducation(id);
-  };
-
-  const handleAddExperience = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!expTitle.trim() || !expCompany.trim() || !expPeriod.trim()) {
-      pushToast('Missing fields', 'Enter job title, company name, and period.', 'error');
-      return;
-    }
-    await addExperience({
-      title: expTitle.trim(),
-      company: expCompany.trim(),
-      period: expPeriod.trim(),
-      summary: expSummary.trim() || 'Contributed to key team deliverables.',
-    });
-    setExpTitle('');
-    setExpCompany('');
-    setExpPeriod('');
-    setExpSummary('');
-  };
-
-  const handleDeleteExperience = async (id: string) => {
-    await deleteExperience(id);
-  };
+  const completedStepCount = Object.values(completedSectionFlags).filter(Boolean).length;
 
   return (
     <DashboardShell
@@ -345,7 +881,13 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
       navItems={navItems}
       activeTab={activeTab}
       onTabChange={setActiveTab}
-      mobileNavActive={activeTab === 'saved' ? 'wishlist' : 'profile'}
+      mobileNavActive={
+        activeTab === 'applications'
+          ? 'applications'
+          : activeTab === 'saved'
+            ? 'wishlist'
+            : 'profile'
+      }
       primaryAction={
         <button
           type="button"
@@ -359,17 +901,17 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {/* Profile Completion Indicator */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-bold text-[#102A43]">
                   Profile Completion
                 </h2>
                 <p className="text-sm text-slate-600 mt-0.5">
-                  Complete profiles are 3x more likely to be shortlisted by Ugandan employers.
+                  Complete all four profile sections to unlock faster recruiter shortlisting.
                 </p>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <span className="font-mono text-2xl font-bold text-[#08A66A] tabular-nums">
                   {completion.percent}%
                 </span>
@@ -383,34 +925,46 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               />
             </div>
 
-            {completion.missingItems.length > 0 ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-                <span>Next step: {completion.missingItems[0]}</span>
+            {!completion.requiredSectionsComplete || completion.missingItems.length > 0 ? (
+              <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
+                <span>
+                  Next step: {completion.missingItems[0] || 'Complete required profile steps'}
+                </span>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('profile')}
-                  className="font-semibold text-[#08A66A] hover:underline"
+                  onClick={() => {
+                    const nextStep: ProfileStepId = !completion.sections.info
+                      ? 'info'
+                      : !completion.sections.education
+                        ? 'education'
+                        : !completion.sections.experience
+                          ? 'experience'
+                          : 'skills';
+                    setProfileSubTab(nextStep);
+                    setActiveTab('profile');
+                  }}
+                  className="inline-flex items-center gap-1 font-semibold text-[#08A66A] hover:underline text-left"
                 >
-                  Complete Profile →
+                  Continue Profile Setup →
                 </button>
               </div>
             ) : (
               <p className="mt-3 text-xs font-medium text-[#08A66A] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 Your candidate profile and CV are 100% ready for recruiters.
               </p>
             )}
           </div>
 
           {/* KPI Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Applications Sent</p>
               <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
                 {myApplications.length}
               </p>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Shortlisted / Interview</p>
               <p className="font-mono text-2xl font-bold text-[#08A66A] tabular-nums mt-1">
                 {
@@ -420,13 +974,13 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 }
               </p>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Saved Vacancies</p>
               <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
                 {savedJobs.length}
               </p>
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Active Job Alerts</p>
               <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
                 {jobAlerts.filter((a) => a.active).length}
@@ -436,7 +990,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
           {/* Recent Applications + Recommended Preview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6">
+            <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-display text-base font-bold text-[#102A43]">
                   Recent Application Status
@@ -465,7 +1019,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                           <p className="text-sm font-semibold text-[#102A43] truncate">
                             {job?.title || 'Vacancy'}
                           </p>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-xs text-slate-500 mt-0.5 truncate">
                             {company?.name} · Applied <span className="font-mono">{app.appliedAt}</span>
                           </p>
                         </div>
@@ -481,12 +1035,15 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               )}
             </div>
 
-            <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6">
+            <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-display text-base font-bold text-[#102A43]">CV on File</h2>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('profile')}
+                  onClick={() => {
+                    setProfileSubTab('info');
+                    setActiveTab('profile');
+                  }}
                   className="text-xs font-semibold text-[#08A66A] hover:underline"
                 >
                   Manage CV
@@ -514,7 +1071,9 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   Top Skills
                 </p>
                 <p className="text-xs text-slate-700 leading-relaxed">
-                  {seekerProfile.skills.join(' · ')}
+                  {seekerProfile.skills.length > 0
+                    ? seekerProfile.skills.join(' · ')
+                    : 'No skills added yet'}
                 </p>
               </div>
             </div>
@@ -523,118 +1082,180 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
       )}
 
       {activeTab === 'profile' && (
-        <div className="space-y-6">
-          {/* Horizontal Four-Tab Profile Navigation */}
-          <div
-            role="tablist"
-            aria-label="Profile sections"
-            className="bg-[#111827] p-1.5 rounded-xl grid grid-cols-4 gap-1"
-          >
-            {(
-              [
-                { id: 'info', label: 'Info', icon: User },
-                { id: 'education', label: 'Education', icon: GraduationCap },
-                { id: 'experience', label: 'Experience', icon: Briefcase },
-                { id: 'skills', label: 'Skills', icon: Wrench },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const isSelected = profileSubTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setProfileSubTab(tab.id)}
-                  className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold transition-colors duration-150 ${
-                    isSelected
-                      ? 'bg-[#2563EB] text-white shadow-sm'
-                      : 'text-[#9CA3AF] hover:text-slate-200'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="whitespace-nowrap">{tab.label}</span>
-                </button>
-              );
-            })}
+        <div className="space-y-5">
+          {/* Guided Setup Progress Header */}
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-[#047857] uppercase tracking-wider">
+                  Step {currentStepMeta.stepNum} of 4 · {currentStepMeta.title}
+                </p>
+                <h2 className="font-display text-lg font-bold text-[#102A43] mt-0.5">
+                  Candidate Profile Setup
+                </h2>
+              </div>
+              <div className="flex items-center gap-2.5 text-xs font-semibold">
+                <span className="text-slate-500 tabular-nums">
+                  {completedStepCount} of 4 sections completed
+                </span>
+                <span className="px-2.5 py-1 rounded-md bg-[#EAF8F2] text-[#047857] font-mono tabular-nums">
+                  {Math.round((completedStepCount / 4) * 100)}%
+                </span>
+              </div>
+            </div>
+
+            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full bg-[#08A66A] rounded-full transition-all duration-300"
+                style={{ width: `${Math.max(8, Math.round((completedStepCount / 4) * 100))}%` }}
+              />
+            </div>
+
+            {/* Horizontal Four-Tab Profile Stepper (Icons above Labels, Dark Container) */}
+            <div
+              role="tablist"
+              aria-label="Profile setup steps"
+              className="bg-[#111827] p-1.5 rounded-xl grid grid-cols-4 gap-1"
+            >
+              {PROFILE_STEPS.map((step) => {
+                const Icon = step.icon;
+                const isSelected = profileSubTab === step.id;
+                const isDone = completedSectionFlags[step.id];
+
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      setProfileJustCompleted(false);
+                      setProfileSubTab(step.id);
+                    }}
+                    className={`relative flex flex-col items-center justify-center gap-1 min-h-[54px] py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors duration-150 ${
+                      isSelected
+                        ? 'bg-[#2563EB] text-white shadow-sm'
+                        : isDone
+                          ? 'text-[#00E879] hover:bg-white/5'
+                          : 'text-[#9CA3AF] hover:text-slate-200'
+                    }`}
+                  >
+                    <div className="relative">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      {isDone && (
+                        <span
+                          aria-label={`${step.title} completed`}
+                          className={`absolute -top-1.5 -right-2.5 w-3.5 h-3.5 rounded-full flex items-center justify-center ${
+                            isSelected ? 'bg-[#00E879] text-[#00182D]' : 'bg-[#08A66A] text-white'
+                          }`}
+                        >
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                    </div>
+                    <span className="whitespace-nowrap truncate max-w-full">
+                      {step.shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {profileSubTab === 'info' && (
-            <div className="space-y-6">
-              {/* Profile Picture Panel */}
-              <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  {seekerProfile.avatarUrl ? (
-                    <img
-                      src={seekerProfile.avatarUrl}
-                      alt={seekerProfile.fullName}
-                      className="w-14 h-14 rounded-full object-cover border border-slate-200 shrink-0"
-                    />
-                  ) : (
-                    <div className="w-14 h-14 rounded-full bg-[#102A43] text-white font-bold text-lg flex items-center justify-center shrink-0">
-                      {(seekerProfile.fullName || 'J')[0]}
-                    </div>
-                  )}
-                  <div>
-                    <h2 className="font-display text-base font-bold text-[#102A43]">Profile Photo</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      PNG, JPG, JPEG, or WebP under 3 MB.
-                    </p>
-                  </div>
+          {/* Completion Confirmation Banner */}
+          {profileJustCompleted && completion.requiredSectionsComplete && (
+            <div className="bg-[#EAF8F2] border border-[#08A66A]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="w-6 h-6 text-[#047857] shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#00182D]">
+                    Profile Completed
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-700 mt-0.5">
+                    All four sections are saved in your JobConnect profile. Employers can now review
+                    your qualifications and match you to open vacancies.
+                  </p>
                 </div>
-                <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#102A43] shrink-0">
-                  <Camera className="w-4 h-4" />
-                  {uploadingAvatar
-                    ? 'Uploading...'
-                    : seekerProfile.avatarUrl
-                      ? 'Change Photo'
-                      : 'Upload Photo'}
-                  <input
-                    type="file"
-                    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-                    onChange={handleAvatarUpload}
-                    disabled={uploadingAvatar}
-                    className="sr-only"
-                  />
-                </label>
               </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('recommended')}
+                  className="px-4 py-2.5 rounded-lg bg-[#00182D] text-white text-xs font-semibold min-h-[42px]"
+                >
+                  View Recommended Jobs
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('overview')}
+                  className="px-4 py-2.5 rounded-lg bg-white border border-slate-300 text-[#00182D] text-xs font-semibold min-h-[42px]"
+                >
+                  Go to Overview
+                </button>
+              </div>
+            </div>
+          )}
 
-              {/* CV Upload Panel */}
-              <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-                <h2 className="font-display text-lg font-bold text-[#102A43]">
-                  CV / Resume Document
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  Upload your latest CV in PDF, DOC, or DOCX format (max 5 MB) to your private
-                  candidate vault.
-                </p>
-
-                <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-xl border-2 border-dashed border-slate-300 bg-[#F4F7FA]">
+          {/* STEP 1: PERSONAL INFORMATION */}
+          {profileSubTab === 'info' && (
+            <div className="space-y-5">
+              {/* Optional Photo + CV Upload Row */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#08A66A] shrink-0">
+                    {seekerProfile.avatarUrl ? (
+                      <img
+                        src={seekerProfile.avatarUrl}
+                        alt={seekerProfile.fullName}
+                        className="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-[#102A43] text-white font-bold text-base flex items-center justify-center shrink-0">
+                        {(fullName || 'J')[0]}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-display text-sm font-bold text-[#102A43]">
+                        Profile Photo <span className="text-slate-400 font-normal">(Optional)</span>
+                      </h3>
+                      <p className="text-xs text-slate-500 truncate">PNG, JPG, WebP under 3 MB</p>
+                    </div>
+                  </div>
+                  <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#102A43] shrink-0 min-h-[40px]">
+                    <Camera className="w-3.5 h-3.5" />
+                    {uploadingAvatar
+                      ? 'Uploading...'
+                      : seekerProfile.avatarUrl
+                        ? 'Change'
+                        : 'Upload'}
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                      onChange={handleAvatarUpload}
+                      disabled={uploadingAvatar}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-xl bg-[#EAF8F2] flex items-center justify-center text-[#08A66A] shrink-0">
                       <FileText className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#102A43] truncate">
-                        {seekerProfile.cvFileName || 'No CV uploaded yet'}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {seekerProfile.cvFileName
-                          ? `${seekerProfile.cvFileSize || 'Uploaded'} · Last updated ${seekerProfile.cvUpdatedAt}`
-                          : 'Accepted formats: .PDF, .DOC, .DOCX'}
+                      <h3 className="font-display text-sm font-bold text-[#102A43]">
+                        CV / Resume <span className="text-slate-400 font-normal">(Optional here)</span>
+                      </h3>
+                      <p className="text-xs text-slate-500 truncate">
+                        {seekerProfile.cvFileName || 'PDF, DOC, DOCX under 5 MB'}
                       </p>
                     </div>
                   </div>
-
                   <div className="flex items-center gap-2 shrink-0">
-                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-xs font-semibold transition-colors">
-                      <Upload className="w-4 h-4" />
-                      {uploadingCv
-                        ? 'Uploading...'
-                        : seekerProfile.cvFileName
-                          ? 'Replace CV'
-                          : 'Upload CV'}
+                    <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-xs font-semibold min-h-[40px]">
+                      <Upload className="w-3.5 h-3.5" />
+                      {uploadingCv ? 'Uploading...' : seekerProfile.cvFileName ? 'Replace' : 'Upload CV'}
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx"
@@ -647,7 +1268,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       <button
                         type="button"
                         onClick={() => void removeSeekerCv()}
-                        className="px-3 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:text-red-600 bg-white"
+                        className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:text-red-600 min-h-[40px]"
                       >
                         Remove
                       </button>
@@ -656,43 +1277,88 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 </div>
               </div>
 
-              {/* Personal & Career Info Form */}
+              {/* Personal Info Form */}
               <form
-                onSubmit={handleSaveProfile}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleSaveInfoStep('continue');
+                }}
                 className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5"
+                noValidate
               >
-                <h2 className="font-display text-lg font-bold text-[#102A43]">
-                  Personal & Career Info
-                </h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                  <div>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43]">
+                      1. Personal Information
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Fields marked <span className="text-red-600 font-semibold">*</span> are
+                      required to advance to Education.
+                    </p>
+                  </div>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Full Name
+                    <label
+                      htmlFor="seeker-fullname"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Full Name <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="seeker-fullname"
                       type="text"
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => {
+                        setFullName(e.target.value);
+                        setInfoErrors((prev) => ({ ...prev, fullName: '' }));
+                      }}
+                      placeholder="e.g. Catherine Namono"
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                     />
+                    {infoErrors.fullName && (
+                      <p className="text-xs text-red-600 mt-1">{infoErrors.fullName}</p>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+                    <label
+                      htmlFor="seeker-phone"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Phone Number <span className="text-red-600">*</span>
+                    </label>
                     <input
+                      id="seeker-phone"
                       type="tel"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        setInfoErrors((prev) => ({ ...prev, phone: '' }));
+                      }}
+                      placeholder="+256 772 000 000"
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                     />
+                    {infoErrors.phone && (
+                      <p className="text-xs text-red-600 mt-1">{infoErrors.phone}</p>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Location
+                    <label
+                      htmlFor="seeker-location"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Location <span className="text-red-600">*</span>
                     </label>
                     <select
+                      id="seeker-location"
                       value={location}
-                      onChange={(e) => setLocation(e.target.value)}
+                      onChange={(e) => {
+                        setLocation(e.target.value);
+                        setInfoErrors((prev) => ({ ...prev, location: '' }));
+                      }}
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
                     >
                       {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations').map((l) => (
@@ -701,12 +1367,20 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         </option>
                       ))}
                     </select>
+                    {infoErrors.location && (
+                      <p className="text-xs text-red-600 mt-1">{infoErrors.location}</p>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Preferred Sector
+                    <label
+                      htmlFor="seeker-sector"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Preferred Sector <span className="text-slate-400 font-normal">(Optional)</span>
                     </label>
                     <select
+                      id="seeker-sector"
                       value={preferredCategory}
                       onChange={(e) => setPreferredCategory(e.target.value)}
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
@@ -721,66 +1395,103 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Professional Headline
+                  <label
+                    htmlFor="seeker-headline"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Professional Headline <span className="text-red-600">*</span>
                   </label>
                   <input
+                    id="seeker-headline"
                     type="text"
                     value={headline}
-                    onChange={(e) => setHeadline(e.target.value)}
+                    onChange={(e) => {
+                      setHeadline(e.target.value);
+                      setInfoErrors((prev) => ({ ...prev, headline: '' }));
+                    }}
+                    placeholder="e.g. Chartered Accountant & Financial Analyst"
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                   />
+                  {infoErrors.headline && (
+                    <p className="text-xs text-red-600 mt-1">{infoErrors.headline}</p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Career Summary
+                  <label
+                    htmlFor="seeker-bio"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Career Summary / Bio <span className="text-red-600">*</span>
                   </label>
                   <textarea
+                    id="seeker-bio"
                     rows={4}
                     value={bio}
-                    onChange={(e) => setBio(e.target.value)}
+                    onChange={(e) => {
+                      setBio(e.target.value);
+                      setInfoErrors((prev) => ({ ...prev, bio: '' }));
+                    }}
+                    placeholder="Summarize your core strengths, professional focus, and career goals..."
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                   />
+                  {infoErrors.bio && <p className="text-xs text-red-600 mt-1">{infoErrors.bio}</p>}
                 </div>
 
-                <div className="pt-2">
+                {/* Step 1 Controls */}
+                <div className="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    disabled={savingStep}
+                    onClick={() => void handleSaveInfoStep('exit')}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 min-h-[44px]"
+                  >
+                    Save & Exit
+                  </button>
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-sm font-semibold transition-colors"
+                    disabled={savingStep}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
                   >
-                    Save Info Changes
+                    <span>{savingStep ? 'Saving...' : 'Save & Continue'}</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </form>
             </div>
           )}
 
+          {/* STEP 2: EDUCATION */}
           {profileSubTab === 'education' && (
-            <div className="space-y-6">
+            <div className="space-y-5">
+              {/* Saved Education Records */}
               <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
-                <h2 className="font-display text-lg font-bold text-[#102A43]">
-                  Education Background
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43]">
+                    Saved Education Qualifications ({seekerProfile.education.length})
+                  </h3>
+                </div>
                 {seekerProfile.education.length === 0 ? (
                   <p className="text-sm text-slate-500">
-                    No education entries added yet. Use the form below to add your qualifications.
+                    No education entries saved yet. Add your qualification below to proceed.
                   </p>
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {seekerProfile.education.map((edu) => (
-                      <div key={edu.id} className="py-3.5 flex items-start justify-between gap-4">
-                        <div>
-                          <p className="text-sm font-bold text-[#102A43]">{edu.degree}</p>
-                          <p className="text-xs text-slate-600 mt-0.5">
+                      <div key={edu.id} className="py-3.5 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[#102A43] break-words">
+                            {edu.degree}
+                          </p>
+                          <p className="text-xs text-slate-600 mt-0.5 break-words">
                             {edu.institution} · <span className="font-mono">{edu.year}</span>
                           </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleDeleteEducation(edu.id)}
+                          onClick={() => void deleteEducation(edu.id)}
                           aria-label={`Remove ${edu.degree}`}
-                          className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0"
+                          className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0 min-h-[40px] min-w-[40px] flex items-center justify-center"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -790,83 +1501,242 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 )}
               </div>
 
+              {/* Add Education Form */}
               <form
-                onSubmit={handleAddEducation}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleSaveEducationStep('continue');
+                }}
                 className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4"
+                noValidate
               >
-                <h3 className="font-display text-base font-bold text-[#102A43]">Add Education</h3>
+                <div className="border-b border-slate-100 pb-3.5">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43]">
+                    2. Add Education
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {seekerProfile.education.length > 0
+                      ? 'Add another qualification or click Save & Continue to move to Work Experience.'
+                      : 'Enter your academic qualification to continue.'}
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Degree / Certificate
+                    <label
+                      htmlFor="edu-institution"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Institution <span className="text-red-600">*</span>
                     </label>
                     <input
-                      type="text"
-                      value={eduDegree}
-                      onChange={(e) => setEduDegree(e.target.value)}
-                      placeholder="e.g. Bachelor of Commerce (Finance)"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Institution
-                    </label>
-                    <input
+                      id="edu-institution"
                       type="text"
                       value={eduInstitution}
-                      onChange={(e) => setEduInstitution(e.target.value)}
+                      onChange={(e) => {
+                        setEduInstitution(e.target.value);
+                        setEduErrors((prev) => ({ ...prev, institution: '' }));
+                      }}
                       placeholder="e.g. Makerere University Business School"
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                     />
+                    {eduErrors.institution && (
+                      <p className="text-xs text-red-600 mt-1">{eduErrors.institution}</p>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Graduation Year
+                    <label
+                      htmlFor="edu-qualification"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Qualification (Degree / Certificate) <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="edu-qualification"
                       type="text"
-                      value={eduYear}
-                      onChange={(e) => setEduYear(e.target.value)}
-                      placeholder="e.g. 2024"
+                      value={eduQualification}
+                      onChange={(e) => {
+                        setEduQualification(e.target.value);
+                        setEduErrors((prev) => ({ ...prev, qualification: '' }));
+                      }}
+                      placeholder="e.g. Bachelor of Science"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                    />
+                    {eduErrors.qualification && (
+                      <p className="text-xs text-red-600 mt-1">{eduErrors.qualification}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="edu-course"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Course or Field of Study <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      id="edu-course"
+                      type="text"
+                      value={eduCourse}
+                      onChange={(e) => {
+                        setEduCourse(e.target.value);
+                        setEduErrors((prev) => ({ ...prev, course: '' }));
+                      }}
+                      placeholder="e.g. Computer Science"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                    />
+                    {eduErrors.course && (
+                      <p className="text-xs text-red-600 mt-1">{eduErrors.course}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="edu-start-year"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Start Year <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      id="edu-start-year"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={eduStartYear}
+                      onChange={(e) => {
+                        setEduStartYear(e.target.value);
+                        setEduErrors((prev) => ({ ...prev, startYear: '' }));
+                      }}
+                      placeholder="e.g. 2020"
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#08A66A] focus:outline-none"
                     />
+                    {eduErrors.startYear && (
+                      <p className="text-xs text-red-600 mt-1">{eduErrors.startYear}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="edu-end-year"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Completion Year {!eduCurrentlyStudying && <span className="text-red-600">*</span>}
+                    </label>
+                    <input
+                      id="edu-end-year"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      disabled={eduCurrentlyStudying}
+                      value={eduCurrentlyStudying ? 'Present' : eduCompletionYear}
+                      onChange={(e) => {
+                        setEduCompletionYear(e.target.value);
+                        setEduErrors((prev) => ({ ...prev, completionYear: '' }));
+                      }}
+                      placeholder="e.g. 2024"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono disabled:bg-slate-100 disabled:text-slate-500 focus:border-[#08A66A] focus:outline-none"
+                    />
+                    {eduErrors.completionYear && (
+                      <p className="text-xs text-red-600 mt-1">{eduErrors.completionYear}</p>
+                    )}
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-sm font-semibold transition-colors"
-                >
-                  Add Education Entry
-                </button>
+
+                <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#102A43] cursor-pointer py-1">
+                  <input
+                    type="checkbox"
+                    checked={eduCurrentlyStudying}
+                    onChange={(e) => {
+                      setEduCurrentlyStudying(e.target.checked);
+                      setEduErrors((prev) => ({ ...prev, completionYear: '' }));
+                    }}
+                    className="w-4 h-4 accent-[#08A66A] rounded"
+                  />
+                  Currently studying here
+                </label>
+
+                {hasEduDraftInput && (
+                  <div>
+                    <button
+                      type="button"
+                      disabled={savingStep}
+                      onClick={() => void handleSaveEducationStep('add_more')}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:underline"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Save entry & add another qualification
+                    </button>
+                  </div>
+                )}
+
+                {/* Step 2 Controls */}
+                <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={savingStep}
+                      onClick={() => setProfileSubTab('info')}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-[#102A43] min-h-[44px]"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingStep}
+                      onClick={() => void handleSaveEducationStep('exit')}
+                      className="px-4 py-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 min-h-[44px]"
+                    >
+                      Save & Exit
+                    </button>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingStep}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                  >
+                    <span>{savingStep ? 'Saving...' : 'Save & Continue'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </form>
             </div>
           )}
 
+          {/* STEP 3: WORK EXPERIENCE */}
           {profileSubTab === 'experience' && (
-            <div className="space-y-6">
+            <div className="space-y-5">
+              {/* Saved Experience Records */}
               <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
-                <h2 className="font-display text-lg font-bold text-[#102A43]">Work Experience</h2>
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43]">
+                  Saved Work Experience ({seekerProfile.experience.length})
+                </h3>
                 {seekerProfile.experience.length === 0 ? (
                   <p className="text-sm text-slate-500">
-                    No work experience entries added yet. Add your recent roles below.
+                    No work experience saved yet. Add your role or internship below to proceed.
                   </p>
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {seekerProfile.experience.map((exp) => (
-                      <div key={exp.id} className="py-4 flex items-start justify-between gap-4">
-                        <div className="space-y-1">
-                          <p className="text-sm font-bold text-[#102A43]">{exp.title}</p>
-                          <p className="text-xs font-medium text-slate-600">
+                      <div key={exp.id} className="py-4 flex items-start justify-between gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <p className="text-sm font-bold text-[#102A43] break-words">
+                            {exp.title}
+                          </p>
+                          <p className="text-xs font-medium text-slate-600 break-words">
                             {exp.company} · <span className="font-mono">{exp.period}</span>
                           </p>
-                          <p className="text-xs text-slate-600 leading-relaxed">{exp.summary}</p>
+                          <p className="text-xs text-slate-600 leading-relaxed break-words">
+                            {exp.summary}
+                          </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleDeleteExperience(exp.id)}
+                          onClick={() => void deleteExperience(exp.id)}
                           aria-label={`Remove ${exp.title}`}
-                          className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0"
+                          className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0 min-h-[40px] min-w-[40px] flex items-center justify-center"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -876,151 +1746,404 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 )}
               </div>
 
+              {/* Add Experience Form */}
               <form
-                onSubmit={handleAddExperience}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleSaveExperienceStep('continue');
+                }}
                 className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4"
+                noValidate
               >
-                <h3 className="font-display text-base font-bold text-[#102A43]">Add Experience</h3>
+                <div className="border-b border-slate-100 pb-3.5">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43]">
+                    3. Add Work Experience
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {seekerProfile.experience.length > 0
+                      ? 'Add another role or click Save & Continue to move to Skills.'
+                      : 'Enter your recent job, contract, or internship experience.'}
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Job Title
+                    <label
+                      htmlFor="exp-title"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Job Title <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="exp-title"
                       type="text"
                       value={expTitle}
-                      onChange={(e) => setExpTitle(e.target.value)}
+                      onChange={(e) => {
+                        setExpTitle(e.target.value);
+                        setExpErrors((prev) => ({ ...prev, title: '' }));
+                      }}
                       placeholder="e.g. Operations Analyst"
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                     />
+                    {expErrors.title && (
+                      <p className="text-xs text-red-600 mt-1">{expErrors.title}</p>
+                    )}
                   </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Company & City
+                    <label
+                      htmlFor="exp-company"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Company <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="exp-company"
                       type="text"
                       value={expCompany}
-                      onChange={(e) => setExpCompany(e.target.value)}
-                      placeholder="e.g. Tugende, Kampala"
+                      onChange={(e) => {
+                        setExpCompany(e.target.value);
+                        setExpErrors((prev) => ({ ...prev, company: '' }));
+                      }}
+                      placeholder="e.g. Tugende Uganda"
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                     />
+                    {expErrors.company && (
+                      <p className="text-xs text-red-600 mt-1">{expErrors.company}</p>
+                    )}
                   </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Period
+
+                  <div>
+                    <label
+                      htmlFor="exp-type"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Employment Type <span className="text-red-600">*</span>
+                    </label>
+                    <select
+                      id="exp-type"
+                      value={expEmploymentType}
+                      onChange={(e) => {
+                        setExpEmploymentType(e.target.value);
+                        setExpErrors((prev) => ({ ...prev, employmentType: '' }));
+                      }}
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                    >
+                      {EMPLOYMENT_TYPE_OPTIONS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="exp-start"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Start Date <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="exp-start"
                       type="text"
-                      value={expPeriod}
-                      onChange={(e) => setExpPeriod(e.target.value)}
-                      placeholder="e.g. Jan 2022 – Nov 2024"
+                      value={expStartDate}
+                      onChange={(e) => {
+                        setExpStartDate(e.target.value);
+                        setExpErrors((prev) => ({ ...prev, startDate: '' }));
+                      }}
+                      placeholder="e.g. Jan 2022"
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                     />
+                    {expErrors.startDate && (
+                      <p className="text-xs text-red-600 mt-1">{expErrors.startDate}</p>
+                    )}
                   </div>
+
+                  <div>
+                    <label
+                      htmlFor="exp-end"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      End Date {!expCurrentlyWorking && <span className="text-red-600">*</span>}
+                    </label>
+                    <input
+                      id="exp-end"
+                      type="text"
+                      disabled={expCurrentlyWorking}
+                      value={expCurrentlyWorking ? 'Present' : expEndDate}
+                      onChange={(e) => {
+                        setExpEndDate(e.target.value);
+                        setExpErrors((prev) => ({ ...prev, endDate: '' }));
+                      }}
+                      placeholder="e.g. Nov 2024"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm disabled:bg-slate-100 disabled:text-slate-500 focus:border-[#08A66A] focus:outline-none"
+                    />
+                    {expErrors.endDate && (
+                      <p className="text-xs text-red-600 mt-1">{expErrors.endDate}</p>
+                    )}
+                  </div>
+
+                  <div className="flex items-end pb-2">
+                    <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#102A43] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={expCurrentlyWorking}
+                        onChange={(e) => {
+                          setExpCurrentlyWorking(e.target.checked);
+                          setExpErrors((prev) => ({ ...prev, endDate: '' }));
+                        }}
+                        className="w-4 h-4 accent-[#08A66A] rounded"
+                      />
+                      Currently working here
+                    </label>
+                  </div>
+
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Key Impact Summary
+                    <label
+                      htmlFor="exp-desc"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Job Description <span className="text-red-600">*</span>
                     </label>
                     <textarea
+                      id="exp-desc"
                       rows={3}
-                      value={expSummary}
-                      onChange={(e) => setExpSummary(e.target.value)}
-                      placeholder="Describe measurable achievements in this role..."
+                      value={expDescription}
+                      onChange={(e) => {
+                        setExpDescription(e.target.value);
+                        setExpErrors((prev) => ({ ...prev, description: '' }));
+                      }}
+                      placeholder="Describe key responsibilities and measurable impact in this role..."
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                     />
+                    {expErrors.description && (
+                      <p className="text-xs text-red-600 mt-1">{expErrors.description}</p>
+                    )}
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-sm font-semibold transition-colors"
-                >
-                  Add Experience Entry
-                </button>
+
+                {hasExpDraftInput && (
+                  <div>
+                    <button
+                      type="button"
+                      disabled={savingStep}
+                      onClick={() => void handleSaveExperienceStep('add_more')}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:underline"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Save entry & add another experience
+                    </button>
+                  </div>
+                )}
+
+                {/* Step 3 Controls */}
+                <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={savingStep}
+                      onClick={() => setProfileSubTab('education')}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-[#102A43] min-h-[44px]"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingStep}
+                      onClick={() => void handleSaveExperienceStep('exit')}
+                      className="px-4 py-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 min-h-[44px]"
+                    >
+                      Save & Exit
+                    </button>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingStep}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                  >
+                    <span>{savingStep ? 'Saving...' : 'Save & Continue'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </form>
             </div>
           )}
 
+          {/* STEP 4: SKILLS */}
           {profileSubTab === 'skills' && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-              <div>
-                <h2 className="font-display text-lg font-bold text-[#102A43]">
-                  Core Skills & Expertise
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  Skills added here improve your job recommendations and recruiter search matching.
+              <div className="border-b border-slate-100 pb-3.5">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43]">
+                  4. Skills & Expertise <span className="text-red-600">*</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Add at least one core skill so verified Ugandan employers can match you with
+                  relevant vacancies.
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {seekerProfile.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F7FA] border border-slate-200 text-xs font-medium text-[#102A43]"
-                  >
-                    {skill}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSkill(skill)}
-                      aria-label={`Remove ${skill}`}
-                      className="text-slate-400 hover:text-red-600"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </span>
-                ))}
+              {/* Active Skills List */}
+              <div>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                  Selected Skills ({seekerProfile.skills.length})
+                </p>
+                {seekerProfile.skills.length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    No skills added yet. Enter a skill below or tap a suggested skill.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {seekerProfile.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAF8F2] border border-[#08A66A]/30 text-xs font-semibold text-[#00182D]"
+                      >
+                        {skill}
+                        <button
+                          type="button"
+                          onClick={() => void handleRemoveSkill(skill)}
+                          aria-label={`Remove ${skill}`}
+                          className="text-slate-500 hover:text-red-600 p-0.5"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2 max-w-md">
+              {/* Manual Skill Input */}
+              <div className="flex flex-col sm:flex-row gap-2 max-w-lg">
                 <input
                   type="text"
                   value={newSkill}
-                  onChange={(e) => setNewSkill(e.target.value)}
+                  onChange={(e) => {
+                    setNewSkill(e.target.value);
+                    setSkillError('');
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
-                      handleAddSkill();
+                      void handleAddSkill();
                     }
                   }}
                   placeholder="Add skill (e.g. Financial Modeling)"
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                  className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none min-h-[44px]"
                 />
                 <button
                   type="button"
-                  onClick={handleAddSkill}
-                  className="px-4 py-2.5 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-sm font-semibold"
+                  onClick={() => void handleAddSkill()}
+                  className="px-5 py-2.5 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-sm font-semibold min-h-[44px] whitespace-nowrap"
                 >
                   Add Skill
                 </button>
               </div>
+              {skillError && (
+                <p className="text-xs font-medium text-red-600" role="alert">
+                  {skillError}
+                </p>
+              )}
+
+              {/* Suggested Skills */}
+              <div>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                  Suggested Skills for {preferredCategory}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {suggestedSkills.map((suggested) => {
+                    const alreadyAdded = seekerProfile.skills.some(
+                      (s) => s.trim().toLowerCase() === suggested.toLowerCase()
+                    );
+                    return (
+                      <button
+                        key={suggested}
+                        type="button"
+                        disabled={alreadyAdded}
+                        onClick={() => void handleAddSkill(suggested)}
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors min-h-[36px] ${
+                          alreadyAdded
+                            ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-default'
+                            : 'bg-white border-slate-300 text-[#00182D] hover:border-[#08A66A] hover:bg-[#EAF8F2]'
+                        }`}
+                      >
+                        {alreadyAdded ? (
+                          <Check className="w-3 h-3 text-[#08A66A]" />
+                        ) : (
+                          <Plus className="w-3 h-3 text-[#047857]" />
+                        )}
+                        {suggested}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Years of Experience
+                  <label
+                    htmlFor="skills-years"
+                    className="block text-xs font-semibold text-slate-600 mb-1"
+                  >
+                    Years of Experience <span className="text-slate-400 font-normal">(Optional)</span>
                   </label>
                   <input
+                    id="skills-years"
                     type="number"
                     min={0}
                     max={45}
-                    value={seekerProfile.yearsExperience}
-                    onChange={(e) =>
-                      updateSeekerProfile({ yearsExperience: Math.max(0, Number(e.target.value)) })
-                    }
+                    value={yearsExpInput}
+                    onChange={(e) => setYearsExpInput(Math.max(0, Number(e.target.value) || 0))}
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#08A66A] focus:outline-none"
                   />
                 </div>
-                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 cursor-pointer">
+                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 cursor-pointer min-h-[44px]">
                   <span className="text-xs font-semibold text-[#102A43]">
                     Visible to Verified Recruiters
                   </span>
                   <input
                     type="checkbox"
-                    checked={seekerProfile.openToRecruiters}
-                    onChange={(e) => updateSeekerProfile({ openToRecruiters: e.target.checked })}
+                    checked={openRecruitersInput}
+                    onChange={(e) => setOpenRecruitersInput(e.target.checked)}
                     className="w-4 h-4 accent-[#08A66A]"
                   />
                 </label>
+              </div>
+
+              {/* Step 4 Controls */}
+              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={savingStep}
+                    onClick={() => setProfileSubTab('experience')}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-[#102A43] min-h-[44px]"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingStep}
+                    onClick={() => void handleCompleteSkillsStep('exit')}
+                    className="px-4 py-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 min-h-[44px]"
+                  >
+                    Save & Exit
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={savingStep}
+                  onClick={() => void handleCompleteSkillsStep('complete')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{savingStep ? 'Saving...' : 'Save & Complete Profile'}</span>
+                </button>
               </div>
             </div>
           )}
@@ -1029,7 +2152,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
       {activeTab === 'recommended' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between gap-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold text-[#102A43]">
                 Recommended for {seekerProfile.preferredCategory}
@@ -1041,7 +2164,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             <button
               type="button"
               onClick={() => navigate('/jobs')}
-              className="text-xs font-semibold text-[#08A66A] hover:underline shrink-0"
+              className="text-xs font-semibold text-[#08A66A] hover:underline shrink-0 self-start sm:self-center min-h-[36px] inline-flex items-center"
             >
               Browse All Jobs →
             </button>
@@ -1154,7 +2277,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
                   {/* Application Status Tracking Bar */}
                   {app.status !== 'rejected' && (
-                    <div className="grid grid-cols-4 gap-2 pt-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
                       {stages.map((stage, idx) => {
                         const active = meta.step >= idx + 1;
                         return (
@@ -1271,11 +2394,13 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               jobAlerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className="bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between gap-4"
+                  className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div>
-                    <p className="font-display text-base font-bold text-[#102A43]">{alert.title}</p>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                  <div className="min-w-0">
+                    <p className="font-display text-base font-bold text-[#102A43] break-words">
+                      {alert.title}
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5 break-words">
                       {alert.keyword} · {alert.location} · {alert.frequency} digest
                     </p>
                   </div>

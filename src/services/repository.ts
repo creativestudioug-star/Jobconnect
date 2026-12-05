@@ -10,23 +10,56 @@ export function formatSalaryRange(minUgx: number, maxUgx: number): string {
   return `UGX ${fmt(minUgx)} – ${fmt(maxUgx)} / mo`;
 }
 
-export function calculateProfileCompletion(profile: SeekerProfile): {
+export interface ProfileCompletionResult {
   percent: number;
   missingItems: string[];
-} {
+  requiredSectionsComplete: boolean;
+  sections: {
+    info: boolean;
+    education: boolean;
+    experience: boolean;
+    skills: boolean;
+    cv: boolean;
+  };
+}
+
+export function calculateProfileCompletion(profile: SeekerProfile): ProfileCompletionResult {
+  const infoComplete = Boolean(
+    profile.fullName.trim().length >= 2 &&
+      profile.phone.trim().length >= 7 &&
+      profile.location.trim().length >= 2 &&
+      profile.headline.trim().length >= 3 &&
+      profile.bio.trim().length >= 15
+  );
+  const educationComplete = profile.education.length > 0;
+  const experienceComplete = profile.experience.length > 0;
+  const skillsComplete = profile.skills.length > 0;
+  const cvComplete = Boolean(profile.cvFileName);
+
   const checks: Array<{ label: string; done: boolean }> = [
-    { label: 'Full name & contact phone', done: Boolean(profile.fullName && profile.phone) },
-    { label: 'Professional headline', done: Boolean(profile.headline.trim().length > 8) },
-    { label: 'Career summary bio', done: Boolean(profile.bio.trim().length > 20) },
-    { label: 'At least 3 skills added', done: profile.skills.length >= 3 },
-    { label: 'Uploaded CV document', done: Boolean(profile.cvFileName) },
-    { label: 'Work experience entry', done: profile.experience.length > 0 },
-    { label: 'Education background', done: profile.education.length > 0 },
+    { label: 'Personal information, headline & bio', done: infoComplete },
+    { label: 'Education background', done: educationComplete },
+    { label: 'Work experience entry', done: experienceComplete },
+    { label: 'Skills & expertise', done: skillsComplete },
+    { label: 'Uploaded CV document', done: cvComplete },
   ];
 
   const completed = checks.filter((c) => c.done).length;
   const percent = Math.round((completed / checks.length) * 100);
   const missingItems = checks.filter((c) => !c.done).map((c) => c.label);
+  const requiredSectionsComplete =
+    infoComplete && educationComplete && experienceComplete && skillsComplete;
 
-  return { percent, missingItems };
+  return {
+    percent,
+    missingItems,
+    requiredSectionsComplete,
+    sections: {
+      info: infoComplete,
+      education: educationComplete,
+      experience: experienceComplete,
+      skills: skillsComplete,
+      cv: cvComplete,
+    },
+  };
 }

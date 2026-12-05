@@ -224,12 +224,59 @@ export const AdminDashboard: React.FC = () => {
 
       {activeTab === 'employers' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
             <h2 className="font-display text-base font-bold text-[#102A43]">
               Employer Verification Queue
             </h2>
           </div>
-          <div className="overflow-x-auto">
+
+          <div className="md:hidden divide-y divide-slate-100">
+            {companies.map((comp) => (
+              <div key={comp.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-[#102A43] break-words">{comp.name}</p>
+                    <p className="text-xs text-slate-500 break-all">{comp.email}</p>
+                  </div>
+                  {comp.verificationStatus === 'verified' ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A] shrink-0">
+                      <ShieldCheck className="w-4 h-4" />
+                      Verified
+                    </span>
+                  ) : comp.verificationStatus === 'pending' ? (
+                    <span className="text-xs font-semibold text-amber-700 shrink-0">Pending</span>
+                  ) : (
+                    <span className="text-xs font-semibold text-red-600 shrink-0">Rejected</span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-600">
+                  <span className="font-mono">{comp.ursbNumber}</span> · {comp.industry} · {comp.location}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {comp.verificationStatus !== 'verified' && (
+                    <button
+                      type="button"
+                      onClick={() => verifyEmployer(comp.id, 'verified')}
+                      className="px-3 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold min-h-[40px]"
+                    >
+                      Verify Employer
+                    </button>
+                  )}
+                  {comp.verificationStatus !== 'rejected' && (
+                    <button
+                      type="button"
+                      onClick={() => verifyEmployer(comp.id, 'rejected')}
+                      className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-red-600 hover:bg-red-50 min-h-[40px]"
+                    >
+                      Reject
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
                 <tr>
@@ -293,12 +340,63 @@ export const AdminDashboard: React.FC = () => {
 
       {activeTab === 'jobs' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
             <h2 className="font-display text-base font-bold text-[#102A43]">
               Job Approval & Moderation ({jobs.length})
             </h2>
           </div>
-          <div className="overflow-x-auto">
+
+          <div className="md:hidden divide-y divide-slate-100">
+            {jobs.map((job) => {
+              const comp = companies.find((c) => c.id === job.companyId);
+              return (
+                <div key={job.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-[#102A43] break-words">{job.title}</p>
+                      <p className="text-xs text-slate-500">
+                        {comp?.name} · {job.category} · {job.location}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-xs font-semibold capitalize shrink-0 ${
+                        job.approvalStatus === 'approved'
+                          ? 'text-[#08A66A]'
+                          : job.approvalStatus === 'pending'
+                            ? 'text-amber-700'
+                            : 'text-red-600'
+                      }`}
+                    >
+                      {job.approvalStatus}
+                    </span>
+                  </div>
+                  <p className="font-mono text-xs text-slate-700 tabular-nums">{job.salaryDisplay}</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {job.approvalStatus !== 'approved' && (
+                      <button
+                        type="button"
+                        onClick={() => approveJob(job.id, 'approved')}
+                        className="px-3 py-2 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[40px]"
+                      >
+                        Approve
+                      </button>
+                    )}
+                    {job.approvalStatus !== 'rejected' && (
+                      <button
+                        type="button"
+                        onClick={() => approveJob(job.id, 'rejected')}
+                        className="px-3 py-2 rounded-lg border border-slate-200 text-red-600 text-xs font-semibold hover:bg-red-50 min-h-[40px]"
+                      >
+                        Decline
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
                 <tr>
@@ -389,7 +487,50 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredUsers.map((u) => (
+                <div key={u.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-[#102A43] break-words">{u.fullName}</p>
+                      <p className="text-xs text-slate-500 break-all">{u.email}</p>
+                    </div>
+                    <span
+                      className={`text-xs font-semibold capitalize shrink-0 ${
+                        u.status === 'active'
+                          ? 'text-[#08A66A]'
+                          : u.status === 'pending'
+                            ? 'text-amber-700'
+                            : 'text-red-600'
+                      }`}
+                    >
+                      {u.status}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                    <span className="capitalize">
+                      {u.role.replace('_', ' ')} · {u.location}
+                    </span>
+                    {u.role !== 'admin' && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateUserStatus(
+                            u.id,
+                            u.status === 'suspended' ? 'active' : 'suspended'
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#102A43] hover:bg-slate-50 min-h-[36px]"
+                      >
+                        {u.status === 'suspended' ? 'Reactivate' : 'Suspend'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
                   <tr>
@@ -508,12 +649,46 @@ export const AdminDashboard: React.FC = () => {
 
       {activeTab === 'subscriptions' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
             <h2 className="font-display text-base font-bold text-[#102A43]">
               Employer Subscription Plans
             </h2>
           </div>
-          <div className="overflow-x-auto">
+
+          <div className="md:hidden divide-y divide-slate-100">
+            {subscriptions.map((sub) => (
+              <div key={sub.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-sm text-[#102A43]">{sub.companyName}</p>
+                    <p className="text-xs text-[#08A66A] font-semibold">{sub.plan} Plan</p>
+                  </div>
+                  <span className="font-mono text-xs font-semibold text-[#102A43] tabular-nums">
+                    {formatUgx(sub.monthlyFeeUgx)}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <span className="font-mono tabular-nums">
+                    Slots: {sub.jobSlotsUsed} / {sub.jobSlotsLimit} · Renewal {sub.renewalDate}
+                  </span>
+                  <select
+                    value={sub.plan}
+                    onChange={(e) =>
+                      updateSubscriptionPlan(sub.id, e.target.value as SubscriptionPlanTier)
+                    }
+                    aria-label={`Change plan for ${sub.companyName}`}
+                    className="rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold text-[#102A43] bg-white min-h-[38px]"
+                  >
+                    <option value="Starter">Starter (Free)</option>
+                    <option value="Growth">Growth (UGX 350,000)</option>
+                    <option value="Enterprise">Enterprise (UGX 1,200,000)</option>
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
                 <tr>
@@ -563,7 +738,7 @@ export const AdminDashboard: React.FC = () => {
 
       {activeTab === 'payments' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <div>
               <h2 className="font-display text-base font-bold text-[#102A43]">
                 Employer Invoice & Settlement Ledger
@@ -573,7 +748,53 @@ export const AdminDashboard: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="overflow-x-auto">
+
+          <div className="md:hidden divide-y divide-slate-100">
+            {invoices.map((inv) => (
+              <div key={inv.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-xs font-bold text-[#102A43]">{inv.invoiceNumber}</p>
+                    <p className="font-semibold text-sm text-[#102A43] mt-0.5">{inv.companyName}</p>
+                    <p className="text-xs text-slate-500">
+                      {inv.plan} Plan · {inv.paymentChannel}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-mono text-xs font-bold text-[#102A43] tabular-nums">
+                      {formatUgx(inv.amountUgx)}
+                    </p>
+                    <span
+                      className={`text-xs font-semibold ${
+                        inv.status === 'paid'
+                          ? 'text-[#08A66A]'
+                          : inv.status === 'pending_verification'
+                            ? 'text-amber-700'
+                            : 'text-red-600'
+                      }`}
+                    >
+                      {inv.status === 'paid'
+                        ? 'Paid'
+                        : inv.status === 'pending_verification'
+                          ? 'Pending'
+                          : 'Overdue'}
+                    </span>
+                  </div>
+                </div>
+                {inv.status !== 'paid' && (
+                  <button
+                    type="button"
+                    onClick={() => markInvoicePaid(inv.id)}
+                    className="w-full py-2 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[40px]"
+                  >
+                    Confirm Receipt
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
                 <tr>

@@ -566,13 +566,40 @@ export const supabaseDataService = {
     payload: { degree: string; institution: string; year: string }
   ): Promise<EducationItem> {
     const client = requireSupabase();
+    const degree = payload.degree.trim();
+    const institution = payload.institution.trim();
+    const year = payload.year.trim();
+
+    const { data: existingRows } = await client
+      .from(SUPABASE_TABLES.education)
+      .select('*')
+      .eq('user_id', userId);
+
+    const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ');
+    const match = ((existingRows || []) as EducationRow[]).find(
+      (r) =>
+        norm(r.degree) === norm(degree) &&
+        norm(r.institution) === norm(institution) &&
+        norm(r.graduation_year) === norm(year)
+    );
+
+    if (match) {
+      return {
+        id: match.id,
+        userId: match.user_id,
+        degree: match.degree,
+        institution: match.institution,
+        year: match.graduation_year,
+      };
+    }
+
     const { data, error } = await client
       .from(SUPABASE_TABLES.education)
       .insert({
         user_id: userId,
-        degree: payload.degree.trim(),
-        institution: payload.institution.trim(),
-        graduation_year: payload.year.trim(),
+        degree,
+        institution,
+        graduation_year: year,
       })
       .select('*')
       .single();
@@ -603,14 +630,43 @@ export const supabaseDataService = {
     payload: { title: string; company: string; period: string; summary: string }
   ): Promise<ExperienceItem> {
     const client = requireSupabase();
+    const title = payload.title.trim();
+    const company = payload.company.trim();
+    const period = payload.period.trim();
+    const summary = payload.summary.trim();
+
+    const { data: existingRows } = await client
+      .from(SUPABASE_TABLES.experience)
+      .select('*')
+      .eq('user_id', userId);
+
+    const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ');
+    const match = ((existingRows || []) as ExperienceRow[]).find(
+      (r) =>
+        norm(r.title) === norm(title) &&
+        norm(r.company) === norm(company) &&
+        norm(r.period) === norm(period)
+    );
+
+    if (match) {
+      return {
+        id: match.id,
+        userId: match.user_id,
+        title: match.title,
+        company: match.company,
+        period: match.period,
+        summary: match.summary,
+      };
+    }
+
     const { data, error } = await client
       .from(SUPABASE_TABLES.experience)
       .insert({
         user_id: userId,
-        title: payload.title.trim(),
-        company: payload.company.trim(),
-        period: payload.period.trim(),
-        summary: payload.summary.trim(),
+        title,
+        company,
+        period,
+        summary,
       })
       .select('*')
       .single();
@@ -639,9 +695,22 @@ export const supabaseDataService = {
 
   async addSkill(userId: string, name: string): Promise<void> {
     const client = requireSupabase();
+    const clean = name.trim();
+    if (!clean) return;
+
+    const { data: existingRows } = await client
+      .from(SUPABASE_TABLES.skills)
+      .select('name')
+      .eq('user_id', userId);
+
+    const exists = ((existingRows || []) as Array<{ name: string }>).some(
+      (r) => r.name.trim().toLowerCase() === clean.toLowerCase()
+    );
+    if (exists) return;
+
     const { error } = await client
       .from(SUPABASE_TABLES.skills)
-      .insert({ user_id: userId, name: name.trim() });
+      .insert({ user_id: userId, name: clean });
     if (error && !error.message.toLowerCase().includes('duplicate')) {
       throw new Error(error.message);
     }

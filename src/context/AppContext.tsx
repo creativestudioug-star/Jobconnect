@@ -135,15 +135,24 @@ interface AppContextValue {
     cvFileName?: string,
     replacementCvFile?: File
   ) => Promise<boolean>;
-  updateSeekerProfile: (updates: Partial<SeekerProfile>) => Promise<void>;
+  updateSeekerProfile: (
+    updates: Partial<SeekerProfile>,
+    options?: { silentToast?: boolean }
+  ) => Promise<boolean>;
   uploadSeekerAvatar: (file: File) => Promise<void>;
   uploadSeekerCv: (file: File) => Promise<void>;
   removeSeekerCv: () => Promise<void>;
-  addEducation: (item: Omit<EducationItem, 'id' | 'userId'>) => Promise<void>;
+  addEducation: (
+    item: Omit<EducationItem, 'id' | 'userId'>,
+    options?: { silentToast?: boolean }
+  ) => Promise<boolean>;
   deleteEducation: (id: string) => Promise<void>;
-  addExperience: (item: Omit<ExperienceItem, 'id' | 'userId'>) => Promise<void>;
+  addExperience: (
+    item: Omit<ExperienceItem, 'id' | 'userId'>,
+    options?: { silentToast?: boolean }
+  ) => Promise<boolean>;
   deleteExperience: (id: string) => Promise<void>;
-  addSkill: (name: string) => Promise<void>;
+  addSkill: (name: string) => Promise<boolean>;
   removeSkill: (name: string) => Promise<void>;
   createJobAlert: (alert: Omit<JobAlert, 'id' | 'seekerId' | 'createdAt'>) => Promise<void>;
   toggleJobAlert: (alertId: string) => Promise<void>;
@@ -205,7 +214,16 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
-const PROTECTED_PREFIXES = ['/dashboard/', '/wishlist', '/profile', '/post-job'];
+const PROTECTED_PREFIXES = [
+  '/dashboard/',
+  '/wishlist',
+  '/profile',
+  '/applications',
+  '/post-job',
+  '/manage-jobs',
+  '/applicants',
+  '/company-profile',
+];
 
 function isProtectedPath(path: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix));
@@ -743,8 +761,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const updateSeekerProfile = useCallback(
-    async (updates: Partial<SeekerProfile>) => {
-      if (!profileRow) return;
+    async (
+      updates: Partial<SeekerProfile>,
+      options?: { silentToast?: boolean }
+    ): Promise<boolean> => {
+      if (!profileRow) return false;
       try {
         await supabaseDataService.updateProfileRow(profileRow.id, {
           fullName: updates.fullName,
@@ -786,13 +807,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               }
             : prev
         );
-        pushToast('Profile updated', 'Your candidate profile has been saved.');
+        if (!options?.silentToast) {
+          pushToast('Profile updated', 'Your candidate profile has been saved.');
+        }
+        return true;
       } catch (err) {
         pushToast(
           'Update failed',
           err instanceof Error ? err.message : 'Unable to update profile.',
           'error'
         );
+        return false;
       }
     },
     [profileRow, pushToast]
@@ -873,14 +898,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [profileRow, pushToast]);
 
   const addEducation = useCallback(
-    async (item: Omit<EducationItem, 'id' | 'userId'>) => {
-      if (!profileRow) return;
+    async (
+      item: Omit<EducationItem, 'id' | 'userId'>,
+      options?: { silentToast?: boolean }
+    ): Promise<boolean> => {
+      if (!profileRow) return false;
       try {
         const created = await supabaseDataService.addEducation(profileRow.id, item);
-        setEducation((prev) => [created, ...prev]);
-        pushToast('Education added', 'Saved to your candidate profile.');
+        setEducation((prev) =>
+          prev.some((e) => e.id === created.id) ? prev : [created, ...prev]
+        );
+        if (!options?.silentToast) {
+          pushToast('Education saved', 'Saved to your candidate profile.');
+        }
+        return true;
       } catch (err) {
         pushToast('Save failed', err instanceof Error ? err.message : 'Unable to add education.', 'error');
+        return false;
       }
     },
     [profileRow, pushToast]
@@ -901,14 +935,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const addExperience = useCallback(
-    async (item: Omit<ExperienceItem, 'id' | 'userId'>) => {
-      if (!profileRow) return;
+    async (
+      item: Omit<ExperienceItem, 'id' | 'userId'>,
+      options?: { silentToast?: boolean }
+    ): Promise<boolean> => {
+      if (!profileRow) return false;
       try {
         const created = await supabaseDataService.addExperience(profileRow.id, item);
-        setExperience((prev) => [created, ...prev]);
-        pushToast('Experience added', 'Saved to your candidate profile.');
+        setExperience((prev) =>
+          prev.some((e) => e.id === created.id) ? prev : [created, ...prev]
+        );
+        if (!options?.silentToast) {
+          pushToast('Experience saved', 'Saved to your candidate profile.');
+        }
+        return true;
       } catch (err) {
         pushToast('Save failed', err instanceof Error ? err.message : 'Unable to add experience.', 'error');
+        return false;
       }
     },
     [profileRow, pushToast]
@@ -929,15 +972,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const addSkill = useCallback(
-    async (name: string) => {
-      if (!profileRow) return;
+    async (name: string): Promise<boolean> => {
+      if (!profileRow) return false;
       const clean = name.trim();
-      if (!clean || skills.includes(clean)) return;
+      if (!clean) return false;
+      if (skills.some((s) => s.trim().toLowerCase() === clean.toLowerCase())) {
+        return false;
+      }
       try {
         await supabaseDataService.addSkill(profileRow.id, clean);
-        setSkills((prev) => [...prev, clean]);
+        setSkills((prev) =>
+          prev.some((s) => s.trim().toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean]
+        );
+        return true;
       } catch (err) {
         pushToast('Save failed', err instanceof Error ? err.message : 'Unable to add skill.', 'error');
+        return false;
       }
     },
     [profileRow, pushToast, skills]

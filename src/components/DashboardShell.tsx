@@ -263,7 +263,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 pb-24 md:pb-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-8 pb-[calc(80px+env(safe-area-inset-bottom))] md:pb-8 max-w-6xl w-full mx-auto">
           {children}
         </main>
       </div>

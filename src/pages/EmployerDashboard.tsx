@@ -486,7 +486,17 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
       navItems={navItems}
       activeTab={activeTab}
       onTabChange={setActiveTab}
-      mobileNavActive={activeTab === 'post-job' ? 'post-job' : 'profile'}
+      mobileNavActive={
+        activeTab === 'post-job'
+          ? 'post-job'
+          : activeTab === 'vacancies'
+            ? 'manage-jobs'
+            : activeTab === 'applicants'
+              ? 'applicants'
+              : activeTab === 'company'
+                ? 'profile'
+                : 'dashboard'
+      }
       primaryAction={
         <button
           type="button"
@@ -884,127 +894,216 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
           {activeTab === 'vacancies' && (
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
                 <h2 className="font-display text-base font-bold text-[#102A43]">
                   Company Vacancies ({companyJobs.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setActiveTab('post-job')}
-                  className="text-xs font-semibold text-[#08A66A] hover:underline"
+                  className="text-xs font-semibold text-[#08A66A] hover:underline shrink-0"
                 >
                   + Post Another Job
                 </button>
               </div>
 
               {companyJobs.length === 0 ? (
-                <div className="p-10 text-center space-y-3">
+                <div className="p-8 sm:p-10 text-center space-y-3">
                   <p className="text-sm text-slate-600">You have not posted any vacancies yet.</p>
                   <button
                     type="button"
                     onClick={() => setActiveTab('post-job')}
-                    className="px-5 py-2.5 rounded-lg bg-[#08A66A] text-white text-xs font-semibold"
+                    className="px-5 py-2.5 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[44px]"
                   >
                     Post Your First Job
                   </button>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
-                      <tr>
-                        <th className="px-6 py-3">Vacancy</th>
-                        <th className="px-4 py-3">Location</th>
-                        <th className="px-4 py-3">Compensation</th>
-                        <th className="px-4 py-3 text-right">Applicants</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-6 py-3 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {companyJobs.map((job: JobListing) => {
-                        const appCount = companyApplications.filter((a) => a.jobId === job.id).length;
-                        return (
-                          <tr key={job.id} className="hover:bg-slate-50/70">
-                            <td className="px-6 py-4">
-                              <p className="font-semibold text-[#102A43]">{job.title}</p>
-                              <p className="text-xs text-slate-500">
-                                {job.employmentType} · Deadline{' '}
-                                <span className="font-mono">{job.deadline}</span>
+                <>
+                  {/* Mobile Stacked Vacancy Cards */}
+                  <div className="md:hidden divide-y divide-slate-100">
+                    {companyJobs.map((job: JobListing) => {
+                      const appCount = companyApplications.filter((a) => a.jobId === job.id).length;
+                      return (
+                        <div key={job.id} className="p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="font-semibold text-sm text-[#102A43] break-words">
+                                {job.title}
                               </p>
-                            </td>
-                            <td className="px-4 py-4 text-slate-600">{job.location}</td>
-                            <td className="px-4 py-4 font-mono text-xs text-[#102A43] tabular-nums">
+                              <p className="text-xs text-slate-500 mt-0.5">
+                                {job.location} · {job.employmentType}
+                              </p>
+                            </div>
+                            <span
+                              className={`text-xs font-semibold capitalize shrink-0 ${
+                                job.approvalStatus === 'approved'
+                                  ? 'text-[#08A66A]'
+                                  : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
+                                    ? 'text-amber-700'
+                                    : 'text-slate-600'
+                              }`}
+                            >
+                              {job.approvalStatus}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="font-mono text-[#102A43] tabular-nums">
                               {job.salaryDisplay}
-                            </td>
-                            <td className="px-4 py-4 text-right font-mono font-semibold tabular-nums">
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setApplicantFilterJob(job.id);
+                                setActiveTab('applicants');
+                              }}
+                              className="font-semibold text-[#08A66A] hover:underline"
+                            >
+                              {appCount} {appCount === 1 ? 'Applicant' : 'Applicants'}
+                            </button>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {job.approvalStatus === 'approved' ? (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setApplicantFilterJob(job.id);
-                                  setActiveTab('applicants');
-                                }}
-                                className="text-[#08A66A] hover:underline"
+                                onClick={() => void updateJobStatus(job.id, 'paused')}
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 min-h-[40px]"
                               >
-                                {appCount}
+                                <PauseCircle className="w-3.5 h-3.5" />
+                                Pause
                               </button>
-                            </td>
-                            <td className="px-4 py-4">
-                              <span
-                                className={`inline-flex items-center gap-1 text-xs font-semibold capitalize ${
-                                  job.approvalStatus === 'approved'
-                                    ? 'text-[#08A66A]'
-                                    : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
-                                      ? 'text-amber-700'
-                                      : 'text-slate-600'
-                                }`}
+                            ) : job.approvalStatus === 'paused' || job.approvalStatus === 'closed' ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void updateJobStatus(
+                                    job.id,
+                                    activeCompany.verificationStatus === 'verified'
+                                      ? 'approved'
+                                      : 'pending'
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2] min-h-[40px]"
                               >
-                                {job.approvalStatus}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
-                              {job.approvalStatus === 'approved' ? (
+                                <PlayCircle className="w-3.5 h-3.5" />
+                                Reopen
+                              </button>
+                            ) : null}
+                            {job.approvalStatus !== 'closed' && (
+                              <button
+                                type="button"
+                                onClick={() => void updateJobStatus(job.id, 'closed')}
+                                className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-red-600 hover:bg-red-50 min-h-[40px]"
+                              >
+                                Close
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
+                        <tr>
+                          <th className="px-6 py-3">Vacancy</th>
+                          <th className="px-4 py-3">Location</th>
+                          <th className="px-4 py-3">Compensation</th>
+                          <th className="px-4 py-3 text-right">Applicants</th>
+                          <th className="px-4 py-3">Status</th>
+                          <th className="px-6 py-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {companyJobs.map((job: JobListing) => {
+                          const appCount = companyApplications.filter((a) => a.jobId === job.id).length;
+                          return (
+                            <tr key={job.id} className="hover:bg-slate-50/70">
+                              <td className="px-6 py-4">
+                                <p className="font-semibold text-[#102A43]">{job.title}</p>
+                                <p className="text-xs text-slate-500">
+                                  {job.employmentType} · Deadline{' '}
+                                  <span className="font-mono">{job.deadline}</span>
+                                </p>
+                              </td>
+                              <td className="px-4 py-4 text-slate-600">{job.location}</td>
+                              <td className="px-4 py-4 font-mono text-xs text-[#102A43] tabular-nums">
+                                {job.salaryDisplay}
+                              </td>
+                              <td className="px-4 py-4 text-right font-mono font-semibold tabular-nums">
                                 <button
                                   type="button"
-                                  onClick={() => void updateJobStatus(job.id, 'paused')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                  onClick={() => {
+                                    setApplicantFilterJob(job.id);
+                                    setActiveTab('applicants');
+                                  }}
+                                  className="text-[#08A66A] hover:underline"
                                 >
-                                  <PauseCircle className="w-3.5 h-3.5" />
-                                  Pause
+                                  {appCount}
                                 </button>
-                              ) : job.approvalStatus === 'paused' || job.approvalStatus === 'closed' ? (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void updateJobStatus(
-                                      job.id,
-                                      activeCompany.verificationStatus === 'verified'
-                                        ? 'approved'
-                                        : 'pending'
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2]"
+                              </td>
+                              <td className="px-4 py-4">
+                                <span
+                                  className={`inline-flex items-center gap-1 text-xs font-semibold capitalize ${
+                                    job.approvalStatus === 'approved'
+                                      ? 'text-[#08A66A]'
+                                      : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
+                                        ? 'text-amber-700'
+                                        : 'text-slate-600'
+                                  }`}
                                 >
-                                  <PlayCircle className="w-3.5 h-3.5" />
-                                  Reopen
-                                </button>
-                              ) : null}
-                              {job.approvalStatus !== 'closed' && (
-                                <button
-                                  type="button"
-                                  onClick={() => void updateJobStatus(job.id, 'closed')}
-                                  className="px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-red-600 hover:bg-red-50"
-                                >
-                                  Close
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                                  {job.approvalStatus}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+                                {job.approvalStatus === 'approved' ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => void updateJobStatus(job.id, 'paused')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                  >
+                                    <PauseCircle className="w-3.5 h-3.5" />
+                                    Pause
+                                  </button>
+                                ) : job.approvalStatus === 'paused' || job.approvalStatus === 'closed' ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void updateJobStatus(
+                                        job.id,
+                                        activeCompany.verificationStatus === 'verified'
+                                          ? 'approved'
+                                          : 'pending'
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2]"
+                                  >
+                                    <PlayCircle className="w-3.5 h-3.5" />
+                                    Reopen
+                                  </button>
+                                ) : null}
+                                {job.approvalStatus !== 'closed' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void updateJobStatus(job.id, 'closed')}
+                                    className="px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-red-600 hover:bg-red-50"
+                                  >
+                                    Close
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           )}
@@ -1181,13 +1280,13 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+                      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() =>
                             void updateApplicationStatus(selectedApplicant.id, 'shortlisted')
                           }
-                          className="flex-1 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold"
+                          className="flex-1 min-w-[120px] py-2.5 px-3 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold min-h-[44px]"
                         >
                           Shortlist Candidate
                         </button>
@@ -1196,7 +1295,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                           onClick={() =>
                             void updateApplicationStatus(selectedApplicant.id, 'interview')
                           }
-                          className="flex-1 py-2.5 rounded-lg bg-[#102A43] text-white text-xs font-semibold"
+                          className="flex-1 min-w-[120px] py-2.5 px-3 rounded-lg bg-[#102A43] text-white text-xs font-semibold min-h-[44px]"
                         >
                           Move to Interview
                         </button>
@@ -1205,7 +1304,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                           onClick={() =>
                             void updateApplicationStatus(selectedApplicant.id, 'rejected')
                           }
-                          className="px-3.5 py-2.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50"
+                          className="px-3.5 py-2.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 min-h-[44px]"
                         >
                           Reject
                         </button>

@@ -31,7 +31,7 @@ import { UserRole } from './types/database';
 const SessionCheckScreen: React.FC<{ label?: string }> = ({
   label = 'Verifying your session...',
 }) => (
-  <div className="min-h-screen bg-[#F3F6F8] flex items-center justify-center p-6">
+  <div className="min-h-screen bg-[#F7F9F8] flex items-center justify-center p-6">
     <div className="bg-white rounded-2xl border border-slate-200 px-8 py-7 text-center shadow-xs">
       <div className="w-7 h-7 border-2 border-[#00E879] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
       <p className="text-sm font-semibold text-[#00182D]">{label}</p>
@@ -101,11 +101,18 @@ const AppRouter: React.FC = () => {
   const { currentPath, authLoading, currentUser } = useApp();
   const cleanPath = currentPath.split('?')[0] || '/';
 
-  // Protected dashboard routes render full-bleed workspace layouts without public Navbar/Footer
+  // Protected Job Seeker workspace routes
   if (cleanPath === '/dashboard/seeker') {
     return (
       <ProtectedWorkspace allowedRole="job_seeker">
         <SeekerDashboard />
+      </ProtectedWorkspace>
+    );
+  }
+  if (cleanPath === '/applications') {
+    return (
+      <ProtectedWorkspace allowedRole="job_seeker">
+        <SeekerDashboard initialTab="applications" />
       </ProtectedWorkspace>
     );
   }
@@ -123,10 +130,12 @@ const AppRouter: React.FC = () => {
       </ProtectedWorkspace>
     );
   }
+
+  // Protected Employer workspace routes
   if (cleanPath === '/dashboard/employer') {
     return (
       <ProtectedWorkspace allowedRole="employer">
-        <EmployerDashboard />
+        <EmployerDashboard initialTab="overview" />
       </ProtectedWorkspace>
     );
   }
@@ -137,6 +146,29 @@ const AppRouter: React.FC = () => {
       </ProtectedWorkspace>
     );
   }
+  if (cleanPath === '/manage-jobs') {
+    return (
+      <ProtectedWorkspace allowedRole="employer">
+        <EmployerDashboard initialTab="vacancies" />
+      </ProtectedWorkspace>
+    );
+  }
+  if (cleanPath === '/applicants') {
+    return (
+      <ProtectedWorkspace allowedRole="employer">
+        <EmployerDashboard initialTab="applicants" />
+      </ProtectedWorkspace>
+    );
+  }
+  if (cleanPath === '/company-profile') {
+    return (
+      <ProtectedWorkspace allowedRole="employer">
+        <EmployerDashboard initialTab="company" />
+      </ProtectedWorkspace>
+    );
+  }
+
+  // Protected Admin workspace route
   if (cleanPath === '/dashboard/admin') {
     return (
       <ProtectedWorkspace allowedRole="admin">
@@ -145,14 +177,21 @@ const AppRouter: React.FC = () => {
     );
   }
 
+  // Standalone SaaS Authentication Routes (no public Navbar/Footer or MobileBottomNav)
+  if (cleanPath === '/login') return <LoginPage />;
+  if (cleanPath === '/register') return <RegisterPage />;
+  if (cleanPath === '/register/seeker') return <SeekerRegisterPage />;
+  if (cleanPath === '/register/employer') return <EmployerRegisterPage />;
+  if (cleanPath === '/forgot-password') return <ForgotPasswordPage />;
+  if (cleanPath === '/reset-password') return <ResetPasswordPage />;
+
+  if (cleanPath === '/' || cleanPath === '') {
+    if (authLoading) return <SessionCheckScreen />;
+    if (!currentUser) return <AuthLandingPage />;
+  }
+
   const renderPublicPage = () => {
-    if (cleanPath === '/' || cleanPath === '') {
-      if (authLoading) {
-        return <SessionCheckScreen />;
-      }
-      return currentUser ? <HomePage /> : <AuthLandingPage />;
-    }
-    if (cleanPath === '/home') return <HomePage />;
+    if (cleanPath === '/' || cleanPath === '' || cleanPath === '/home') return <HomePage />;
     if (cleanPath === '/jobs') return <BrowseJobsPage />;
     if (cleanPath.startsWith('/jobs/')) {
       const id = cleanPath.replace('/jobs/', '').split('/')[0];
@@ -166,20 +205,19 @@ const AppRouter: React.FC = () => {
     if (cleanPath === '/career-advice') return <CareerAdvicePage />;
     if (cleanPath === '/about') return <AboutUsPage />;
     if (cleanPath === '/contact') return <ContactUsPage />;
-    if (cleanPath === '/login') return <LoginPage />;
-    if (cleanPath === '/register') return <RegisterPage />;
-    if (cleanPath === '/register/seeker') return <SeekerRegisterPage />;
-    if (cleanPath === '/register/employer') return <EmployerRegisterPage />;
-    if (cleanPath === '/forgot-password') return <ForgotPasswordPage />;
-    if (cleanPath === '/reset-password') return <ResetPasswordPage />;
     if (cleanPath === '/documentation') return <DocumentationPage />;
     return currentUser ? <HomePage /> : <AuthLandingPage />;
   };
 
+  const resolvedPublicPage = renderPublicPage();
+  if (!currentUser && resolvedPublicPage.type === AuthLandingPage) {
+    return <AuthLandingPage />;
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F6F8] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#F3F6F8] pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0">
       <Navbar />
-      <main className="flex-1">{renderPublicPage()}</main>
+      <main className="flex-1">{resolvedPublicPage}</main>
       <Footer />
       <MobileBottomNav />
     </div>

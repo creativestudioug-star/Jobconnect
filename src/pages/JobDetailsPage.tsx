@@ -117,9 +117,9 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Main Job Details */}
             <div className="lg:col-span-8 space-y-5">
-              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
-                  <div className="flex items-start gap-4">
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-4 sm:p-7">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-5">
+                  <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
                     <CompanyLogo
                       logoKey={company?.logoKey || 'generic'}
                       logoUrl={company?.logoUrl}
@@ -127,12 +127,12 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                       brandColor={company?.brandColor}
                       size="lg"
                     />
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-sm">
                         <button
                           type="button"
                           onClick={() => company && navigate(`/companies/${company.id}`)}
-                          className="font-semibold text-[#00182D] hover:text-[#047857] transition-colors"
+                          className="font-semibold text-[#00182D] hover:text-[#047857] transition-colors text-left"
                         >
                           {company?.name || 'Verified Employer'}
                         </button>
@@ -143,10 +143,10 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                           </span>
                         )}
                       </div>
-                      <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#00182D] mt-1">
+                      <h1 className="font-display text-xl sm:text-3xl font-bold text-[#00182D] mt-1 break-words">
                         {job.title}
                       </h1>
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-600">
                         <span className="inline-flex items-center gap-1">
                           <MapPin className="w-4 h-4 text-slate-400" />
                           {job.location}
@@ -169,8 +169,8 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                   </div>
                 </div>
 
-                <div className="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-5 text-xs text-slate-500">
+                <div className="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="w-4 h-4 text-slate-400" />
                       Apply by{' '}
@@ -187,11 +187,11 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => toggleSaveJob(job.id)}
-                      className={`px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors ${
+                      className={`flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] ${
                         isSaved
                           ? 'border-[#047857] bg-[#E8FBF2] text-[#047857]'
                           : 'border-slate-200 text-[#00182D] hover:bg-[#EAF0F4]'
@@ -204,8 +204,8 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                     {existingApplication ? (
                       <button
                         type="button"
-                        onClick={() => navigate('/dashboard/seeker')}
-                        className="px-5 py-2.5 rounded-lg bg-[#E8FBF2] text-[#047857] text-sm font-semibold inline-flex items-center gap-2"
+                        onClick={() => navigate('/applications')}
+                        className="flex-1 sm:flex-none justify-center px-5 py-2.5 rounded-lg bg-[#E8FBF2] text-[#047857] text-sm font-semibold inline-flex items-center gap-2 min-h-[44px]"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         Application Submitted
@@ -214,7 +214,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                       <button
                         type="button"
                         onClick={() => setApplyTarget(job)}
-                        className="px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors"
+                        className="flex-1 sm:flex-none justify-center px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors min-h-[44px]"
                       >
                         Apply Now
                       </button>

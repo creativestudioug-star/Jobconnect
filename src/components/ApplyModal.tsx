@@ -73,21 +73,24 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#102A43]/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#102A43]/60 backdrop-blur-xs p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="apply-modal-title"
     >
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-4">
-          <div>
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-[#08A66A] uppercase tracking-wider">
               Submit Application
             </p>
-            <h2 id="apply-modal-title" className="font-display text-xl font-bold text-[#102A43] mt-1">
+            <h2
+              id="apply-modal-title"
+              className="font-display text-lg sm:text-xl font-bold text-[#102A43] mt-1 break-words"
+            >
               {job.title}
             </h2>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 break-words">
               {company?.name} · {job.location} · {job.salaryDisplay}
             </p>
           </div>
@@ -95,7 +98,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
             type="button"
             onClick={onClose}
             aria-label="Close application modal"
-            className="p-2 rounded-lg text-slate-400 hover:text-[#102A43] hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-lg text-slate-400 hover:text-[#102A43] hover:bg-slate-100 transition-colors shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -154,7 +157,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-sm font-semibold text-[#102A43]">Candidate Profile</label>
@@ -233,19 +236,19 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
               </p>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 min-h-[44px]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
               >
                 {submitting ? 'Submitting...' : 'Submit Application'}
               </button>
