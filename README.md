@@ -32,13 +32,13 @@ JobConnect is a full-featured, responsive recruitment platform tailored for the 
 - URSB Employer Verification queue and Job Approval moderation
 - User Management (search, role filter, suspend/reactivate)
 - Reported Jobs resolution queue
-- Advertisement Management & Analytics (create/edit/pause/archive/delete campaigns, PNG/JPG/JPEG/WebP image upload to `advertisements` bucket, device & slot targeting, live Desktop/Mobile preview, schedule enforcement, impressions/clicks/CTR tracking)
+- Timed Pop-Up Advertisement Management & Analytics (create/edit/pause/archive/delete campaigns, PNG/JPG/JPEG/WebP image and MP4/WebM video upload to `advertisements` bucket, configurable initial delay & repeat intervals, page targeting, priority, daily user frequency caps, live Desktop/Mobile modal preview, schedule enforcement, and impressions/clicks/CTR tracking)
 - Employer Subscription plan assignment and Invoice Billing Ledger
 
 ## Local Setup & Supabase Migrations
 
 1. Copy `.env.example` to `.env` and populate `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-2. Execute the three SQL migration files in `supabase/migrations/` in order in your Supabase SQL Editor (see `supabase/README.md`).
+2. Execute the ordered SQL migration files in `supabase/migrations/` (`001` through `005`) in your Supabase SQL Editor (see `supabase/README.md`).
 3. Run the development server:
 
 ```bash

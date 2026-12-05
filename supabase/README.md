@@ -17,6 +17,7 @@ Open your **Supabase Dashboard -> SQL Editor**, create a new query, and execute 
 2. **`supabase/migrations/002_advertisements.sql`** — Creates `advertisements`, `advertisement_analytics`, and atomic `record_ad_impression` / `record_ad_click` RPC functions.
 3. **`supabase/migrations/003_rls_and_storage.sql`** — Enables Row Level Security on every table, creates role-based policies (`job_seeker`, `employer`, `admin`), and provisions the 4 Storage buckets (`cv-documents`, `profile-images`, `company-logos`, `advertisements`).
 4. **`supabase/migrations/004_promote_admin.sql`** — Promotes `creativestudioug@gmail.com` to `role = 'admin'` and `status = 'active'` (and auto-promotes once email is verified if registered later).
+5. **`supabase/migrations/005_interstitial_ads.sql`** — Extends advertisements for timed interstitial pop-ups (image & video creatives, priority, page targeting, daily user frequency caps), adds `ad_settings` for admin-configurable intervals, and expands the `advertisements` bucket for MP4/WebM videos.
 
 ## 3. Configure Supabase Authentication URLs
 In **Supabase Dashboard -> Authentication -> URL Configuration**:

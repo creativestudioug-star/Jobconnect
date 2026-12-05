@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Bookmark,
   Calendar,
   CheckCircle2,
@@ -13,7 +14,6 @@ import { useApp } from '../context/AppContext';
 import { CompanyLogo } from '../components/BrandMark';
 import { ApplyModal } from '../components/ApplyModal';
 import { JobCard } from '../components/JobCard';
-import { AdSlot } from '../components/AdSlot';
 import { JobListing } from '../types/database';
 
 interface JobDetailsPageProps {
@@ -42,23 +42,28 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
 
   const relatedJobs = useMemo(() => {
     if (!job) return [];
-    return jobs
-      .filter((j) => j.id !== job.id && j.approvalStatus === 'approved' && j.category === job.category)
-      .slice(0, 2);
+    const sameCat = jobs.filter(
+      (j) => j.id !== job.id && j.approvalStatus === 'approved' && j.category === job.category
+    );
+    if (sameCat.length >= 2) return sameCat.slice(0, 4);
+    const others = jobs.filter(
+      (j) => j.id !== job.id && j.approvalStatus === 'approved' && j.category !== job.category
+    );
+    return [...sameCat, ...others].slice(0, 4);
   }, [job, jobs]);
 
   if (!job) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <div className="bg-white rounded-2xl border border-slate-200 p-10">
-          <h1 className="font-display text-2xl font-bold text-[#102A43]">Vacancy Not Found</h1>
+      <div className="bg-[#F3F6F8] py-14 px-4">
+        <div className="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200 p-9 text-center">
+          <h1 className="font-display text-2xl font-bold text-[#00182D]">Vacancy Not Found</h1>
           <p className="text-sm text-slate-600 mt-2">
             This job listing may have expired or been removed by the employer.
           </p>
           <button
             type="button"
             onClick={() => navigate('/jobs')}
-            className="mt-6 px-5 py-2.5 rounded-lg bg-[#102A43] text-white text-sm font-semibold"
+            className="mt-5 px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold"
           >
             Browse Open Vacancies
           </button>
@@ -86,283 +91,383 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <button
-        type="button"
-        onClick={() => navigate('/jobs')}
-        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#102A43] mb-6"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back to Browse Jobs
-      </button>
+    <div>
+      {/* Compact Navy Breadcrumb Bar */}
+      <div className="bg-[#032542] text-white border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/jobs')}
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#00E879] hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Browse Jobs
+          </button>
+          <div className="text-xs text-slate-300 flex items-center gap-2">
+            <span>{job.category}</span>
+            <span aria-hidden="true">·</span>
+            <span>{job.location}</span>
+          </div>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Main Job Details */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
-              <div className="flex items-start gap-4">
-                <CompanyLogo
-                  logoKey={company?.logoKey || 'generic'}
-                  logoUrl={company?.logoUrl}
-                  name={company?.name || 'Employer'}
-                  brandColor={company?.brandColor}
-                  size="lg"
-                />
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+      {/* Main Detail Section */}
+      <section className="bg-[#F3F6F8] py-7 sm:py-9">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Main Job Details */}
+            <div className="lg:col-span-8 space-y-5">
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+                  <div className="flex items-start gap-4">
+                    <CompanyLogo
+                      logoKey={company?.logoKey || 'generic'}
+                      logoUrl={company?.logoUrl}
+                      name={company?.name || 'Employer'}
+                      brandColor={company?.brandColor}
+                      size="lg"
+                    />
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <button
+                          type="button"
+                          onClick={() => company && navigate(`/companies/${company.id}`)}
+                          className="font-semibold text-[#00182D] hover:text-[#047857] transition-colors"
+                        >
+                          {company?.name || 'Verified Employer'}
+                        </button>
+                        {company?.verificationStatus === 'verified' && (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            Verified Employer
+                          </span>
+                        )}
+                      </div>
+                      <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#00182D] mt-1">
+                        {job.title}
+                      </h1>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-4 h-4 text-slate-400" />
+                          {job.location}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{job.employmentType}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{job.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{job.experienceLevel}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="sm:text-right shrink-0">
+                    <p className="text-xs text-slate-500">Monthly Compensation</p>
+                    <p className="font-mono text-lg font-bold text-[#00182D] tabular-nums mt-0.5">
+                      {job.salaryDisplay}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-5 text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4 text-slate-400" />
+                      Apply by{' '}
+                      <strong className="text-[#00182D] font-mono tabular-nums">
+                        {job.deadline}
+                      </strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-slate-400" />
+                      <strong className="text-[#00182D] font-mono tabular-nums">
+                        {job.applicantsCount}
+                      </strong>{' '}
+                      applicants
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => company && navigate(`/companies/${company.id}`)}
-                      className="font-semibold text-[#102A43] hover:text-[#08A66A] transition-colors"
+                      onClick={() => toggleSaveJob(job.id)}
+                      className={`px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors ${
+                        isSaved
+                          ? 'border-[#047857] bg-[#E8FBF2] text-[#047857]'
+                          : 'border-slate-200 text-[#00182D] hover:bg-[#EAF0F4]'
+                      }`}
                     >
-                      {company?.name}
+                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+                      {isSaved ? 'Saved' : 'Save Job'}
                     </button>
-                    {company?.verificationStatus === 'verified' && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#08A66A]">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        Verified Employer
-                      </span>
+
+                    {existingApplication ? (
+                      <button
+                        type="button"
+                        onClick={() => navigate('/dashboard/seeker')}
+                        className="px-5 py-2.5 rounded-lg bg-[#E8FBF2] text-[#047857] text-sm font-semibold inline-flex items-center gap-2"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        Application Submitted
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setApplyTarget(job)}
+                        className="px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors"
+                      >
+                        Apply Now
+                      </button>
                     )}
-                  </div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#102A43] mt-1">
-                    {job.title}
-                  </h1>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-4 h-4 text-slate-400" />
-                      {job.location}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{job.employmentType}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{job.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{job.experienceLevel}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="sm:text-right shrink-0">
-                <p className="text-xs text-slate-500">Monthly Compensation</p>
-                <p className="font-mono text-lg font-bold text-[#102A43] tabular-nums mt-0.5">
-                  {job.salaryDisplay}
-                </p>
+              {/* Role Description Sections */}
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 sm:p-7 space-y-6">
+                <section>
+                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-2.5">
+                    Role Overview
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    {job.summary}
+                  </p>
+                </section>
+
+                <section className="pt-5 border-t border-slate-100">
+                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-2.5">
+                    Key Responsibilities
+                  </h2>
+                  <ul className="space-y-2 text-sm sm:text-base text-slate-700">
+                    {job.responsibilities.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="text-[#047857] font-bold mt-0.5">•</span>
+                        <span className="leading-relaxed">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
+                <section className="pt-5 border-t border-slate-100">
+                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-2.5">
+                    Requirements & Qualifications
+                  </h2>
+                  <ul className="space-y-2 text-sm sm:text-base text-slate-700">
+                    {job.requirements.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="text-[#047857] font-bold mt-0.5">•</span>
+                        <span className="leading-relaxed">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
+                <section className="pt-5 border-t border-slate-100">
+                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-3">
+                    Benefits & Perks
+                  </h2>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-slate-700">
+                    {job.benefits.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2 bg-[#EAF0F4] rounded-lg p-3">
+                        <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               </div>
             </div>
 
-            <div className="mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-5 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-slate-400" />
-                  Apply by <strong className="text-[#102A43] font-mono tabular-nums">{job.deadline}</strong>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-slate-400" />
-                  <strong className="text-[#102A43] font-mono tabular-nums">{job.applicantsCount}</strong> applicants
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => toggleSaveJob(job.id)}
-                  className={`px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors ${
-                    isSaved
-                      ? 'border-[#08A66A] bg-[#EAF8F2] text-[#08A66A]'
-                      : 'border-slate-200 text-[#102A43] hover:bg-slate-50'
-                  }`}
-                >
-                  <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-                  {isSaved ? 'Saved' : 'Save Job'}
-                </button>
-
-                {existingApplication ? (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/dashboard/seeker')}
-                    className="px-5 py-2.5 rounded-lg bg-[#EAF8F2] text-[#08A66A] text-sm font-semibold inline-flex items-center gap-2"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    Application Submitted
-                  </button>
-                ) : (
+            {/* Right Sidebar */}
+            <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+              {/* Role Snapshot Card */}
+              <div className="bg-[#00182D] text-white rounded-xl p-5 space-y-4">
+                <div>
+                  <p className="text-xs font-bold text-[#00E879] uppercase tracking-wider">
+                    Role Snapshot
+                  </p>
+                  <h2 className="font-display text-base font-bold mt-1">{job.title}</h2>
+                </div>
+                <dl className="space-y-2 text-xs text-slate-300 border-t border-white/10 pt-3">
+                  <div className="flex justify-between gap-2">
+                    <dt>Posted</dt>
+                    <dd className="font-semibold text-white">{job.postedAt}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Deadline</dt>
+                    <dd className="font-mono font-semibold text-white tabular-nums">
+                      {job.deadline}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Experience</dt>
+                    <dd className="font-semibold text-white">{job.experienceLevel}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Location</dt>
+                    <dd className="font-semibold text-white">{job.location}</dd>
+                  </div>
+                </dl>
+                {!existingApplication && (
                   <button
                     type="button"
                     onClick={() => setApplyTarget(job)}
-                    className="px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-sm font-semibold transition-colors"
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors"
                   >
-                    Apply Now
+                    Submit Application
                   </button>
                 )}
               </div>
-            </div>
-          </div>
 
-          {/* Role Description Sections */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-8">
-            <section>
-              <h2 className="font-display text-lg font-bold text-[#102A43] mb-3">
-                Role Overview
-              </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{job.summary}</p>
-            </section>
+              {company && (
+                <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <CompanyLogo
+                      logoKey={company.logoKey}
+                      logoUrl={company.logoUrl}
+                      name={company.name}
+                      brandColor={company.brandColor}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <h2 className="font-display text-base font-bold text-[#00182D] truncate">
+                        {company.name}
+                      </h2>
+                      <p className="text-xs text-slate-500 truncate">
+                        {company.industry} · {company.location}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                    {company.summary}
+                  </p>
+                  <div className="pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-1.5">
+                    <p>
+                      <strong className="text-[#00182D]">Team Size:</strong> {company.size}
+                    </p>
+                    <p>
+                      <strong className="text-[#00182D]">Founded:</strong> {company.foundedYear}
+                    </p>
+                    <p>
+                      <strong className="text-[#00182D]">URSB Reg:</strong>{' '}
+                      <span className="font-mono">{company.ursbNumber}</span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/companies/${company.id}`)}
+                    className="w-full py-2.5 rounded-lg border border-slate-300 hover:border-[#00182D] text-sm font-semibold text-[#00182D] transition-colors"
+                  >
+                    View Company Profile
+                  </button>
+                </div>
+              )}
 
-            <section className="pt-6 border-t border-slate-100">
-              <h2 className="font-display text-lg font-bold text-[#102A43] mb-3">
-                Key Responsibilities
-              </h2>
-              <ul className="space-y-2.5 text-sm sm:text-base text-slate-700">
-                {job.responsibilities.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <span className="text-[#08A66A] font-bold mt-0.5">•</span>
-                    <span className="leading-relaxed">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5">
+                <button
+                  type="button"
+                  onClick={() => setReportOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-red-600 transition-colors"
+                >
+                  <Flag className="w-3.5 h-3.5" />
+                  Report suspicious or inaccurate listing
+                </button>
 
-            <section className="pt-6 border-t border-slate-100">
-              <h2 className="font-display text-lg font-bold text-[#102A43] mb-3">
-                Requirements & Qualifications
-              </h2>
-              <ul className="space-y-2.5 text-sm sm:text-base text-slate-700">
-                {job.requirements.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <span className="text-[#08A66A] font-bold mt-0.5">•</span>
-                    <span className="leading-relaxed">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="pt-6 border-t border-slate-100">
-              <h2 className="font-display text-lg font-bold text-[#102A43] mb-3">
-                Benefits & Perks
-              </h2>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-slate-700">
-                {job.benefits.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2 bg-[#F4F7FA] rounded-lg p-3">
-                    <CheckCircle2 className="w-4 h-4 text-[#08A66A] shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+                {reportOpen && (
+                  <form
+                    onSubmit={handleReportSubmit}
+                    className="mt-4 space-y-3 pt-4 border-t border-slate-100"
+                  >
+                    <select
+                      value={reportReason}
+                      onChange={(e) => setReportReason(e.target.value)}
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-[#00182D]"
+                    >
+                      <option value="Inaccurate salary or job terms">
+                        Inaccurate salary or job terms
+                      </option>
+                      <option value="Suspected fraudulent recruitment">
+                        Suspected fraudulent recruitment
+                      </option>
+                      <option value="Expired or duplicate vacancy">
+                        Expired or duplicate vacancy
+                      </option>
+                    </select>
+                    <textarea
+                      rows={3}
+                      value={reportDetails}
+                      onChange={(e) => setReportDetails(e.target.value)}
+                      placeholder="Provide brief details for our moderation team..."
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-[#00182D]"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setReportOpen(false)}
+                        className="px-3 py-1.5 text-xs text-slate-600"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-3.5 py-1.5 rounded-lg bg-[#00182D] text-white text-xs font-semibold"
+                      >
+                        Submit Report
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </aside>
           </div>
         </div>
+      </section>
 
-        {/* Right Sidebar: Company Overview & Report */}
-        <aside className="lg:col-span-4 space-y-6">
-          {company && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <div className="flex items-center gap-3">
-                <CompanyLogo
-                  logoKey={company.logoKey}
-                  logoUrl={company.logoUrl}
-                  name={company.name}
-                  brandColor={company.brandColor}
-                  size="md"
+      {/* Related Jobs */}
+      <section className="bg-[#EAF0F4] py-8 lg:py-10 border-t border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <h2 className="font-display text-xl font-bold text-[#00182D]">
+              Similar Opportunities in Uganda
+            </h2>
+            <button
+              type="button"
+              onClick={() => navigate('/jobs')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#047857] hover:text-[#00182D]"
+            >
+              <span>Browse all vacancies</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {relatedJobs.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {relatedJobs.map((rel) => (
+                <JobCard
+                  key={rel.id}
+                  job={rel}
+                  company={companies.find((c) => c.id === rel.companyId)}
+                  onApplyClick={(target) => setApplyTarget(target)}
                 />
-                <div>
-                  <h2 className="font-display text-base font-bold text-[#102A43]">{company.name}</h2>
-                  <p className="text-xs text-slate-500">
-                    {company.industry} · {company.location}
-                  </p>
-                </div>
-              </div>
-              <p className="text-sm text-slate-600 leading-relaxed">{company.summary}</p>
-              <div className="pt-2 border-t border-slate-100 text-xs text-slate-600 space-y-1.5">
-                <p>
-                  <strong className="text-[#102A43]">Team Size:</strong> {company.size}
-                </p>
-                <p>
-                  <strong className="text-[#102A43]">Founded:</strong> {company.foundedYear}
-                </p>
-                <p>
-                  <strong className="text-[#102A43]">URSB Reg:</strong>{' '}
-                  <span className="font-mono">{company.ursbNumber}</span>
-                </p>
-              </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-xl border border-slate-200/90 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-sm text-slate-600">
+                Explore additional sectors or create a job alert to get notified when similar roles
+                are published.
+              </p>
               <button
                 type="button"
-                onClick={() => navigate(`/companies/${company.id}`)}
-                className="w-full py-2.5 rounded-lg border border-slate-300 hover:border-[#102A43] text-sm font-semibold text-[#102A43] transition-colors"
+                onClick={() => navigate('/jobs')}
+                className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white text-sm font-semibold whitespace-nowrap shrink-0"
               >
-                View Company Profile
+                Explore All Jobs
               </button>
             </div>
           )}
-
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
-            <button
-              type="button"
-              onClick={() => setReportOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors"
-            >
-              <Flag className="w-3.5 h-3.5" />
-              Report suspicious or inaccurate listing
-            </button>
-
-            {reportOpen && (
-              <form onSubmit={handleReportSubmit} className="mt-4 space-y-3 pt-4 border-t border-slate-100">
-                <select
-                  value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-[#102A43]"
-                >
-                  <option value="Inaccurate salary or job terms">Inaccurate salary or job terms</option>
-                  <option value="Suspected fraudulent recruitment">Suspected fraudulent recruitment</option>
-                  <option value="Expired or duplicate vacancy">Expired or duplicate vacancy</option>
-                </select>
-                <textarea
-                  rows={3}
-                  value={reportDetails}
-                  onChange={(e) => setReportDetails(e.target.value)}
-                  placeholder="Provide brief details for our moderation team..."
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-[#102A43]"
-                />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setReportOpen(false)}
-                    className="px-3 py-1.5 text-xs text-slate-600"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-3.5 py-1.5 rounded-lg bg-[#102A43] text-white text-xs font-semibold"
-                  >
-                    Submit Report
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          <AdSlot placement="sidebar" />
-        </aside>
-      </div>
-
-      {/* Related Jobs */}
-      {relatedJobs.length > 0 && (
-        <section className="mt-12 pt-10 border-t border-slate-200">
-          <h2 className="font-display text-xl font-bold text-[#102A43] mb-5">
-            Similar Opportunities in {job.category}
-          </h2>
-          <div className="space-y-4">
-            {relatedJobs.map((rel) => (
-              <JobCard
-                key={rel.id}
-                job={rel}
-                company={companies.find((c) => c.id === rel.companyId)}
-                onApplyClick={(target) => setApplyTarget(target)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <ApplyModal
         job={applyTarget}

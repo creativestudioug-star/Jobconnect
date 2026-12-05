@@ -14,8 +14,9 @@
 ```text
 src/
 ├── components/
-│   ├── AdminAdsManager.tsx    # Admin advertisement CRUD, preview, scheduling & analytics
-│   ├── AdSlot.tsx             # Responsive placement renderer (banner, sidebar, feed, sponsored, news)
+│   ├── AdminAdsManager.tsx       # Admin timed pop-up ad CRUD, intervals, preview & analytics
+│   ├── InterstitialAdManager.tsx # Global active-browsing timer, page rules & frequency capper
+│   ├── InterstitialAdModal.tsx   # Responsive image/video pop-up overlay with Sponsored label
 │   ├── ApplyModal.tsx         # Authenticated seeker application modal with private CV upload
 │   ├── BrandMark.tsx          # JobConnect SVG mark and CompanyLogo (uploaded logoUrl or emblem)
 │   ├── DashboardShell.tsx     # Workspace sidebar, notifications popover & mobile bottom bar
@@ -42,12 +43,12 @@ src/
 │   ├── ContactUsPage.tsx
 │   ├── DocumentationPage.tsx
 │   ├── EmployerDashboard.tsx  # Company setup, logo upload, URSB submit, jobs & signed CV access
-│   ├── HomePage.tsx           # Hero, search, categories, featured jobs & ad slots
+│   ├── HomePage.tsx           # Hero, search, categories & featured jobs
 │   ├── JobDetailsPage.tsx
 │   └── SeekerDashboard.tsx    # Avatar & private CV vault, education/experience/skills, tracker & alerts
 ├── services/
-│   ├── adService.ts           # Advertisement CRUD, Storage uploads & atomic analytics RPCs
-│   ├── adValidation.ts        # Ad creative, URL scheme, schedule & CTR helpers
+│   ├── adService.ts           # Advertisement CRUD, ad_settings, Storage uploads & RPCs
+│   ├── adValidation.ts        # Ad image/video, URL, schedule, page & interval validation
 │   ├── authService.ts         # Supabase Auth sign-in, sign-up, verification & password recovery
 │   ├── fileValidation.ts      # CV (PDF/DOC/DOCX) and image (PNG/JPG/JPEG/WebP) validation
 │   ├── repository.ts          # UGX currency formatters & profile completion calculator
@@ -86,4 +87,6 @@ src/
    - `supabase/migrations/001_core_schema.sql`
    - `supabase/migrations/002_advertisements.sql`
    - `supabase/migrations/003_rls_and_storage.sql`
+   - `supabase/migrations/004_promote_admin.sql`
+   - `supabase/migrations/005_interstitial_ads.sql`
 3. See `supabase/README.md` for Auth Redirect URL configuration and initial administrator promotion instructions.

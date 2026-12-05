@@ -3,9 +3,11 @@ import {
   Archive,
   BarChart3,
   CheckCircle2,
+  Clock,
   Database,
   Edit3,
   Eye,
+  Film,
   ImagePlus,
   Megaphone,
   Monitor,
@@ -17,24 +19,30 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  AdAnalyticsEvent,
   AdDeviceTarget,
-  AdPlacement,
+  AdDisplaySettings,
+  AdMediaType,
   AdStatus,
+  AdTargetPage,
   Advertisement,
 } from '../types/database';
-import { adService } from '../services/adService';
+import { DEFAULT_AD_SETTINGS, adService } from '../services/adService';
 import {
   AD_DEVICE_LABELS,
-  AD_PLACEMENT_LABELS,
+  AD_PRIORITY_OPTIONS,
+  AD_TARGET_PAGE_LABELS,
   computeCtrPercent,
+  getPriorityLabel,
   isAdCurrentlyActive,
   isAdExpired,
-  validateAdImageFile,
+  validateAdDisplaySettings,
+  validateAdMediaFile,
   validateAdSchedule,
   validateDestinationUrl,
 } from '../services/adValidation';
 import { useApp } from '../context/AppContext';
-import { AdPreviewCard } from './AdSlot';
+import { InterstitialAdCard } from './InterstitialAdModal';
 import { CAREER_BANNER_IMAGE_URL } from '../data/constants';
 
 function toDatetimeLocalValue(iso: string): string {
@@ -55,16 +63,33 @@ function defaultExpiryDatetime(): string {
   return toDatetimeLocalValue(d.toISOString());
 }
 
+const SPECIFIC_PAGE_KEYS: AdTargetPage[] = [
+  'home',
+  'jobs',
+  'job_details',
+  'companies',
+  'career_advice',
+  'about',
+  'contact',
+];
+
 export const AdminAdsManager: React.FC = () => {
   const { pushToast } = useApp();
 
   const [ads, setAds] = useState<Advertisement[]>([]);
+  const [analyticsEvents, setAnalyticsEvents] = useState<AdAnalyticsEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
+  // Global Interstitial Display Settings
+  const [adSettings, setAdSettings] = useState<AdDisplaySettings>(DEFAULT_AD_SETTINGS);
+  const [savingSettings, setSavingSettings] = useState(false);
+
   // Filters
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'paused' | 'expired' | 'archived' | 'draft'>('all');
-  const [placementFilter, setPlacementFilter] = useState<'all' | AdPlacement>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'active' | 'paused' | 'expired' | 'archived' | 'draft'
+  >('all');
+  const [mediaFilter, setMediaFilter] = useState<'all' | AdMediaType>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Form / Editor state
@@ -73,16 +98,20 @@ export const AdminAdsManager: React.FC = () => {
   const [advertiserName, setAdvertiserName] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [ctaLabel, setCtaLabel] = useState('Learn More');
   const [destinationUrl, setDestinationUrl] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [imageStoragePath, setImageStoragePath] = useState<string | undefined>(undefined);
-  const [placement, setPlacement] = useState<AdPlacement>('homepage_banner');
+  const [mediaType, setMediaType] = useState<AdMediaType>('image');
   const [deviceTarget, setDeviceTarget] = useState<AdDeviceTarget>('both');
+  const [priority, setPriority] = useState<number>(5);
+  const [maxImpressionsPerDay, setMaxImpressionsPerDay] = useState<number>(3);
+  const [targetPages, setTargetPages] = useState<AdTargetPage[]>(['all']);
   const [status, setStatus] = useState<AdStatus>('active');
   const [startsAt, setStartsAt] = useState(defaultStartDatetime);
   const [expiresAt, setExpiresAt] = useState(defaultExpiryDatetime);
 
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
@@ -92,8 +121,14 @@ export const AdminAdsManager: React.FC = () => {
     try {
       setLoading(true);
       setLoadError('');
-      const list = await adService.fetchAllAds();
+      const [list, loadedSettings, events] = await Promise.all([
+        adService.fetchAllAds(),
+        adService.fetchAdSettings(),
+        adService.fetchAnalyticsEvents(500),
+      ]);
       setAds(list);
+      setAdSettings(loadedSettings);
+      setAnalyticsEvents(events);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load advertisements.');
     } finally {
@@ -110,11 +145,15 @@ export const AdminAdsManager: React.FC = () => {
     setAdvertiserName('');
     setTitle('');
     setDescription('');
+    setCtaLabel('Learn More');
     setDestinationUrl('');
     setImageUrl('');
     setImageStoragePath(undefined);
-    setPlacement('homepage_banner');
+    setMediaType('image');
     setDeviceTarget('both');
+    setPriority(5);
+    setMaxImpressionsPerDay(3);
+    setTargetPages(['all']);
     setStatus('active');
     setStartsAt(defaultStartDatetime());
     setExpiresAt(defaultExpiryDatetime());
@@ -131,11 +170,15 @@ export const AdminAdsManager: React.FC = () => {
     setAdvertiserName(ad.advertiserName);
     setTitle(ad.title);
     setDescription(ad.description);
+    setCtaLabel(ad.ctaLabel || 'Learn More');
     setDestinationUrl(ad.destinationUrl);
     setImageUrl(ad.imageUrl);
     setImageStoragePath(ad.imageStoragePath);
-    setPlacement(ad.placement);
+    setMediaType(ad.mediaType || 'image');
     setDeviceTarget(ad.deviceTarget);
+    setPriority(ad.priority ?? 5);
+    setMaxImpressionsPerDay(ad.maxImpressionsPerDay ?? 3);
+    setTargetPages(ad.targetPages && ad.targetPages.length > 0 ? ad.targetPages : ['all']);
     setStatus(ad.status);
     setStartsAt(toDatetimeLocalValue(ad.startsAt));
     setExpiresAt(toDatetimeLocalValue(ad.expiresAt));
@@ -143,28 +186,80 @@ export const AdminAdsManager: React.FC = () => {
     setEditorOpen(true);
   };
 
-  const handleImageFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSaveTimerSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const check = validateAdDisplaySettings(
+      adSettings.initialDelaySeconds,
+      adSettings.repeatIntervalSeconds
+    );
+    if (!check.valid) {
+      pushToast('Invalid timing settings', check.error || 'Check interval values.', 'error');
+      return;
+    }
+
+    try {
+      setSavingSettings(true);
+      const updated = await adService.updateAdSettings({
+        initialDelaySeconds: adSettings.initialDelaySeconds,
+        repeatIntervalSeconds: adSettings.repeatIntervalSeconds,
+        adsEnabled: adSettings.adsEnabled,
+      });
+      setAdSettings(updated);
+      pushToast(
+        'Display intervals saved',
+        `First pop-up after ${updated.initialDelaySeconds}s, repeat every ${updated.repeatIntervalSeconds}s.`
+      );
+    } catch (err) {
+      pushToast(
+        'Failed to save intervals',
+        err instanceof Error ? err.message : 'Ensure migration 005_interstitial_ads.sql has been executed.',
+        'error'
+      );
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleMediaFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const validation = validateAdImageFile(file);
-    if (!validation.valid) {
-      setFormError(validation.error || 'Invalid image file.');
+    const validation = validateAdMediaFile(file);
+    if (!validation.valid || !validation.mediaType) {
+      setFormError(validation.error || 'Invalid creative file.');
       return;
     }
 
     try {
       setFormError('');
-      setUploadingImage(true);
-      const uploaded = await adService.uploadAdImage(file);
+      setUploadingMedia(true);
+      const uploaded = await adService.uploadAdMedia(file);
       setImageUrl(uploaded.imageUrl);
       setImageStoragePath(uploaded.imageStoragePath);
-      pushToast('Creative uploaded', 'Image uploaded to Supabase Storage.');
+      setMediaType(uploaded.mediaType);
+      pushToast(
+        'Media uploaded',
+        `${uploaded.mediaType === 'video' ? 'Video' : 'Image'} stored in Supabase Storage.`
+      );
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Failed to upload image.');
+      setFormError(err instanceof Error ? err.message : 'Failed to upload creative.');
     } finally {
-      setUploadingImage(false);
+      setUploadingMedia(false);
     }
+  };
+
+  const toggleTargetPage = (page: AdTargetPage) => {
+    if (page === 'all') {
+      setTargetPages(['all']);
+      return;
+    }
+
+    setTargetPages((prev) => {
+      const withoutAll = prev.filter((p) => p !== 'all');
+      const exists = withoutAll.includes(page);
+      const updated = exists ? withoutAll.filter((p) => p !== page) : [...withoutAll, page];
+      return updated.length === 0 ? ['all'] : updated;
+    });
   };
 
   const handleSaveAd = async (e: React.FormEvent) => {
@@ -181,6 +276,10 @@ export const AdminAdsManager: React.FC = () => {
       setFormError('Advertisement description must be at least 10 characters.');
       return;
     }
+    if (ctaLabel.trim().length < 2 || ctaLabel.trim().length > 40) {
+      setFormError('Call-to-action label must be between 2 and 40 characters.');
+      return;
+    }
     const urlCheck = validateDestinationUrl(destinationUrl);
     if (!urlCheck.valid) {
       setFormError(urlCheck.error || 'Enter a valid destination URL.');
@@ -191,8 +290,12 @@ export const AdminAdsManager: React.FC = () => {
       setFormError(scheduleCheck.error || 'Invalid schedule window.');
       return;
     }
+    if (!Number.isFinite(maxImpressionsPerDay) || maxImpressionsPerDay < 1 || maxImpressionsPerDay > 100) {
+      setFormError('Max impressions per user per day must be between 1 and 100.');
+      return;
+    }
     if (!imageUrl) {
-      setFormError('Please upload a PNG, JPG, JPEG, or WebP advertisement image.');
+      setFormError('Please upload an advertisement image (PNG, JPG, WebP) or video (MP4, WebM).');
       return;
     }
 
@@ -203,10 +306,15 @@ export const AdminAdsManager: React.FC = () => {
         advertiserName: advertiserName.trim(),
         title: title.trim(),
         description: description.trim(),
+        ctaLabel: ctaLabel.trim(),
         destinationUrl: urlCheck.normalizedUrl!,
         imageUrl,
         imageStoragePath,
-        placement,
+        mediaType,
+        priority,
+        maxImpressionsPerDay: Math.round(maxImpressionsPerDay),
+        targetPages: targetPages.length > 0 ? targetPages : (['all'] as AdTargetPage[]),
+        placement: 'interstitial' as const,
         deviceTarget,
         status,
         startsAt: new Date(startsAt).toISOString(),
@@ -215,10 +323,10 @@ export const AdminAdsManager: React.FC = () => {
 
       if (editingId) {
         await adService.updateAd(editingId, payload);
-        pushToast('Advertisement updated', 'Campaign changes saved.');
+        pushToast('Advertisement updated', 'Interstitial campaign changes saved.');
       } else {
         await adService.createAd(payload);
-        pushToast('Advertisement created', 'Campaign added to Advertisement Manager.');
+        pushToast('Advertisement created', 'Campaign added to timed pop-up rotation.');
       }
 
       await loadAds();
@@ -266,19 +374,25 @@ export const AdminAdsManager: React.FC = () => {
     const activeCount = ads.filter((ad) => isAdCurrentlyActive(ad)).length;
     const expiredCount = ads.filter((ad) => isAdExpired(ad)).length;
 
-    const byPlacement = (Object.keys(AD_PLACEMENT_LABELS) as AdPlacement[]).map((key) => {
-      const group = ads.filter((a) => a.placement === key);
-      const imp = group.reduce((s, a) => s + a.impressionsCount, 0);
-      const clk = group.reduce((s, a) => s + a.clicksCount, 0);
-      return {
-        placement: key,
-        label: AD_PLACEMENT_LABELS[key],
-        campaigns: group.length,
-        impressions: imp,
-        clicks: clk,
-        ctr: computeCtrPercent(imp, clk),
-      };
-    });
+    const desktopImp = analyticsEvents.filter(
+      (e) => e.eventType === 'impression' && e.deviceType === 'desktop'
+    ).length;
+    const desktopClk = analyticsEvents.filter(
+      (e) => e.eventType === 'click' && e.deviceType === 'desktop'
+    ).length;
+    const mobileImp = analyticsEvents.filter(
+      (e) => e.eventType === 'impression' && e.deviceType === 'mobile'
+    ).length;
+    const mobileClk = analyticsEvents.filter(
+      (e) => e.eventType === 'click' && e.deviceType === 'mobile'
+    ).length;
+
+    const imageAds = ads.filter((a) => a.mediaType !== 'video');
+    const videoAds = ads.filter((a) => a.mediaType === 'video');
+
+    const topPerformers = [...ads]
+      .sort((a, b) => b.impressionsCount - a.impressionsCount)
+      .slice(0, 3);
 
     return {
       totalImpressions,
@@ -286,9 +400,21 @@ export const AdminAdsManager: React.FC = () => {
       overallCtr: computeCtrPercent(totalImpressions, totalClicks),
       activeCount,
       expiredCount,
-      byPlacement,
+      desktop: { imp: desktopImp, clk: desktopClk, ctr: computeCtrPercent(desktopImp, desktopClk) },
+      mobile: { imp: mobileImp, clk: mobileClk, ctr: computeCtrPercent(mobileImp, mobileClk) },
+      imageStats: {
+        count: imageAds.length,
+        imp: imageAds.reduce((s, a) => s + a.impressionsCount, 0),
+        clk: imageAds.reduce((s, a) => s + a.clicksCount, 0),
+      },
+      videoStats: {
+        count: videoAds.length,
+        imp: videoAds.reduce((s, a) => s + a.impressionsCount, 0),
+        clk: videoAds.reduce((s, a) => s + a.clicksCount, 0),
+      },
+      topPerformers,
     };
-  }, [ads]);
+  }, [ads, analyticsEvents]);
 
   const filteredAds = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -302,24 +428,29 @@ export const AdminAdsManager: React.FC = () => {
       ) {
         return false;
       }
-      if (placementFilter !== 'all' && ad.placement !== placementFilter) return false;
+      if (mediaFilter !== 'all' && ad.mediaType !== mediaFilter) return false;
       if (q && !`${ad.advertiserName} ${ad.title} ${ad.description}`.toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [ads, statusFilter, placementFilter, searchQuery]);
+  }, [ads, statusFilter, mediaFilter, searchQuery]);
 
   const previewAdModel: Advertisement = {
     id: editingId || 'preview',
     advertiserName: advertiserName || 'Advertiser Name',
-    title: title || 'Your Advertisement Headline Appears Here',
+    title: title || 'Your Interstitial Headline Appears Here',
     description:
       description ||
-      'Preview your campaign copy, image framing, and Sponsored badge before publishing live.',
+      'Preview your timed pop-up creative, Sponsored disclosure, and CTA button before publishing live.',
+    ctaLabel: ctaLabel || 'Learn More',
     destinationUrl: destinationUrl || 'https://jobconnect.ug',
     imageUrl: imageUrl || CAREER_BANNER_IMAGE_URL,
-    placement,
+    mediaType,
+    priority,
+    maxImpressionsPerDay,
+    targetPages,
+    placement: 'interstitial',
     deviceTarget,
     status,
     startsAt: startsAt || new Date().toISOString(),
@@ -338,13 +469,13 @@ export const AdminAdsManager: React.FC = () => {
           <div className="flex items-center gap-2">
             <Megaphone className="w-5 h-5 text-[#08A66A]" />
             <h2 className="font-display text-lg font-bold text-[#102A43]">
-              Advertisement Management & Analytics
+              Timed Pop-Up Advertisement Management
             </h2>
           </div>
           <p className="text-xs text-slate-600 flex items-center gap-1.5">
             <Database className="w-3.5 h-3.5 text-slate-400" />
             {adService.isSupabaseLive()
-              ? 'Connected to Supabase PostgreSQL & Storage (RLS enforced)'
+              ? 'Connected to Supabase PostgreSQL & Storage (interstitial pop-ups · RLS enforced)'
               : 'Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to manage live campaigns'}
           </p>
         </div>
@@ -358,6 +489,96 @@ export const AdminAdsManager: React.FC = () => {
           Create Advertisement
         </button>
       </div>
+
+      {/* Global Timed Interstitial Interval Configuration */}
+      <form
+        onSubmit={handleSaveTimerSettings}
+        className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 className="font-display text-sm font-bold text-[#102A43] flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#08A66A]" />
+              Global Timed Pop-Up Intervals & Delivery Rules
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Timers pause when the browser tab is inactive and never fire during login,
+              registration, checkout, or job application submission.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#102A43] shrink-0">
+            <input
+              type="checkbox"
+              checked={adSettings.adsEnabled}
+              onChange={(e) =>
+                setAdSettings((prev) => ({ ...prev, adsEnabled: e.target.checked }))
+              }
+              className="w-4 h-4 accent-[#08A66A] rounded"
+            />
+            Enable Pop-Up Ads Globally
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div>
+            <label
+              htmlFor="ad-initial-delay"
+              className="block text-xs font-semibold text-slate-600 mb-1"
+            >
+              First Ad Delay (seconds)
+            </label>
+            <input
+              id="ad-initial-delay"
+              type="number"
+              min={5}
+              max={3600}
+              value={adSettings.initialDelaySeconds}
+              onChange={(e) =>
+                setAdSettings((prev) => ({
+                  ...prev,
+                  initialDelaySeconds: Number(e.target.value) || 60,
+                }))
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+            />
+            <p className="text-[11px] text-slate-500 mt-1">Default: 60s of active browsing</p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="ad-repeat-interval"
+              className="block text-xs font-semibold text-slate-600 mb-1"
+            >
+              Subsequent Ad Interval (seconds)
+            </label>
+            <input
+              id="ad-repeat-interval"
+              type="number"
+              min={15}
+              max={7200}
+              value={adSettings.repeatIntervalSeconds}
+              onChange={(e) =>
+                setAdSettings((prev) => ({
+                  ...prev,
+                  repeatIntervalSeconds: Number(e.target.value) || 180,
+                }))
+              }
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+            />
+            <p className="text-[11px] text-slate-500 mt-1">Default: 180s (3 minutes)</p>
+          </div>
+
+          <div className="sm:pb-5">
+            <button
+              type="submit"
+              disabled={savingSettings}
+              className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              {savingSettings ? 'Saving...' : 'Save Timing Settings'}
+            </button>
+          </div>
+        </div>
+      </form>
 
       {/* Advertising Performance KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -395,43 +616,92 @@ export const AdminAdsManager: React.FC = () => {
           <p className="text-xs text-slate-500">Active / Expired</p>
           <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
             {analytics.activeCount}{' '}
-            <span className="text-sm font-medium text-slate-400">/ {analytics.expiredCount} exp</span>
+            <span className="text-sm font-medium text-slate-400">
+              / {analytics.expiredCount} exp
+            </span>
           </p>
         </div>
       </div>
 
-      {/* Placement Performance Breakdown */}
+      {/* Format & Device Performance Breakdown */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
         <h3 className="font-display text-sm font-bold text-[#102A43] mb-4">
-          Performance by Placement Slot
+          Advertisement Performance Breakdown
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {analytics.byPlacement.map((row) => (
-            <div key={row.placement} className="rounded-lg bg-[#F4F7FA] border border-slate-200 p-3.5">
-              <p className="text-xs font-semibold text-[#102A43] truncate">{row.label}</p>
-              <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                {row.campaigns} {row.campaigns === 1 ? 'ad' : 'ads'}
-              </p>
-              <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
-                <span className="text-slate-600">{row.impressions} imp</span>
-                <span className="font-bold text-[#08A66A]">{row.ctr} CTR</span>
-              </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-lg bg-[#F4F7FA] border border-slate-200 p-3.5">
+            <p className="text-xs font-semibold text-[#102A43] flex items-center gap-1.5">
+              <ImagePlus className="w-3.5 h-3.5 text-[#08A66A]" />
+              Image Pop-Ups
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+              {analytics.imageStats.count} campaigns
+            </p>
+            <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
+              <span className="text-slate-600">{analytics.imageStats.imp} imp</span>
+              <span className="font-bold text-[#08A66A]">
+                {computeCtrPercent(analytics.imageStats.imp, analytics.imageStats.clk)} CTR
+              </span>
             </div>
-          ))}
+          </div>
+
+          <div className="rounded-lg bg-[#F4F7FA] border border-slate-200 p-3.5">
+            <p className="text-xs font-semibold text-[#102A43] flex items-center gap-1.5">
+              <Film className="w-3.5 h-3.5 text-[#08A66A]" />
+              Video Pop-Ups
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+              {analytics.videoStats.count} campaigns
+            </p>
+            <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
+              <span className="text-slate-600">{analytics.videoStats.imp} imp</span>
+              <span className="font-bold text-[#08A66A]">
+                {computeCtrPercent(analytics.videoStats.imp, analytics.videoStats.clk)} CTR
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-[#F4F7FA] border border-slate-200 p-3.5">
+            <p className="text-xs font-semibold text-[#102A43] flex items-center gap-1.5">
+              <Monitor className="w-3.5 h-3.5 text-slate-500" />
+              Desktop Events
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+              Recent {analyticsEvents.length} logged events
+            </p>
+            <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
+              <span className="text-slate-600">{analytics.desktop.imp} imp</span>
+              <span className="font-bold text-[#08A66A]">{analytics.desktop.ctr} CTR</span>
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-[#F4F7FA] border border-slate-200 p-3.5">
+            <p className="text-xs font-semibold text-[#102A43] flex items-center gap-1.5">
+              <Smartphone className="w-3.5 h-3.5 text-slate-500" />
+              Mobile Events
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+              Responsive modal views
+            </p>
+            <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
+              <span className="text-slate-600">{analytics.mobile.imp} imp</span>
+              <span className="font-bold text-[#08A66A]">{analytics.mobile.ctr} CTR</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Create / Edit Advertisement Drawer + Live Preview */}
+      {/* Create / Edit Advertisement Drawer + Live Interstitial Preview */}
       {editorOpen && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
               <h3 className="font-display text-lg font-bold text-[#102A43]">
-                {editingId ? 'Edit Advertisement' : 'Create New Advertisement'}
+                {editingId ? 'Edit Pop-Up Advertisement' : 'Create Timed Pop-Up Advertisement'}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Upload a creative (PNG, JPG, JPEG, WebP), configure placement, and preview before
-                publishing.
+                Upload an image or video creative, set page targeting, priority, and daily user
+                frequency limits, then preview the modal before publishing.
               </p>
             </div>
             <button
@@ -500,20 +770,7 @@ export const AdminAdsManager: React.FC = () => {
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Concise message shown beside the ad creative..."
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Destination URL (https:// or http://)
-                </label>
-                <input
-                  type="url"
-                  value={destinationUrl}
-                  onChange={(e) => setDestinationUrl(e.target.value)}
-                  placeholder="https://example.co.ug/careers"
+                  placeholder="Concise message shown inside the pop-up card..."
                   className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
                 />
               </div>
@@ -521,19 +778,61 @@ export const AdminAdsManager: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Placement Slot
+                    Destination URL (https:// or http://)
+                  </label>
+                  <input
+                    type="url"
+                    value={destinationUrl}
+                    onChange={(e) => setDestinationUrl(e.target.value)}
+                    placeholder="https://example.co.ug/careers"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Call-to-Action Button Label
+                  </label>
+                  <input
+                    type="text"
+                    value={ctaLabel}
+                    onChange={(e) => setCtaLabel(e.target.value)}
+                    maxLength={40}
+                    placeholder="Learn More"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Priority
                   </label>
                   <select
-                    value={placement}
-                    onChange={(e) => setPlacement(e.target.value as AdPlacement)}
+                    value={priority}
+                    onChange={(e) => setPriority(Number(e.target.value))}
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
                   >
-                    {(Object.keys(AD_PLACEMENT_LABELS) as AdPlacement[]).map((key) => (
-                      <option key={key} value={key}>
-                        {AD_PLACEMENT_LABELS[key]}
+                    {AD_PRIORITY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Max Views / User / Day
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={maxImpressionsPerDay}
+                    onChange={(e) => setMaxImpressionsPerDay(Number(e.target.value) || 1)}
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+                  />
                 </div>
 
                 <div>
@@ -550,7 +849,47 @@ export const AdminAdsManager: React.FC = () => {
                     <option value="mobile">Mobile Only</option>
                   </select>
                 </div>
+              </div>
 
+              {/* Target Website Pages */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                  Display on Website Pages
+                </label>
+                <div className="rounded-xl border border-slate-200 bg-[#F4F7FA] p-3.5 space-y-2.5">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#102A43] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={targetPages.includes('all')}
+                      onChange={() => toggleTargetPage('all')}
+                      className="w-4 h-4 accent-[#08A66A] rounded"
+                    />
+                    {AD_TARGET_PAGE_LABELS.all}
+                  </label>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
+                    {SPECIFIC_PAGE_KEYS.map((pageKey) => {
+                      const checked = targetPages.includes(pageKey);
+                      return (
+                        <label
+                          key={pageKey}
+                          className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleTargetPage(pageKey)}
+                            className="w-4 h-4 accent-[#08A66A] rounded"
+                          />
+                          <span className="truncate">{AD_TARGET_PAGE_LABELS[pageKey]}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Start Date & Time
@@ -576,19 +915,27 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
               </div>
 
-              {/* Creative Upload */}
+              {/* Creative Media Upload (Images or Videos) */}
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                  Advertisement Image (PNG, JPG, JPEG, WebP · Max 5 MB)
+                  Advertisement Media — Image (PNG, JPG, JPEG, WebP · 5 MB) or Video (MP4, WebM · 25 MB)
                 </label>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border-2 border-dashed border-slate-300 bg-[#F4F7FA]">
                   <div className="flex items-center gap-3 min-w-0">
                     {imageUrl ? (
-                      <img
-                        src={imageUrl}
-                        alt="Uploaded creative thumbnail"
-                        className="w-14 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
-                      />
+                      mediaType === 'video' ? (
+                        <video
+                          src={imageUrl}
+                          muted
+                          className="w-16 h-11 rounded-lg object-cover border border-slate-200 bg-black shrink-0"
+                        />
+                      ) : (
+                        <img
+                          src={imageUrl}
+                          alt="Uploaded creative thumbnail"
+                          className="w-16 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                        />
+                      )
                     ) : (
                       <div className="w-12 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
                         <ImagePlus className="w-5 h-5" />
@@ -596,23 +943,29 @@ export const AdminAdsManager: React.FC = () => {
                     )}
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#102A43] truncate">
-                        {imageUrl ? 'Creative image attached' : 'Select an image file to upload'}
+                        {imageUrl
+                          ? `Creative ${mediaType} attached`
+                          : 'Select an image or video file to upload'}
                       </p>
                       <p className="text-[11px] text-slate-500">
                         {adService.isSupabaseLive()
-                          ? 'Uploads directly to Supabase Storage'
+                          ? 'Uploads directly to Supabase Storage (advertisements bucket)'
                           : 'Supabase Storage required to upload creatives'}
                       </p>
                     </div>
                   </div>
                   <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-xs font-semibold shrink-0">
-                    <ImagePlus className="w-3.5 h-3.5" />
-                    {uploadingImage ? 'Uploading...' : imageUrl ? 'Replace Image' : 'Upload Image'}
+                    {mediaType === 'video' ? (
+                      <Film className="w-3.5 h-3.5" />
+                    ) : (
+                      <ImagePlus className="w-3.5 h-3.5" />
+                    )}
+                    {uploadingMedia ? 'Uploading...' : imageUrl ? 'Replace Media' : 'Upload Media'}
                     <input
                       type="file"
-                      accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-                      onChange={handleImageFileSelect}
-                      disabled={uploadingImage}
+                      accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,image/png,image/jpeg,image/webp,video/mp4,video/webm"
+                      onChange={handleMediaFileSelect}
+                      disabled={uploadingMedia}
                       className="sr-only"
                     />
                   </label>
@@ -628,7 +981,7 @@ export const AdminAdsManager: React.FC = () => {
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  disabled={saving || uploadingImage}
+                  disabled={saving || uploadingMedia}
                   className="px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
                 >
                   {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Publish Advertisement'}
@@ -646,11 +999,11 @@ export const AdminAdsManager: React.FC = () => {
               </div>
             </form>
 
-            {/* Right: Live Advertisement Preview */}
+            {/* Right: Live Pop-Up Modal Preview */}
             <div className="xl:col-span-5 bg-[#F4F7FA] rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#102A43] uppercase tracking-wider">
-                  Live Placement Preview
+                  Live Pop-Up Overlay Preview
                 </span>
                 <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
                   <button
@@ -680,18 +1033,31 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
               </div>
 
-              <div
-                className={`mx-auto transition-all ${
-                  previewDevice === 'mobile' ? 'max-w-[340px]' : 'w-full'
-                }`}
-              >
-                <AdPreviewCard ad={previewAdModel} placement={placement} isPreview />
+              <div className="rounded-xl bg-[#102A43]/75 p-4 sm:p-6 flex items-center justify-center">
+                <div
+                  className={`mx-auto transition-all w-full ${
+                    previewDevice === 'mobile' ? 'max-w-[320px]' : 'max-w-[440px]'
+                  }`}
+                >
+                  <InterstitialAdCard ad={previewAdModel} isPreview />
+                </div>
               </div>
 
-              <p className="text-[11px] text-slate-500">
-                Target: <strong>{AD_DEVICE_LABELS[deviceTarget]}</strong> · Slot:{' '}
-                <strong>{AD_PLACEMENT_LABELS[placement]}</strong>
-              </p>
+              <div className="text-[11px] text-slate-500 space-y-1">
+                <p>
+                  Priority: <strong>{getPriorityLabel(priority)}</strong> · Daily Cap:{' '}
+                  <strong>{maxImpressionsPerDay}/user/day</strong> · Target:{' '}
+                  <strong>{AD_DEVICE_LABELS[deviceTarget]}</strong>
+                </p>
+                <p>
+                  Pages:{' '}
+                  <strong>
+                    {targetPages.includes('all')
+                      ? 'All eligible public pages'
+                      : targetPages.map((p) => AD_TARGET_PAGE_LABELS[p]).join(', ')}
+                  </strong>
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -707,16 +1073,13 @@ export const AdminAdsManager: React.FC = () => {
           className="flex-1 rounded-lg border border-slate-200 px-3.5 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
         />
         <select
-          value={placementFilter}
-          onChange={(e) => setPlacementFilter(e.target.value as 'all' | AdPlacement)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white md:w-48"
+          value={mediaFilter}
+          onChange={(e) => setMediaFilter(e.target.value as 'all' | AdMediaType)}
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white md:w-44"
         >
-          <option value="all">All Placements</option>
-          {(Object.keys(AD_PLACEMENT_LABELS) as AdPlacement[]).map((key) => (
-            <option key={key} value={key}>
-              {AD_PLACEMENT_LABELS[key]}
-            </option>
-          ))}
+          <option value="all">All Media Types</option>
+          <option value="image">Images Only</option>
+          <option value="video">Videos Only</option>
         </select>
         <select
           value={statusFilter}
@@ -749,8 +1112,8 @@ export const AdminAdsManager: React.FC = () => {
               No advertisements found
             </h3>
             <p className="text-sm text-slate-600 max-w-md mx-auto">
-              Create your first advertisement campaign to display sponsored banners, sidebar ads, or
-              featured employer promotions across JobConnect.
+              Create your first timed pop-up advertisement campaign with image or video media,
+              page targeting, and daily frequency limits.
             </p>
             <button
               type="button"
@@ -766,7 +1129,7 @@ export const AdminAdsManager: React.FC = () => {
               <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
                 <tr>
                   <th className="px-5 py-3">Campaign</th>
-                  <th className="px-4 py-3">Placement & Device</th>
+                  <th className="px-4 py-3">Priority & Rules</th>
                   <th className="px-4 py-3">Schedule</th>
                   <th className="px-4 py-3 text-right">Impressions</th>
                   <th className="px-4 py-3 text-right">Clicks / CTR</th>
@@ -782,27 +1145,38 @@ export const AdminAdsManager: React.FC = () => {
                   return (
                     <tr key={ad.id} className="hover:bg-slate-50/70">
                       <td className="px-5 py-4">
-                        <div className="flex items-center gap-3 min-w-[210px]">
-                          <img
-                            src={ad.imageUrl}
-                            alt={ad.title}
-                            className="w-12 h-9 rounded-md object-cover border border-slate-200 shrink-0"
-                          />
+                        <div className="flex items-center gap-3 min-w-[220px]">
+                          {ad.mediaType === 'video' ? (
+                            <div className="w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 shrink-0">
+                              <Film className="w-4 h-4 text-[#08A66A]" />
+                            </div>
+                          ) : (
+                            <img
+                              src={ad.imageUrl}
+                              alt={ad.title}
+                              className="w-12 h-9 rounded-md object-cover border border-slate-200 shrink-0"
+                            />
+                          )}
                           <div className="min-w-0">
                             <p className="font-semibold text-[#102A43] truncate max-w-[220px]">
                               {ad.title}
                             </p>
                             <p className="text-xs text-slate-500 truncate max-w-[220px]">
-                              {ad.advertiserName}
+                              {ad.advertiserName} · {ad.mediaType === 'video' ? 'Video' : 'Image'}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4 text-xs text-slate-700 whitespace-nowrap">
                         <p className="font-semibold text-[#102A43]">
-                          {AD_PLACEMENT_LABELS[ad.placement]}
+                          {getPriorityLabel(ad.priority)} · Max {ad.maxImpressionsPerDay}/day
                         </p>
-                        <p className="text-slate-500 mt-0.5">{AD_DEVICE_LABELS[ad.deviceTarget]}</p>
+                        <p className="text-slate-500 mt-0.5">
+                          {AD_DEVICE_LABELS[ad.deviceTarget]} ·{' '}
+                          {ad.targetPages.includes('all')
+                            ? 'All public pages'
+                            : `${ad.targetPages.length} ${ad.targetPages.length === 1 ? 'page' : 'pages'}`}
+                        </p>
                       </td>
                       <td className="px-4 py-4 text-xs text-slate-600 tabular-nums whitespace-nowrap">
                         <p>Start: {new Date(ad.startsAt).toLocaleDateString()}</p>

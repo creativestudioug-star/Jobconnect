@@ -24,6 +24,7 @@ import { DocumentationPage } from './pages/DocumentationPage';
 import { SeekerDashboard } from './pages/SeekerDashboard';
 import { EmployerDashboard } from './pages/EmployerDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { InterstitialAdManager } from './components/InterstitialAdManager';
 import { UserRole } from './types/database';
 
 const ProtectedWorkspace: React.FC<{
@@ -34,7 +35,7 @@ const ProtectedWorkspace: React.FC<{
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F3F6F8] flex items-center justify-center p-6">
         <div className="bg-white rounded-2xl border border-slate-200 px-8 py-7 text-center shadow-xs">
           <div className="w-7 h-7 border-2 border-[#08A66A] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm font-semibold text-[#102A43]">Verifying your session...</p>
@@ -45,7 +46,7 @@ const ProtectedWorkspace: React.FC<{
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F4F7FA] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="min-h-screen flex flex-col bg-[#F3F6F8] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
         <Navbar />
         <main className="flex-1">
           <LoginPage />
@@ -65,7 +66,7 @@ const ProtectedWorkspace: React.FC<{
           : '/dashboard/seeker';
 
     return (
-      <div className="min-h-screen flex flex-col bg-[#F4F7FA] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="min-h-screen flex flex-col bg-[#F3F6F8] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
         <Navbar />
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-xs">
@@ -176,7 +177,7 @@ const AppRouter: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7FA] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#F3F6F8] pb-[calc(62px+env(safe-area-inset-bottom))] md:pb-0">
       <Navbar />
       <main className="flex-1">{renderPublicPage()}</main>
       <Footer />
@@ -189,6 +190,7 @@ export default function App() {
   return (
     <AppProvider>
       <AppRouter />
+      <InterstitialAdManager />
       <ToastContainer />
     </AppProvider>
   );

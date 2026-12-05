@@ -220,6 +220,7 @@ export interface AppNotification {
 }
 
 export type AdPlacement =
+  | 'interstitial'
   | 'homepage_banner'
   | 'sidebar'
   | 'in_feed'
@@ -230,6 +231,18 @@ export type AdDeviceTarget = 'desktop' | 'mobile' | 'both';
 
 export type AdStatus = 'active' | 'paused' | 'archived' | 'draft';
 
+export type AdMediaType = 'image' | 'video';
+
+export type AdTargetPage =
+  | 'all'
+  | 'home'
+  | 'jobs'
+  | 'job_details'
+  | 'companies'
+  | 'career_advice'
+  | 'about'
+  | 'contact';
+
 export interface Advertisement {
   id: string;
   advertiserName: string;
@@ -238,6 +251,11 @@ export interface Advertisement {
   destinationUrl: string;
   imageUrl: string;
   imageStoragePath?: string;
+  mediaType: AdMediaType;
+  ctaLabel: string;
+  priority: number;
+  maxImpressionsPerDay: number;
+  targetPages: AdTargetPage[];
   placement: AdPlacement;
   deviceTarget: AdDeviceTarget;
   status: AdStatus;
@@ -254,11 +272,19 @@ export type AdvertisementInput = Omit<
   'id' | 'impressionsCount' | 'clicksCount' | 'createdAt' | 'updatedAt'
 >;
 
+export interface AdDisplaySettings {
+  initialDelaySeconds: number;
+  repeatIntervalSeconds: number;
+  adsEnabled: boolean;
+  updatedAt?: string;
+}
+
 export interface AdAnalyticsEvent {
   id: string;
   advertisementId: string;
   eventType: 'impression' | 'click';
   placement: AdPlacement;
   deviceType: 'desktop' | 'mobile';
+  pagePath?: string;
   occurredAt: string;
 }

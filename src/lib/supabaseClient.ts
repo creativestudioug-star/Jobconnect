@@ -52,6 +52,7 @@ export const SUPABASE_TABLES = {
   skills: 'skills',
   advertisements: 'advertisements',
   advertisementAnalytics: 'advertisement_analytics',
+  adSettings: 'ad_settings',
   notifications: 'notifications',
   jobAlerts: 'job_alerts',
   reportedJobs: 'reported_jobs',

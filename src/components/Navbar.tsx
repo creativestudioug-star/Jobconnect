@@ -28,7 +28,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/80">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/90">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Brand wordmark only, single line */}
         <button
@@ -37,7 +37,7 @@ export const Navbar: React.FC = () => {
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none"
         >
           <BrandMark className="w-8 h-8 shrink-0" />
-          <span className="font-display text-xl font-bold tracking-tight text-[#102A43]">
+          <span className="font-display text-xl font-bold tracking-tight text-[#00182D]">
             JobConnect
           </span>
         </button>
@@ -60,8 +60,8 @@ export const Navbar: React.FC = () => {
                 onClick={() => handleLinkClick(item.path)}
                 className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 ${
                   isActive
-                    ? 'text-[#102A43] border-[#08A66A] font-semibold'
-                    : 'border-transparent hover:text-[#102A43] hover:border-slate-300'
+                    ? 'text-[#00182D] border-[#00E879] font-semibold'
+                    : 'border-transparent hover:text-[#00182D] hover:border-slate-300'
                 }`}
               >
                 {item.label}
@@ -75,7 +75,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => handleLinkClick(getDashboardPath())}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#102A43] hover:bg-[#0B1F33] transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#00182D] hover:bg-[#032542] transition-colors duration-150 whitespace-nowrap shrink-0"
           >
             {currentUser ? 'My Dashboard' : 'Sign In'}
           </button>
@@ -87,7 +87,7 @@ export const Navbar: React.FC = () => {
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileMenuOpen}
-          className="md:hidden p-2.5 rounded-lg text-[#102A43] hover:bg-slate-100 transition-colors"
+          className="md:hidden p-2.5 rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -105,8 +105,8 @@ export const Navbar: React.FC = () => {
                 onClick={() => handleLinkClick(item.path)}
                 className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-[#EAF8F2] text-[#102A43] font-semibold'
-                    : 'text-slate-700 hover:bg-slate-50'
+                    ? 'bg-[#EAF0F4] text-[#00182D] font-semibold'
+                    : 'text-slate-700 hover:bg-[#F3F6F8]'
                 }`}
               >
                 {item.label}
@@ -117,7 +117,7 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => handleLinkClick(getDashboardPath())}
-              className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#102A43] hover:bg-[#0B1F33]"
+              className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#00182D] hover:bg-[#032542]"
             >
               {currentUser ? 'Open My Dashboard' : 'Sign In'}
             </button>
@@ -125,7 +125,7 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleLinkClick('/register/seeker')}
-                className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-[#102A43] border border-slate-200 hover:bg-slate-50"
+                className="w-full px-4 py-2.5 rounded-lg text-sm font-bold text-[#00182D] bg-[#00E879] hover:bg-[#00D16D]"
               >
                 Create Account
               </button>
