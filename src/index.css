@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #102A43;
+  --color-navy-deep: #0B1F33;
+  --color-navy-soft: #1E3A5F;
+  --color-emerald: #08A66A;
+  --color-emerald-hover: #068957;
+  --color-emerald-tint: #EAF8F2;
+  --color-surface: #FFFFFF;
+  --color-canvas: #F4F7FA;
+}
+
+@layer base {
+  html, body {
+    font-family: var(--font-sans);
+    color: #102A43;
+    background-color: #F4F7FA;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6, button, input, select, textarea {
+    font-family: var(--font-sans);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid #08A66A;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

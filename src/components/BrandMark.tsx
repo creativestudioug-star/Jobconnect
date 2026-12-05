@@ -1,0 +1,160 @@
+import React, { useState } from 'react';
+
+export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+  <svg
+    viewBox="0 0 36 36"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <rect width="36" height="36" rx="9" fill="#102A43" />
+    <path
+      d="M11 14.5C11 12.8431 12.3431 11.5 14 11.5H22C23.6569 11.5 25 12.8431 25 14.5V22.5C25 24.1569 23.6569 25.5 22 25.5H14C12.3431 25.5 11 24.1569 11 22.5V14.5Z"
+      stroke="#FFFFFF"
+      strokeWidth="2"
+    />
+    <path
+      d="M15 11.5V10.5C15 9.39543 15.8954 8.5 17 8.5H19C20.1046 8.5 21 9.39543 21 10.5V11.5"
+      stroke="#08A66A"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M15 18.5L17.2 20.7L21.5 16.2"
+      stroke="#08A66A"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+interface CompanyLogoProps {
+  logoKey: string;
+  logoUrl?: string;
+  name: string;
+  brandColor?: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+export const CompanyLogo: React.FC<CompanyLogoProps> = ({
+  logoKey,
+  logoUrl,
+  name,
+  brandColor = '#102A43',
+  size = 'md',
+}) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const sizeClass =
+    size === 'sm'
+      ? 'w-10 h-10 text-xs rounded-lg'
+      : size === 'lg'
+        ? 'w-16 h-16 text-lg rounded-xl'
+        : 'w-12 h-12 text-sm rounded-xl';
+
+  if (logoUrl && !imgFailed) {
+    return (
+      <img
+        src={logoUrl}
+        alt={name}
+        onError={() => setImgFailed(true)}
+        className={`${sizeClass} shrink-0 object-cover border border-slate-200 bg-white`}
+      />
+    );
+  }
+
+  const initials = (name || 'JC')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+
+  switch (logoKey) {
+    case 'mtn':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#FFCB05] text-[#102A43] font-extrabold tracking-tight border border-[#E5B700]`}
+          aria-label={name}
+        >
+          MTN
+        </div>
+      );
+    case 'stanbic':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#0033A1] text-white font-bold tracking-tight`}
+          aria-label={name}
+        >
+          SB
+        </div>
+      );
+    case 'safeboda':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#F97316] text-white font-extrabold tracking-tight`}
+          aria-label={name}
+        >
+          SB+
+        </div>
+      );
+    case 'centenary':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#006837] text-white font-bold tracking-tight`}
+          aria-label={name}
+        >
+          CB
+        </div>
+      );
+    case 'tugende':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#08A66A] text-white font-extrabold tracking-tight`}
+          aria-label={name}
+        >
+          TG
+        </div>
+      );
+    case 'total':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-white border border-slate-200 text-[#EE3124] font-extrabold tracking-tight`}
+          aria-label={name}
+        >
+          TE
+        </div>
+      );
+    case 'ensibuuko':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#102A43] text-[#08A66A] font-extrabold tracking-tight`}
+          aria-label={name}
+        >
+          EN
+        </div>
+      );
+    case 'clinicpesa':
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#0D9488] text-white font-bold tracking-tight`}
+          aria-label={name}
+        >
+          CP
+        </div>
+      );
+    default:
+      return (
+        <div
+          className={`${sizeClass} shrink-0 flex items-center justify-center text-white font-bold tracking-tight`}
+          style={{ backgroundColor: brandColor }}
+          aria-label={name}
+        >
+          {initials}
+        </div>
+      );
+  }
+};

@@ -1,0 +1,6 @@
+{
+  "name": "JobConnect — Find. Apply. Grow.",
+  "description": "Uganda's premier recruitment and talent discovery platform connecting skilled professionals with verified employers across East Africa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

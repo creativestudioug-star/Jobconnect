@@ -1,0 +1,69 @@
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+
+export interface SupabaseConfig {
+  url: string | undefined;
+  anonKey: string | undefined;
+  isConfigured: boolean;
+}
+
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
+
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl &&
+    supabaseAnonKey &&
+    supabaseUrl.startsWith('https://') &&
+    supabaseAnonKey.length > 20
+);
+
+export const supabaseConfig: SupabaseConfig = {
+  url: supabaseUrl,
+  anonKey: supabaseAnonKey,
+  isConfigured: isSupabaseConfigured,
+};
+
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(supabaseUrl!, supabaseAnonKey!, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null;
+
+export const STORAGE_BUCKETS = {
+  cvDocuments: 'cv-documents',
+  profileImages: 'profile-images',
+  companyLogos: 'company-logos',
+  advertisements: 'advertisements',
+} as const;
+
+export const AD_STORAGE_BUCKET = STORAGE_BUCKETS.advertisements;
+
+export const SUPABASE_TABLES = {
+  profiles: 'profiles',
+  companies: 'companies',
+  jobs: 'jobs',
+  jobApplications: 'job_applications',
+  savedJobs: 'saved_jobs',
+  education: 'education',
+  experience: 'experience',
+  skills: 'skills',
+  advertisements: 'advertisements',
+  advertisementAnalytics: 'advertisement_analytics',
+  notifications: 'notifications',
+  jobAlerts: 'job_alerts',
+  reportedJobs: 'reported_jobs',
+  subscriptions: 'employer_subscriptions',
+  invoices: 'billing_invoices',
+} as const;
+
+export function requireSupabase(): SupabaseClient {
+  if (!supabase) {
+    throw new Error(
+      'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment.'
+    );
+  }
+  return supabase;
+}

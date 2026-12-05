@@ -1,0 +1,138 @@
+import React, { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { BrandMark } from './BrandMark';
+
+export const Navbar: React.FC = () => {
+  const { currentPath, navigate, currentUser } = useApp();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navLinks = [
+    { label: 'Find Jobs', path: '/jobs' },
+    { label: 'Companies', path: '/companies' },
+    { label: 'Career Advice', path: '/career-advice' },
+    { label: 'About', path: '/about' },
+    { label: 'Contact', path: '/contact' },
+  ];
+
+  const handleLinkClick = (path: string) => {
+    setMobileMenuOpen(false);
+    navigate(path);
+  };
+
+  const getDashboardPath = () => {
+    if (!currentUser) return '/login';
+    if (currentUser.role === 'employer') return '/dashboard/employer';
+    if (currentUser.role === 'admin') return '/dashboard/admin';
+    return '/dashboard/seeker';
+  };
+
+  return (
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand wordmark only, single line */}
+        <button
+          type="button"
+          onClick={() => handleLinkClick('/')}
+          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none"
+        >
+          <BrandMark className="w-8 h-8 shrink-0" />
+          <span className="font-display text-xl font-bold tracking-tight text-[#102A43]">
+            JobConnect
+          </span>
+        </button>
+
+        {/* Zone 2: 5 concise single-line text nav links */}
+        <nav
+          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+          aria-label="Primary navigation"
+        >
+          {navLinks.map((item) => {
+            const isActive =
+              currentPath === item.path ||
+              (item.path === '/jobs' && currentPath.startsWith('/jobs/')) ||
+              (item.path === '/companies' && currentPath.startsWith('/companies/'));
+
+            return (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => handleLinkClick(item.path)}
+                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 ${
+                  isActive
+                    ? 'text-[#102A43] border-[#08A66A] font-semibold'
+                    : 'border-transparent hover:text-[#102A43] hover:border-slate-300'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: 1 primary action */}
+        <div className="hidden md:flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={() => handleLinkClick(getDashboardPath())}
+            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#102A43] hover:bg-[#0B1F33] transition-colors duration-150 whitespace-nowrap shrink-0"
+          >
+            {currentUser ? 'My Dashboard' : 'Sign In'}
+          </button>
+        </div>
+
+        {/* Mobile menu trigger */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
+          className="md:hidden p-2.5 rounded-lg text-[#102A43] hover:bg-slate-100 transition-colors"
+        >
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-1">
+          {navLinks.map((item) => {
+            const isActive = currentPath === item.path;
+            return (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => handleLinkClick(item.path)}
+                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-[#EAF8F2] text-[#102A43] font-semibold'
+                    : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => handleLinkClick(getDashboardPath())}
+              className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#102A43] hover:bg-[#0B1F33]"
+            >
+              {currentUser ? 'Open My Dashboard' : 'Sign In'}
+            </button>
+            {!currentUser && (
+              <button
+                type="button"
+                onClick={() => handleLinkClick('/register/seeker')}
+                className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-[#102A43] border border-slate-200 hover:bg-slate-50"
+              >
+                Create Account
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};
