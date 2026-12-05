@@ -251,7 +251,10 @@ export interface Advertisement {
   destinationUrl: string;
   imageUrl: string;
   imageStoragePath?: string;
+  posterUrl?: string;
+  posterStoragePath?: string;
   mediaType: AdMediaType;
+  durationSeconds?: number;
   ctaLabel: string;
   priority: number;
   maxImpressionsPerDay: number;

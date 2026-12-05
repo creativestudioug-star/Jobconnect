@@ -133,6 +133,15 @@ export function validateAdImageFile(file: File): { valid: boolean; error?: strin
   return { valid: true };
 }
 
+export function detectAdMediaTypeFromUrl(url?: string | null): AdMediaType {
+  if (!url) return 'image';
+  const clean = url.split('?')[0].split('#')[0].toLowerCase();
+  if (clean.endsWith('.mp4') || clean.endsWith('.webm')) {
+    return 'video';
+  }
+  return 'image';
+}
+
 export function sanitizeAdStorageFileName(fileName: string): string {
   const base = fileName
     .toLowerCase()

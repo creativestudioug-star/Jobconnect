@@ -17,9 +17,11 @@ import {
   AdvertisementInput,
 } from '../types/database';
 import {
+  detectAdMediaTypeFromUrl,
   isAdCurrentlyActive,
   sanitizeAdStorageFileName,
   validateAdDisplaySettings,
+  validateAdImageFile,
   validateAdMediaFile,
   validateAdSchedule,
   validateDestinationUrl,
@@ -42,7 +44,10 @@ interface SupabaseAdRow {
   destination_url: string;
   image_url: string;
   image_storage_path: string | null;
+  poster_url?: string | null;
+  poster_storage_path?: string | null;
   media_type?: AdMediaType | null;
+  duration_seconds?: number | null;
   cta_label?: string | null;
   priority?: number | null;
   max_impressions_per_day?: number | null;
@@ -77,6 +82,11 @@ interface SupabaseAdAnalyticsRow {
 }
 
 function mapRowToAd(row: SupabaseAdRow): Advertisement {
+  const detectedType =
+    row.media_type === 'video' || detectAdMediaTypeFromUrl(row.image_url) === 'video'
+      ? 'video'
+      : 'image';
+
   return {
     id: row.id,
     advertiserName: row.advertiser_name,
@@ -85,7 +95,13 @@ function mapRowToAd(row: SupabaseAdRow): Advertisement {
     destinationUrl: row.destination_url,
     imageUrl: row.image_url,
     imageStoragePath: row.image_storage_path ?? undefined,
-    mediaType: row.media_type === 'video' ? 'video' : 'image',
+    posterUrl: row.poster_url ?? undefined,
+    posterStoragePath: row.poster_storage_path ?? undefined,
+    mediaType: detectedType,
+    durationSeconds:
+      typeof row.duration_seconds === 'number' && row.duration_seconds > 0
+        ? row.duration_seconds
+        : 15,
     ctaLabel: row.cta_label?.trim() || 'Learn More',
     priority: Number(row.priority ?? 5),
     maxImpressionsPerDay: Math.max(1, Number(row.max_impressions_per_day ?? 3)),
@@ -113,6 +129,21 @@ function emitAdSettingsUpdated(): void {
   window.dispatchEvent(new CustomEvent(AD_SETTINGS_UPDATED_EVENT));
 }
 
+function isVideoMetadataSchemaError(
+  error: { code?: string; message?: string } | null | undefined
+): boolean {
+  if (!error) return false;
+  const msg = (error.message || '').toLowerCase();
+  const code = (error.code || '').toUpperCase();
+  return (
+    code === 'PGRST204' ||
+    code === '42703' ||
+    msg.includes('poster_url') ||
+    msg.includes('poster_storage_path') ||
+    msg.includes('duration_seconds')
+  );
+}
+
 function isLegacyAdSchemaError(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
   const msg = (error.message || '').toLowerCase();
@@ -126,6 +157,8 @@ function isLegacyAdSchemaError(error: { code?: string; message?: string } | null
     msg.includes('max_impressions_per_day') ||
     msg.includes('target_pages') ||
     msg.includes('priority') ||
+    msg.includes('poster_url') ||
+    msg.includes('duration_seconds') ||
     msg.includes('advertisements_placement_check')
   );
 }
@@ -172,6 +205,39 @@ export const adService = {
       imageUrl: publicUrlData.publicUrl,
       imageStoragePath: storagePath,
       mediaType: check.mediaType,
+    };
+  },
+
+  async uploadAdPoster(
+    file: File
+  ): Promise<{ posterUrl: string; posterStoragePath: string }> {
+    const check = validateAdImageFile(file);
+    if (!check.valid) {
+      throw new Error(check.error || 'Upload a PNG, JPG, JPEG, or WebP poster image.');
+    }
+
+    const client = requireSupabase();
+    const storagePath = `posters/${sanitizeAdStorageFileName(file.name)}`;
+
+    const { error: uploadError } = await client.storage
+      .from(AD_STORAGE_BUCKET)
+      .upload(storagePath, file, {
+        cacheControl: '3600',
+        contentType: file.type,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      throw new Error(`Supabase poster upload failed: ${uploadError.message}`);
+    }
+
+    const { data: publicUrlData } = client.storage
+      .from(AD_STORAGE_BUCKET)
+      .getPublicUrl(storagePath);
+
+    return {
+      posterUrl: publicUrlData.publicUrl,
+      posterStoragePath: storagePath,
     };
   },
 
@@ -398,22 +464,44 @@ export const adService = {
       created_by: authData.user?.id ?? null,
     };
 
+    const v005Payload = {
+      ...basePayload,
+      media_type: input.mediaType || 'image',
+      cta_label: (input.ctaLabel || 'Learn More').trim().slice(0, 40),
+      priority: Math.min(10, Math.max(1, Math.round(input.priority || 5))),
+      max_impressions_per_day: Math.min(
+        100,
+        Math.max(1, Math.round(input.maxImpressionsPerDay || 3))
+      ),
+      target_pages: targetPages,
+      placement: input.placement || 'interstitial',
+    };
+
+    const fullPayload = {
+      ...v005Payload,
+      poster_url: input.posterUrl?.trim() || null,
+      poster_storage_path: input.posterStoragePath ?? null,
+      duration_seconds: Math.min(
+        300,
+        Math.max(5, Math.round(input.durationSeconds || 15))
+      ),
+    };
+
     let { data, error } = await client
       .from(SUPABASE_TABLES.advertisements)
-      .insert({
-        ...basePayload,
-        media_type: input.mediaType || 'image',
-        cta_label: (input.ctaLabel || 'Learn More').trim().slice(0, 40),
-        priority: Math.min(10, Math.max(1, Math.round(input.priority || 5))),
-        max_impressions_per_day: Math.min(
-          100,
-          Math.max(1, Math.round(input.maxImpressionsPerDay || 3))
-        ),
-        target_pages: targetPages,
-        placement: input.placement || 'interstitial',
-      })
+      .insert(fullPayload)
       .select('*')
       .single();
+
+    if (error && isVideoMetadataSchemaError(error)) {
+      const v005Retry = await client
+        .from(SUPABASE_TABLES.advertisements)
+        .insert(v005Payload)
+        .select('*')
+        .single();
+      data = v005Retry.data;
+      error = v005Retry.error;
+    }
 
     if (error && isLegacyAdSchemaError(error)) {
       const fallback = await client
@@ -463,23 +551,46 @@ export const adService = {
       expires_at: new Date(input.expiresAt).toISOString(),
     };
 
+    const v005Payload = {
+      ...basePayload,
+      media_type: input.mediaType || 'image',
+      cta_label: (input.ctaLabel || 'Learn More').trim().slice(0, 40),
+      priority: Math.min(10, Math.max(1, Math.round(input.priority || 5))),
+      max_impressions_per_day: Math.min(
+        100,
+        Math.max(1, Math.round(input.maxImpressionsPerDay || 3))
+      ),
+      target_pages: targetPages,
+      placement: input.placement || 'interstitial',
+    };
+
+    const fullPayload = {
+      ...v005Payload,
+      poster_url: input.posterUrl?.trim() || null,
+      poster_storage_path: input.posterStoragePath ?? null,
+      duration_seconds: Math.min(
+        300,
+        Math.max(5, Math.round(input.durationSeconds || 15))
+      ),
+    };
+
     let { data, error } = await client
       .from(SUPABASE_TABLES.advertisements)
-      .update({
-        ...basePayload,
-        media_type: input.mediaType || 'image',
-        cta_label: (input.ctaLabel || 'Learn More').trim().slice(0, 40),
-        priority: Math.min(10, Math.max(1, Math.round(input.priority || 5))),
-        max_impressions_per_day: Math.min(
-          100,
-          Math.max(1, Math.round(input.maxImpressionsPerDay || 3))
-        ),
-        target_pages: targetPages,
-        placement: input.placement || 'interstitial',
-      })
+      .update(fullPayload)
       .eq('id', id)
       .select('*')
       .single();
+
+    if (error && isVideoMetadataSchemaError(error)) {
+      const v005Retry = await client
+        .from(SUPABASE_TABLES.advertisements)
+        .update(v005Payload)
+        .eq('id', id)
+        .select('*')
+        .single();
+      data = v005Retry.data;
+      error = v005Retry.error;
+    }
 
     if (error && isLegacyAdSchemaError(error)) {
       const fallback = await client
@@ -517,8 +628,11 @@ export const adService = {
 
   async deleteAd(ad: Advertisement): Promise<void> {
     const client = requireSupabase();
-    if (ad.imageStoragePath) {
-      await client.storage.from(AD_STORAGE_BUCKET).remove([ad.imageStoragePath]);
+    const pathsToRemove = [ad.imageStoragePath, ad.posterStoragePath].filter(
+      (p): p is string => Boolean(p)
+    );
+    if (pathsToRemove.length > 0) {
+      await client.storage.from(AD_STORAGE_BUCKET).remove(pathsToRemove);
     }
     const { error } = await client
       .from(SUPABASE_TABLES.advertisements)

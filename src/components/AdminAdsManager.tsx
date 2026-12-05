@@ -17,6 +17,7 @@ import {
   Plus,
   Smartphone,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   AdAnalyticsEvent,
@@ -35,12 +36,14 @@ import {
   AD_TARGET_PAGE_LABELS,
   AD_TYPE_OPTIONS,
   computeCtrPercent,
+  detectAdMediaTypeFromUrl,
   getAdTypeLabel,
   getPriorityLabel,
   isAdCurrentlyActive,
   isAdExpired,
   isPopupPlacement,
   validateAdDisplaySettings,
+  validateAdImageFile,
   validateAdMediaFile,
   validateAdSchedule,
   validateDestinationUrl,
@@ -108,7 +111,10 @@ export const AdminAdsManager: React.FC = () => {
   const [destinationUrl, setDestinationUrl] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [imageStoragePath, setImageStoragePath] = useState<string | undefined>(undefined);
+  const [posterUrl, setPosterUrl] = useState('');
+  const [posterStoragePath, setPosterStoragePath] = useState<string | undefined>(undefined);
   const [mediaType, setMediaType] = useState<AdMediaType>('image');
+  const [durationSeconds, setDurationSeconds] = useState<number>(15);
   const [placement, setPlacement] = useState<AdPlacement>('interstitial');
   const [deviceTarget, setDeviceTarget] = useState<AdDeviceTarget>('both');
   const [priority, setPriority] = useState<number>(5);
@@ -119,6 +125,7 @@ export const AdminAdsManager: React.FC = () => {
   const [expiresAt, setExpiresAt] = useState(defaultExpiryDatetime);
 
   const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [uploadingPoster, setUploadingPoster] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
@@ -156,7 +163,10 @@ export const AdminAdsManager: React.FC = () => {
     setDestinationUrl('');
     setImageUrl('');
     setImageStoragePath(undefined);
+    setPosterUrl('');
+    setPosterStoragePath(undefined);
     setMediaType('image');
+    setDurationSeconds(15);
     setPlacement('interstitial');
     setDeviceTarget('both');
     setPriority(5);
@@ -174,6 +184,10 @@ export const AdminAdsManager: React.FC = () => {
   };
 
   const openEditForm = (ad: Advertisement) => {
+    const resolvedMediaType: AdMediaType =
+      ad.mediaType === 'video' || detectAdMediaTypeFromUrl(ad.imageUrl) === 'video'
+        ? 'video'
+        : 'image';
     setEditingId(ad.id);
     setAdvertiserName(ad.advertiserName);
     setTitle(ad.title);
@@ -182,7 +196,10 @@ export const AdminAdsManager: React.FC = () => {
     setDestinationUrl(ad.destinationUrl);
     setImageUrl(ad.imageUrl);
     setImageStoragePath(ad.imageStoragePath);
-    setMediaType(ad.mediaType || 'image');
+    setPosterUrl(ad.posterUrl || '');
+    setPosterStoragePath(ad.posterStoragePath);
+    setMediaType(resolvedMediaType);
+    setDurationSeconds(ad.durationSeconds ?? 15);
     setPlacement(isPopupPlacement(ad.placement) ? 'interstitial' : 'homepage_banner');
     setDeviceTarget(ad.deviceTarget);
     setPriority(ad.priority ?? 5);
@@ -231,6 +248,7 @@ export const AdminAdsManager: React.FC = () => {
 
   const handleMediaFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const validation = validateAdMediaFile(file);
@@ -248,12 +266,37 @@ export const AdminAdsManager: React.FC = () => {
       setMediaType(uploaded.mediaType);
       pushToast(
         'Media uploaded',
-        `${uploaded.mediaType === 'video' ? 'Video' : 'Image'} stored in Supabase Storage.`
+        `${uploaded.mediaType === 'video' ? 'Video (MP4/WebM)' : 'Image'} detected and stored in Supabase Storage.`
       );
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to upload creative.');
     } finally {
       setUploadingMedia(false);
+    }
+  };
+
+  const handlePosterFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const validation = validateAdImageFile(file);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Invalid video poster image.');
+      return;
+    }
+
+    try {
+      setFormError('');
+      setUploadingPoster(true);
+      const uploaded = await adService.uploadAdPoster(file);
+      setPosterUrl(uploaded.posterUrl);
+      setPosterStoragePath(uploaded.posterStoragePath);
+      pushToast('Video thumbnail uploaded', 'Poster frame attached to this video advertisement.');
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to upload video thumbnail.');
+    } finally {
+      setUploadingPoster(false);
     }
   };
 
@@ -303,8 +346,25 @@ export const AdminAdsManager: React.FC = () => {
       setFormError('Max impressions per user per day must be between 1 and 100.');
       return;
     }
+    if (!Number.isFinite(durationSeconds) || durationSeconds < 5 || durationSeconds > 300) {
+      setFormError('Advertisement duration must be between 5 and 300 seconds.');
+      return;
+    }
     if (!imageUrl) {
-      setFormError('Please upload an advertisement image (PNG, JPG, WebP) or video (MP4, WebM).');
+      setFormError(
+        mediaType === 'video'
+          ? 'Please upload an advertisement video (MP4 or WebM, max 25 MB).'
+          : 'Please upload an advertisement image (PNG, JPG, JPEG, WebP, max 5 MB).'
+      );
+      return;
+    }
+    const detectedUrlType = detectAdMediaTypeFromUrl(imageUrl);
+    if (detectedUrlType !== mediaType) {
+      setFormError(
+        detectedUrlType === 'video'
+          ? 'The uploaded creative is a video file. Select "Video Ad" or upload an image file.'
+          : 'The uploaded creative is an image file. Select "Image Ad" or upload an MP4/WebM video.'
+      );
       return;
     }
 
@@ -319,7 +379,10 @@ export const AdminAdsManager: React.FC = () => {
         destinationUrl: urlCheck.normalizedUrl!,
         imageUrl,
         imageStoragePath,
+        posterUrl: mediaType === 'video' && posterUrl ? posterUrl : undefined,
+        posterStoragePath: mediaType === 'video' && posterStoragePath ? posterStoragePath : undefined,
         mediaType,
+        durationSeconds: Math.round(durationSeconds),
         priority,
         maxImpressionsPerDay: Math.round(maxImpressionsPerDay),
         targetPages: targetPages.length > 0 ? targetPages : (['all'] as AdTargetPage[]),
@@ -461,8 +524,10 @@ export const AdminAdsManager: React.FC = () => {
       'Preview your advertisement creative, Sponsored disclosure, and full-card destination link before publishing live.',
     ctaLabel: ctaLabel || 'Learn More',
     destinationUrl: destinationUrl || 'https://jobconnect.ug',
-    imageUrl: imageUrl || CAREER_BANNER_IMAGE_URL,
+    imageUrl: imageUrl || (mediaType === 'video' ? '' : CAREER_BANNER_IMAGE_URL),
+    posterUrl: mediaType === 'video' && posterUrl ? posterUrl : undefined,
     mediaType,
+    durationSeconds,
     priority,
     maxImpressionsPerDay,
     targetPages,
@@ -774,7 +839,7 @@ export const AdminAdsManager: React.FC = () => {
                     className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
                   >
                     <option value="active">Active (Live when within schedule)</option>
-                    <option value="paused">Paused</option>
+                    <option value="paused">Paused (Inactive)</option>
                     <option value="draft">Draft</option>
                     <option value="archived">Archived</option>
                   </select>
@@ -835,7 +900,7 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Priority
@@ -851,6 +916,20 @@ export const AdminAdsManager: React.FC = () => {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Duration (seconds)
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={300}
+                    value={durationSeconds}
+                    onChange={(e) => setDurationSeconds(Number(e.target.value) || 15)}
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+                  />
                 </div>
 
                 <div>
@@ -947,19 +1026,60 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
               </div>
 
-              {/* Creative Media Upload (Images or Videos) */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                  Advertisement Media — Image (PNG, JPG, JPEG, WebP · 5 MB) or Video (MP4, WebM · 25 MB)
-                </label>
+              {/* Media Type Selector + Creative Upload (Images or Videos) */}
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-600">
+                    Advertisement Media Type
+                  </label>
+                  <div
+                    role="group"
+                    aria-label="Advertisement media type"
+                    className="inline-flex rounded-lg bg-[#F4F7FA] border border-slate-200 p-0.5 self-start"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMediaType('image');
+                        setFormError('');
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                        mediaType === 'image'
+                          ? 'bg-[#00182D] text-white'
+                          : 'text-slate-600 hover:text-[#00182D]'
+                      }`}
+                    >
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      Image Ad
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMediaType('video');
+                        setFormError('');
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                        mediaType === 'video'
+                          ? 'bg-[#00182D] text-white'
+                          : 'text-slate-600 hover:text-[#00182D]'
+                      }`}
+                    >
+                      <Film className="w-3.5 h-3.5" />
+                      Video Ad
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border-2 border-dashed border-slate-300 bg-[#F4F7FA]">
                   <div className="flex items-center gap-3 min-w-0">
                     {imageUrl ? (
-                      mediaType === 'video' ? (
+                      detectAdMediaTypeFromUrl(imageUrl) === 'video' ? (
                         <video
                           src={imageUrl}
                           muted
-                          className="w-16 h-11 rounded-lg object-cover border border-slate-200 bg-black shrink-0"
+                          playsInline
+                          preload="metadata"
+                          className="w-16 h-11 rounded-lg object-contain border border-slate-200 bg-[#00182D] shrink-0"
                         />
                       ) : (
                         <img
@@ -970,18 +1090,24 @@ export const AdminAdsManager: React.FC = () => {
                       )
                     ) : (
                       <div className="w-12 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
-                        <ImagePlus className="w-5 h-5" />
+                        {mediaType === 'video' ? (
+                          <Film className="w-5 h-5" />
+                        ) : (
+                          <ImagePlus className="w-5 h-5" />
+                        )}
                       </div>
                     )}
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#102A43] truncate">
                         {imageUrl
-                          ? `Creative ${mediaType} attached`
-                          : 'Select an image or video file to upload'}
+                          ? `${detectAdMediaTypeFromUrl(imageUrl) === 'video' ? 'Video' : 'Image'} creative attached`
+                          : mediaType === 'video'
+                            ? 'Upload Video Ad (MP4 or WebM · max 25 MB)'
+                            : 'Upload Image Ad (JPG, JPEG, PNG, or WebP · max 5 MB)'}
                       </p>
                       <p className="text-[11px] text-slate-500">
                         {adService.isSupabaseLive()
-                          ? 'Uploads directly to Supabase Storage (advertisements bucket)'
+                          ? 'Auto-detects Image vs Video and stores in Supabase Storage'
                           : 'Supabase Storage required to upload creatives'}
                       </p>
                     </div>
@@ -992,16 +1118,81 @@ export const AdminAdsManager: React.FC = () => {
                     ) : (
                       <ImagePlus className="w-3.5 h-3.5" />
                     )}
-                    {uploadingMedia ? 'Uploading...' : imageUrl ? 'Replace Media' : 'Upload Media'}
+                    {uploadingMedia
+                      ? 'Uploading...'
+                      : imageUrl
+                        ? 'Replace Media'
+                        : mediaType === 'video'
+                          ? 'Upload Video'
+                          : 'Upload Image'}
                     <input
                       type="file"
                       accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,image/png,image/jpeg,image/webp,video/mp4,video/webm"
                       onChange={handleMediaFileSelect}
-                      disabled={uploadingMedia}
+                      disabled={uploadingMedia || uploadingPoster}
                       className="sr-only"
                     />
                   </label>
                 </div>
+
+                {/* Optional Video Poster / Thumbnail Upload when Video Ad is selected */}
+                {mediaType === 'video' && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {posterUrl ? (
+                        <img
+                          src={posterUrl}
+                          alt="Video poster thumbnail"
+                          className="w-14 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-11 h-9 rounded-lg bg-[#F4F7FA] border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                          <ImagePlus className="w-4 h-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#102A43] truncate">
+                          {posterUrl
+                            ? 'Video Thumbnail / Poster Attached'
+                            : 'Optional Video Thumbnail / Poster Image'}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Shown while video buffers (PNG, JPG, WebP · max 5 MB)
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {posterUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPosterUrl('');
+                            setPosterStoragePath(undefined);
+                          }}
+                          title="Remove poster thumbnail"
+                          className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:text-red-600 hover:bg-red-50"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-[#F4F7FA] hover:bg-slate-200 text-[#102A43] text-xs font-semibold">
+                        <ImagePlus className="w-3.5 h-3.5" />
+                        {uploadingPoster
+                          ? 'Uploading...'
+                          : posterUrl
+                            ? 'Replace Poster'
+                            : 'Upload Poster'}
+                        <input
+                          type="file"
+                          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                          onChange={handlePosterFileSelect}
+                          disabled={uploadingPoster || uploadingMedia}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {formError && (
@@ -1013,7 +1204,7 @@ export const AdminAdsManager: React.FC = () => {
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  disabled={saving || uploadingMedia}
+                  disabled={saving || uploadingMedia || uploadingPoster}
                   className="px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
                 >
                   {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Publish Advertisement'}
@@ -1180,8 +1371,19 @@ export const AdminAdsManager: React.FC = () => {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {ad.mediaType === 'video' ? (
-                          <div className="w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 shrink-0">
-                            <Film className="w-4 h-4 text-[#08A66A]" />
+                          <div className="relative w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 overflow-hidden shrink-0">
+                            {ad.posterUrl ? (
+                              <>
+                                <img
+                                  src={ad.posterUrl}
+                                  alt={ad.title}
+                                  className="w-full h-full object-cover opacity-80"
+                                />
+                                <Film className="w-3.5 h-3.5 text-[#08A66A] absolute" />
+                              </>
+                            ) : (
+                              <Film className="w-4 h-4 text-[#08A66A]" />
+                            )}
                           </div>
                         ) : (
                           <img
@@ -1193,7 +1395,8 @@ export const AdminAdsManager: React.FC = () => {
                         <div className="min-w-0">
                           <p className="font-semibold text-sm text-[#102A43] truncate">{ad.title}</p>
                           <p className="text-xs text-slate-500 truncate">
-                            {ad.advertiserName} · {getAdTypeLabel(ad.placement)} · {AD_DEVICE_LABELS[ad.deviceTarget]}
+                            {ad.advertiserName} · {getAdTypeLabel(ad.placement)} ·{' '}
+                            {ad.mediaType === 'video' ? `Video (${ad.durationSeconds ?? 15}s)` : 'Image'}
                           </p>
                         </div>
                       </div>
@@ -1313,8 +1516,19 @@ export const AdminAdsManager: React.FC = () => {
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3 min-w-[220px]">
                             {ad.mediaType === 'video' ? (
-                              <div className="w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 shrink-0">
-                                <Film className="w-4 h-4 text-[#08A66A]" />
+                              <div className="relative w-12 h-9 rounded-md bg-[#102A43] text-white flex items-center justify-center border border-slate-200 overflow-hidden shrink-0">
+                                {ad.posterUrl ? (
+                                  <>
+                                    <img
+                                      src={ad.posterUrl}
+                                      alt={ad.title}
+                                      className="w-full h-full object-cover opacity-80"
+                                    />
+                                    <Film className="w-3.5 h-3.5 text-[#08A66A] absolute" />
+                                  </>
+                                ) : (
+                                  <Film className="w-4 h-4 text-[#08A66A]" />
+                                )}
                               </div>
                             ) : (
                               <img
@@ -1328,7 +1542,10 @@ export const AdminAdsManager: React.FC = () => {
                                 {ad.title}
                               </p>
                               <p className="text-xs text-slate-500 truncate max-w-[220px]">
-                                {ad.advertiserName} · {getAdTypeLabel(ad.placement)} · {ad.mediaType === 'video' ? 'Video' : 'Image'}
+                                {ad.advertiserName} · {getAdTypeLabel(ad.placement)} ·{' '}
+                                {ad.mediaType === 'video'
+                                  ? `Video (${ad.durationSeconds ?? 15}s)`
+                                  : 'Image'}
                               </p>
                             </div>
                           </div>

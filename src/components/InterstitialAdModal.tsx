@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Film } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Advertisement } from '../types/database';
-import { validateDestinationUrl } from '../services/adValidation';
+import { detectAdMediaTypeFromUrl, validateDestinationUrl } from '../services/adValidation';
 import { ResilientImage } from './ResilientImage';
+import { AdVideoPlayer } from './AdVideoPlayer';
 
 export const AD_COUNTDOWN_SECONDS = 10;
 
@@ -22,12 +23,6 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
   onClose,
   onCtaClick,
 }) => {
-  const [videoFailed, setVideoFailed] = useState(false);
-
-  useEffect(() => {
-    setVideoFailed(false);
-  }, [ad.id, ad.imageUrl, ad.mediaType]);
-
   const urlValidation = validateDestinationUrl(ad.destinationUrl);
   const safeHref =
     urlValidation.valid && urlValidation.normalizedUrl ? urlValidation.normalizedUrl : '#';
@@ -42,6 +37,10 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
   }
 
   const isCloseLocked = !isPreview && countdownSeconds > 0;
+  const resolvedMediaType =
+    ad.mediaType === 'video' || detectAdMediaTypeFromUrl(ad.imageUrl) === 'video'
+      ? 'video'
+      : 'image';
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (isPreview || safeHref === '#') {
@@ -60,7 +59,7 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
 
   return (
     <div className="relative group bg-white rounded-2xl border border-slate-200 hover:border-[#00E879] shadow-2xl hover:shadow-[0_24px_60px_-12px_rgba(0,24,45,0.45)] transition-all w-full overflow-hidden flex flex-col">
-      {/* Top Sponsored Bar + Countdown / Close Control (Isolated from card link) */}
+      {/* Top Sponsored Bar + Countdown / Close Control (Isolated at z-20 above full-card link) */}
       <div className="px-3.5 sm:px-6 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-white">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs pointer-events-none">
           <span className="font-bold text-[#00182D] uppercase tracking-wider shrink-0">
@@ -88,69 +87,58 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
         </button>
       </div>
 
-      {/* Stretched Full-Card Destination Link */}
+      {/* Media Area: Live HTML5 Video Player (with Play/Pause + Mute/Unmute at z-20) or Image */}
+      {resolvedMediaType === 'video' ? (
+        <AdVideoPlayer
+          src={ad.imageUrl}
+          posterUrl={ad.posterUrl}
+          title={ad.title}
+          advertiserName={ad.advertiserName}
+          autoPlay={true}
+          loop={isPreview}
+          playbackPriority="popup"
+          variant="popup"
+          isPreview={isPreview}
+        />
+      ) : (
+        <div className="relative w-full aspect-[16/9] bg-[#00182D] overflow-hidden">
+          <ResilientImage
+            src={ad.imageUrl}
+            alt={`${ad.title} — ${ad.advertiserName}`}
+            className="w-full h-full object-cover group-hover:scale-[1.015] transition-transform duration-300"
+            fallbackTitle={ad.advertiserName}
+          />
+        </div>
+      )}
+
+      {/* Stretched Full-Card Destination Link (after:inset-0 z-10 covers media + copy, below z-20 controls) */}
       <a
         href={safeHref}
         target={isPreview ? undefined : '_blank'}
         rel={isPreview ? undefined : 'noopener noreferrer sponsored'}
         onClick={handleLinkClick}
         aria-label={`${ad.title} — Sponsored by ${ad.advertiserName}. ${ad.ctaLabel || 'Learn More'}`}
-        className="block cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#00E879] after:absolute after:inset-0 after:z-10"
+        className="block p-4 sm:p-6 space-y-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#00E879] after:absolute after:inset-0 after:z-10"
       >
-        {/* Media Area: Supports Image or Video */}
-        <div className="relative w-full aspect-[16/9] bg-[#00182D] overflow-hidden">
-          {ad.mediaType === 'video' ? (
-            videoFailed ? (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#00182D] to-[#032542] text-white p-6 text-center">
-                <Film className="w-8 h-8 text-[#00E879]" />
-                <p className="text-sm font-semibold">{ad.advertiserName}</p>
-                <p className="text-xs text-slate-300">Video preview unavailable</p>
-              </div>
-            ) : (
-              <video
-                key={ad.imageUrl}
-                src={ad.imageUrl}
-                autoPlay={!isPreview}
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                onError={() => setVideoFailed(true)}
-                className="w-full h-full object-cover bg-black pointer-events-none"
-              />
-            )
-          ) : (
-            <ResilientImage
-              src={ad.imageUrl}
-              alt={`${ad.title} — ${ad.advertiserName}`}
-              className="w-full h-full object-cover group-hover:scale-[1.015] transition-transform duration-300"
-              fallbackTitle={ad.advertiserName}
-            />
-          )}
+        <div className="space-y-2">
+          <h2
+            id={isPreview ? undefined : 'interstitial-ad-title'}
+            className="font-display text-base sm:text-xl font-bold text-[#00182D] leading-snug group-hover:text-[#032542] transition-colors"
+          >
+            {ad.title}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+            {ad.description}
+          </p>
         </div>
 
-        {/* Copy & Visual Call-To-Action */}
-        <div className="p-4 sm:p-6 space-y-4">
-          <div className="space-y-2">
-            <h2
-              id={isPreview ? undefined : 'interstitial-ad-title'}
-              className="font-display text-base sm:text-xl font-bold text-[#00182D] leading-snug group-hover:text-[#032542] transition-colors"
-            >
-              {ad.title}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-              {ad.description}
-            </p>
-          </div>
+        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <span className="text-xs text-slate-500 truncate">{destinationHost}</span>
 
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <span className="text-xs text-slate-500 truncate">{destinationHost}</span>
-
-            <span className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0">
-              <span>{ad.ctaLabel || 'Learn More'}</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </span>
-          </div>
+          <span className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0">
+            <span>{ad.ctaLabel || 'Learn More'}</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </span>
         </div>
       </a>
     </div>
