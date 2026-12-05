@@ -85,6 +85,9 @@ interface AppContextValue {
   passwordRecoveryMode: boolean;
   currentUser: UserProfile | null;
   activeCompany: Company | null;
+  adminVerified: boolean;
+  intendedAuthRole: 'job_seeker' | 'employer' | null;
+  setIntendedAuthRole: (role: 'job_seeker' | 'employer' | null) => void;
 
   login: (email: string, password: string) => Promise<AuthActionResult>;
   registerSeeker: (payload: {
@@ -217,6 +220,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [dataLoading, setDataLoading] = useState<boolean>(true);
   const [dataError, setDataError] = useState<string | null>(null);
   const [passwordRecoveryMode, setPasswordRecoveryMode] = useState<boolean>(false);
+  const [adminVerified, setAdminVerified] = useState<boolean>(false);
+  const [intendedAuthRole, setIntendedAuthRole] = useState<'job_seeker' | 'employer' | null>(null);
 
   const [profileRow, setProfileRow] = useState<SupabaseProfileRow | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -238,10 +243,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const explicitLogoutRef = useRef(false);
 
   const navigate = useCallback((path: string) => {
-    if (path !== window.location.pathname) {
+    const currentFull = `${window.location.pathname}${window.location.search}`;
+    if (path !== currentFull) {
       window.history.pushState({}, '', path);
     }
-    setCurrentPath(path);
+    setCurrentPath(window.location.pathname || '/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -271,6 +277,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const clearPrivateWorkspace = useCallback(() => {
     setProfileRow(null);
+    setAdminVerified(false);
     setOwnedCompany(null);
     setUsers([]);
     setEducation([]);
@@ -359,6 +366,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return;
       }
 
+      if (row.role === 'admin') {
+        const verified = await authService.verifyAdminAccess();
+        if (!verified) {
+          setAdminVerified(false);
+          clearPrivateWorkspace();
+          await loadPublicOnly();
+          return;
+        }
+        setAdminVerified(true);
+      } else {
+        setAdminVerified(false);
+      }
+
       setProfileRow(row);
       await loadWorkspaceForProfile(row);
     },
@@ -435,7 +455,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             'info'
           );
           if (isProtectedPath(window.location.pathname)) {
-            navigate('/login');
+            navigate('/');
           }
         }
       }
@@ -480,6 +500,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (email: string, password: string): Promise<AuthActionResult> => {
       const res = await authService.signIn(email, password);
       if (res.ok && res.user) {
+        if (res.role === 'admin') {
+          const verified = await authService.verifyAdminAccess();
+          if (!verified) {
+            await authService.signOut();
+            setAdminVerified(false);
+            clearPrivateWorkspace();
+            return {
+              ok: false,
+              error: 'Your account is not authorized for administrative access.',
+            };
+          }
+          setAdminVerified(true);
+        } else {
+          setAdminVerified(false);
+        }
+
         hadSessionRef.current = true;
         const row = await authService.fetchProfileById(res.user.id);
         if (row) {
@@ -490,7 +526,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return res;
     },
-    [loadWorkspaceForProfile, pushToast]
+    [clearPrivateWorkspace, loadWorkspaceForProfile, pushToast]
   );
 
   const registerSeeker = useCallback(
@@ -592,6 +628,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const logout = useCallback(async () => {
     explicitLogoutRef.current = true;
     await authService.signOut();
+    setIntendedAuthRole(null);
     clearPrivateWorkspace();
     await loadPublicOnly();
     pushToast('Signed out', 'You have been securely signed out of JobConnect.', 'info');
@@ -604,8 +641,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const toggleSaveJob = useCallback(
     async (jobId: string) => {
       if (!profileRow) {
+        setIntendedAuthRole('job_seeker');
         pushToast('Sign in required', 'Sign in with a Job Seeker account to save vacancies.', 'info');
-        navigate('/login');
+        navigate('/login?role=job_seeker');
         return;
       }
       const alreadySaved = savedJobIds.includes(jobId);
@@ -636,8 +674,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       replacementCvFile?: File
     ): Promise<boolean> => {
       if (!profileRow) {
+        setIntendedAuthRole('job_seeker');
         pushToast('Sign in required', 'Sign in as a Job Seeker to apply for vacancies.', 'info');
-        navigate('/login');
+        navigate('/login?role=job_seeker');
         return false;
       }
       if (profileRow.role !== 'job_seeker') {
@@ -965,8 +1004,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const reportJob = useCallback(
     async (jobId: string, reason: string, details: string): Promise<boolean> => {
       if (!profileRow) {
+        setIntendedAuthRole('job_seeker');
         pushToast('Sign in required', 'Sign in to report a suspicious listing.', 'info');
-        navigate('/login');
+        navigate('/login?role=job_seeker');
         return false;
       }
       const job = jobs.find((j) => j.id === jobId);
@@ -1075,7 +1115,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCompanies((prev) => prev.map((c) => (c.id === companyId ? updated : c)));
         pushToast(
           'Submitted for verification',
-          'An administrator will review your URSB registration shortly.'
+          'Our verification team will review your URSB registration shortly.'
         );
       } catch (err) {
         pushToast(
@@ -1116,7 +1156,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : 'Vacancy submitted for approval',
           created.approvalStatus === 'approved'
             ? 'Candidates across Uganda can now view and apply.'
-            : 'An administrator will approve your listing once your company is verified.'
+            : 'Your listing will be published once your company URSB verification is approved.'
         );
         return created;
       } catch (err) {
@@ -1359,6 +1399,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     passwordRecoveryMode,
     currentUser,
     activeCompany,
+    adminVerified,
+    intendedAuthRole,
+    setIntendedAuthRole,
     login,
     registerSeeker,
     registerEmployer,

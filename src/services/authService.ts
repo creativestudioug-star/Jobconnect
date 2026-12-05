@@ -91,6 +91,32 @@ export const authService = {
     return data as SupabaseProfileRow;
   },
 
+  async verifyAdminAccess(): Promise<boolean> {
+    if (!supabase) return false;
+    const { data, error } = await supabase.rpc('verify_admin_access');
+    if (!error) {
+      return Boolean(data);
+    }
+
+    // Graceful fallback if migration 006 has not been applied yet in Supabase:
+    // rely strictly on the server-side profile role without hardcoding any email in frontend code.
+    const msg = (error.message || '').toLowerCase();
+    const missingRpc =
+      error.code === '42883' ||
+      error.code === 'PGRST202' ||
+      msg.includes('could not find the function') ||
+      msg.includes('verify_admin_access');
+
+    if (!missingRpc) {
+      return false;
+    }
+
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) return false;
+    const profile = await this.fetchProfileById(userData.user.id);
+    return Boolean(profile && profile.role === 'admin' && profile.status === 'active');
+  },
+
   async signIn(email: string, password: string): Promise<AuthActionResult> {
     if (!supabase) {
       return {

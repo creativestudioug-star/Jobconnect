@@ -110,16 +110,16 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() => navigate('/dashboard/admin')}
+                  onClick={() => navigate('/post-job')}
                   className="hover:text-[#00E879] transition-colors text-slate-200"
                 >
-                  Admin Console
+                  Post a Vacancy
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => navigate('/login')}
+                  onClick={() => navigate('/login?role=employer')}
                   className="hover:text-[#00E879] transition-colors"
                 >
                   Sign In

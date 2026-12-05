@@ -17,7 +17,7 @@ export const DocumentationPage: React.FC = () => {
           </h1>
           <p className="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
             Complete overview of JobConnect’s public web portal, Job Seeker workspace, Employer
-            hiring suite, Administrator console, and live Supabase backend integration.
+            hiring suite, and live Supabase backend integration.
           </p>
         </div>
       </section>
@@ -84,19 +84,18 @@ export const DocumentationPage: React.FC = () => {
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 space-y-3">
             <ShieldCheck className="w-6 h-6 text-[#047857]" />
             <h2 className="font-display text-lg font-bold text-[#00182D]">
-              4. Administrator Console
+              4. Role Protection & Data Security
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Protected <code className="font-mono text-xs">admin</code> console for URSB employer
-              verification, job moderation, user status governance, reported jobs resolution,
-              subscriptions, invoices, and advertisement management.
+              Every protected workspace enforces Supabase Authentication, strict role-based routing,
+              Row Level Security policies, and private signed URLs for candidate CV documents.
             </p>
             <button
               type="button"
-              onClick={() => navigate('/dashboard/admin')}
+              onClick={() => navigate('/register')}
               className="text-xs font-bold text-[#047857] hover:underline"
             >
-              Open Admin Console →
+              Create Verified Account →
             </button>
           </div>
         </div>

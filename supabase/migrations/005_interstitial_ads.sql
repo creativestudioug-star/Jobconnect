@@ -205,3 +205,7 @@ set file_size_limit = 26214400,
       'video/webm'
     ]
 where id = 'advertisements';
+
+-- 6. Reload PostgREST schema cache so new columns (cta_label, media_type, priority, etc.) are immediately visible
+notify pgrst, 'reload schema';
+

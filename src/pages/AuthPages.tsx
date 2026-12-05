@@ -1,20 +1,42 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   Briefcase,
+  Building2,
   CheckCircle2,
   Eye,
   EyeOff,
   MailCheck,
-  Shield,
   User,
+  UserCheck,
 } from 'lucide-react';
 import { JOB_CATEGORIES, UGANDA_LOCATIONS } from '../data/constants';
 import { useApp } from '../context/AppContext';
 import { BrandMark } from '../components/BrandMark';
 
+type AuthAccountRole = 'job_seeker' | 'employer';
+
+function readRoleFromQuery(): AuthAccountRole | null {
+  if (typeof window === 'undefined') return null;
+  const param = new URLSearchParams(window.location.search).get('role');
+  if (param === 'job_seeker' || param === 'employer') return param;
+  return null;
+}
+
 export const LoginPage: React.FC = () => {
-  const { login, resendVerification, supabaseConfigured, navigate } = useApp();
+  const {
+    login,
+    resendVerification,
+    supabaseConfigured,
+    navigate,
+    intendedAuthRole,
+    setIntendedAuthRole,
+  } = useApp();
+
+  const [selectedRole, setSelectedRole] = useState<AuthAccountRole | null>(
+    () => readRoleFromQuery() || intendedAuthRole
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -23,8 +45,28 @@ export const LoginPage: React.FC = () => {
   const [needsVerification, setNeedsVerification] = useState(false);
   const [resending, setResending] = useState(false);
 
+  useEffect(() => {
+    const qRole = readRoleFromQuery();
+    if (qRole) {
+      setSelectedRole(qRole);
+      setIntendedAuthRole(qRole);
+    } else if (intendedAuthRole && !selectedRole) {
+      setSelectedRole(intendedAuthRole);
+    }
+  }, [intendedAuthRole, selectedRole, setIntendedAuthRole]);
+
+  const handleChooseRole = (role: AuthAccountRole) => {
+    setSelectedRole(role);
+    setIntendedAuthRole(role);
+    setError('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedRole) {
+      setError('Select Continue as Job Seeker or Continue as Employer before signing in.');
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError('Enter a valid email address.');
       return;
@@ -82,19 +124,92 @@ export const LoginPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-7 sm:p-9 shadow-xs">
-          <div className="flex items-center gap-2.5 mb-6">
-            <BrandMark className="w-8 h-8" />
-            <span className="font-display text-lg font-bold text-[#00182D]">JobConnect</span>
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-2.5">
+              <BrandMark className="w-8 h-8" />
+              <span className="font-display text-lg font-bold text-[#00182D]">JobConnect</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#00182D]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Account selection
+            </button>
           </div>
 
           <h1 className="font-display text-2xl font-bold text-[#00182D]">
             Sign in to Your Account
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Access your candidate applications, employer vacancies, or administration tools.
+            Select your account type below, then enter your credentials to access your dashboard.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+          {/* Mandatory Role Selector */}
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="Account type">
+            <button
+              type="button"
+              onClick={() => handleChooseRole('job_seeker')}
+              className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                selectedRole === 'job_seeker'
+                  ? 'border-[#00182D] bg-[#00182D] text-white shadow-xs'
+                  : 'border-slate-200 bg-[#F3F6F8] text-[#00182D] hover:border-slate-300'
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                  selectedRole === 'job_seeker'
+                    ? 'bg-[#00E879] text-[#00182D]'
+                    : 'bg-white text-[#047857]'
+                }`}
+              >
+                <UserCheck className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold leading-tight">Continue as Job Seeker</p>
+                <p
+                  className={`text-[11px] mt-0.5 truncate ${
+                    selectedRole === 'job_seeker' ? 'text-slate-300' : 'text-slate-500'
+                  }`}
+                >
+                  Applications & saved roles
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleChooseRole('employer')}
+              className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                selectedRole === 'employer'
+                  ? 'border-[#00182D] bg-[#00182D] text-white shadow-xs'
+                  : 'border-slate-200 bg-[#F3F6F8] text-[#00182D] hover:border-slate-300'
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                  selectedRole === 'employer'
+                    ? 'bg-[#00E879] text-[#00182D]'
+                    : 'bg-white text-[#00182D]'
+                }`}
+              >
+                <Building2 className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold leading-tight">Continue as Employer</p>
+                <p
+                  className={`text-[11px] mt-0.5 truncate ${
+                    selectedRole === 'employer' ? 'text-slate-300' : 'text-slate-500'
+                  }`}
+                >
+                  Vacancies & candidate CVs
+                </p>
+              </div>
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
               <label htmlFor="login-email" className="block text-sm font-semibold text-[#00182D] mb-1.5">
                 Email Address
@@ -178,14 +293,20 @@ export const LoginPage: React.FC = () => {
             <div className="flex items-center gap-4 font-semibold">
               <button
                 type="button"
-                onClick={() => navigate('/register/seeker')}
+                onClick={() => {
+                  setIntendedAuthRole('job_seeker');
+                  navigate('/register/seeker');
+                }}
                 className="text-[#047857] hover:underline"
               >
                 Job Seeker Sign Up
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/register/employer')}
+                onClick={() => {
+                  setIntendedAuthRole('employer');
+                  navigate('/register/employer');
+                }}
                 className="text-[#00182D] hover:underline"
               >
                 Employer Sign Up
@@ -227,16 +348,6 @@ export const LoginPage: React.FC = () => {
                 </p>
               </div>
             </div>
-
-            <div className="p-4 rounded-xl bg-[#032542] border border-white/10 flex items-start gap-3">
-              <Shield className="w-5 h-5 text-[#00E879] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-semibold text-white">Administrator Console</p>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  Protected governance for employer verification, job approvals, and ad campaigns.
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -244,31 +355,92 @@ export const LoginPage: React.FC = () => {
   );
 };
 
-export const SeekerRegisterPage: React.FC = () => {
-  const { registerSeeker, resendVerification, navigate } = useApp();
-  const [fullName, setFullName] = useState('');
+interface RegisterPageProps {
+  defaultRole?: AuthAccountRole;
+}
+
+export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
+  const {
+    registerSeeker,
+    registerEmployer,
+    resendVerification,
+    navigate,
+    intendedAuthRole,
+    setIntendedAuthRole,
+  } = useApp();
+
+  const [accountType, setAccountType] = useState<AuthAccountRole>(
+    () => defaultRole || readRoleFromQuery() || intendedAuthRole || 'job_seeker'
+  );
+
+  // Shared fields
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('+256 ');
   const [location, setLocation] = useState('Kampala');
-  const [preferredCategory, setPreferredCategory] = useState<string>(JOB_CATEGORIES[0]);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+
+  // Job Seeker specific fields
+  const [fullName, setFullName] = useState('');
+  const [preferredCategory, setPreferredCategory] = useState<string>(JOB_CATEGORIES[0]);
+
+  // Employer specific fields
+  const [companyName, setCompanyName] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [industry, setIndustry] = useState<string>(JOB_CATEGORIES[0]);
+  const [ursbNumber, setUrsbNumber] = useState('');
+
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [verificationSent, setVerificationSent] = useState(false);
   const [resending, setResending] = useState(false);
 
+  useEffect(() => {
+    if (defaultRole) {
+      setAccountType(defaultRole);
+      setIntendedAuthRole(defaultRole);
+    }
+  }, [defaultRole, setIntendedAuthRole]);
+
+  const handleSwitchType = (nextType: AuthAccountRole) => {
+    setAccountType(nextType);
+    setIntendedAuthRole(nextType);
+    setErrors({});
+    setServerError('');
+    const targetRoute = nextType === 'employer' ? '/register/employer' : '/register/seeker';
+    if (window.location.pathname !== targetRoute) {
+      window.history.replaceState({}, '', targetRoute);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
-    if (fullName.trim().length < 3) next.fullName = 'Please enter your full name.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = 'Enter a valid email address.';
-    if (phone.trim().length < 9) next.phone = 'Enter a valid Ugandan phone number (+256...).';
-    if (password.length < 8) next.password = 'Password must be at least 8 characters.';
-    if (password !== confirmPassword) next.confirmPassword = 'Passwords do not match.';
-    if (!acceptedTerms) next.terms = 'Please accept the platform terms to continue.';
+
+    if (accountType === 'job_seeker') {
+      if (fullName.trim().length < 3) next.fullName = 'Please enter your full name.';
+    } else {
+      if (companyName.trim().length < 2) next.companyName = 'Company name is required.';
+      if (contactName.trim().length < 2) next.contactName = "Contact person's name is required.";
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      next.email = accountType === 'employer' ? 'Enter a valid work email.' : 'Enter a valid email address.';
+    }
+    if (phone.trim().length < 9) {
+      next.phone = 'Enter a valid Ugandan phone number (+256...).';
+    }
+    if (password.length < 8) {
+      next.password = 'Password must be at least 8 characters.';
+    }
+    if (password !== confirmPassword) {
+      next.confirmPassword = 'Passwords do not match.';
+    }
+    if (!acceptedTerms) {
+      next.terms = 'Please accept the platform terms to continue.';
+    }
 
     if (Object.keys(next).length > 0) {
       setErrors(next);
@@ -279,16 +451,29 @@ export const SeekerRegisterPage: React.FC = () => {
     setServerError('');
     setSubmitting(true);
     try {
-      const res = await registerSeeker({
-        fullName,
-        email,
-        phone,
-        location,
-        preferredCategory,
-        password,
-      });
+      const res =
+        accountType === 'job_seeker'
+          ? await registerSeeker({
+              fullName,
+              email,
+              phone,
+              location,
+              preferredCategory,
+              password,
+            })
+          : await registerEmployer({
+              companyName,
+              ursbNumber,
+              industry,
+              contactName,
+              email,
+              phone,
+              location,
+              password,
+            });
+
       if (!res.ok) {
-        setServerError(res.error || 'Unable to register account.');
+        setServerError(res.error || 'Unable to create account.');
         return;
       }
       if (res.requiresEmailConfirmation) {
@@ -304,15 +489,19 @@ export const SeekerRegisterPage: React.FC = () => {
       <div className="max-w-lg mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-xs">
           <MailCheck className="w-12 h-12 text-[#047857] mx-auto" />
-          <h1 className="font-display text-2xl font-bold text-[#00182D]">Verify Your Email</h1>
+          <h1 className="font-display text-2xl font-bold text-[#00182D]">
+            {accountType === 'employer' ? 'Verify Your Work Email' : 'Verify Your Email'}
+          </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
             We sent a confirmation link to <strong>{email}</strong>. Click the link in your inbox
-            to activate your Job Seeker profile and sign in.
+            to activate your{' '}
+            {accountType === 'employer' ? `Employer Dashboard for ${companyName}` : 'Job Seeker profile'}{' '}
+            and sign in.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
             <button
               type="button"
-              onClick={() => navigate('/login')}
+              onClick={() => navigate(`/login?role=${accountType}`)}
               className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white text-sm font-semibold"
             >
               Go to Sign In
@@ -338,54 +527,156 @@ export const SeekerRegisterPage: React.FC = () => {
   return (
     <div className="max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
       <div className="bg-white rounded-2xl border border-slate-200 p-7 sm:p-9 shadow-xs">
+        <div className="flex items-center justify-between gap-4 mb-5">
+          <div className="flex items-center gap-2">
+            <BrandMark className="w-7 h-7" />
+            <span className="font-display text-base font-bold text-[#00182D]">JobConnect</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#00182D]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back
+          </button>
+        </div>
+
+        {/* Account-Type Switcher at Top of Registration Form */}
+        <div
+          className="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-[#EAF0F4] border border-slate-200 mb-6"
+          role="tablist"
+          aria-label="Select account type"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={accountType === 'job_seeker'}
+            onClick={() => handleSwitchType('job_seeker')}
+            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+              accountType === 'job_seeker'
+                ? 'bg-[#00182D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#00182D]'
+            }`}
+          >
+            <UserCheck
+              className={`w-4 h-4 shrink-0 ${
+                accountType === 'job_seeker' ? 'text-[#00E879]' : 'text-slate-500'
+              }`}
+            />
+            <span>Job Seeker</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={accountType === 'employer'}
+            onClick={() => handleSwitchType('employer')}
+            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+              accountType === 'employer'
+                ? 'bg-[#00182D] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#00182D]'
+            }`}
+          >
+            <Building2
+              className={`w-4 h-4 shrink-0 ${
+                accountType === 'employer' ? 'text-[#00E879]' : 'text-slate-500'
+              }`}
+            />
+            <span>Employer</span>
+          </button>
+        </div>
+
         <p className="text-xs font-semibold text-[#047857] uppercase tracking-wider">
-          Candidate Registration
+          {accountType === 'job_seeker' ? 'Candidate Registration' : 'Employer Registration'}
         </p>
         <h1 className="font-display text-2xl font-bold text-[#00182D] mt-1">
-          Create Your Job Seeker Account
+          {accountType === 'job_seeker'
+            ? 'Create Your Job Seeker Account'
+            : 'Register Your Organization'}
         </h1>
         <p className="text-sm text-slate-600 mt-1">
-          Build your profile, upload your CV, and apply to verified Ugandan employers.
+          {accountType === 'job_seeker'
+            ? 'Build your profile, upload your CV, and apply to verified Ugandan employers.'
+            : 'Post vacancies, manage applicants, and earn your Verified Ugandan Employer badge.'}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-          <div>
-            <label htmlFor="s-name" className="block text-sm font-semibold text-[#00182D] mb-1">
-              Full Name
-            </label>
-            <input
-              id="s-name"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Catherine Namono"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
-            />
-            {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName}</p>}
-          </div>
+          {accountType === 'job_seeker' ? (
+            <div>
+              <label htmlFor="r-fullname" className="block text-sm font-semibold text-[#00182D] mb-1">
+                Full Name
+              </label>
+              <input
+                id="r-fullname"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g. Catherine Namono"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
+              />
+              {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName}</p>}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="r-company" className="block text-sm font-semibold text-[#00182D] mb-1">
+                  Company Name
+                </label>
+                <input
+                  id="r-company"
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="e.g. Nile Agro Processors Ltd"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
+                />
+                {errors.companyName && (
+                  <p className="text-xs text-red-600 mt-1">{errors.companyName}</p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="r-contact" className="block text-sm font-semibold text-[#00182D] mb-1">
+                  Contact Person’s Name
+                </label>
+                <input
+                  id="r-contact"
+                  type="text"
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  placeholder="e.g. Beatrice Kyomuhendo"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
+                />
+                {errors.contactName && (
+                  <p className="text-xs text-red-600 mt-1">{errors.contactName}</p>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="s-email" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Email Address
+              <label htmlFor="r-email" className="block text-sm font-semibold text-[#00182D] mb-1">
+                {accountType === 'employer' ? 'Work Email' : 'Email Address'}
               </label>
               <input
-                id="s-email"
+                id="r-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@email.com"
+                placeholder={accountType === 'employer' ? 'hr@company.co.ug' : 'name@email.com'}
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
               />
               {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
             </div>
 
             <div>
-              <label htmlFor="s-phone" className="block text-sm font-semibold text-[#00182D] mb-1">
+              <label htmlFor="r-phone" className="block text-sm font-semibold text-[#00182D] mb-1">
                 Phone Number
               </label>
               <input
-                id="s-phone"
+                id="r-phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -396,51 +687,107 @@ export const SeekerRegisterPage: React.FC = () => {
             </div>
           </div>
 
+          {accountType === 'job_seeker' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="r-loc" className="block text-sm font-semibold text-[#00182D] mb-1">
+                  Current City
+                </label>
+                <select
+                  id="r-loc"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
+                >
+                  {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations').map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="r-cat" className="block text-sm font-semibold text-[#00182D] mb-1">
+                  Primary Field
+                </label>
+                <select
+                  id="r-cat"
+                  value={preferredCategory}
+                  onChange={(e) => setPreferredCategory(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
+                >
+                  {JOB_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="r-ind" className="block text-sm font-semibold text-[#00182D] mb-1">
+                  Primary Industry
+                </label>
+                <select
+                  id="r-ind"
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
+                >
+                  {JOB_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="r-eloc" className="block text-sm font-semibold text-[#00182D] mb-1">
+                  City
+                </label>
+                <select
+                  id="r-eloc"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
+                >
+                  {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations' && l !== 'Remote Uganda').map(
+                    (l) => (
+                      <option key={l} value={l}>
+                        {l}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="r-ursb" className="block text-sm font-semibold text-[#00182D] mb-1">
+                  URSB No. (Optional)
+                </label>
+                <input
+                  id="r-ursb"
+                  type="text"
+                  value={ursbNumber}
+                  onChange={(e) => setUrsbNumber(e.target.value)}
+                  placeholder="URSB-800200..."
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#047857] focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="s-loc" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Current City
-              </label>
-              <select
-                id="s-loc"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
-              >
-                {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations').map((l) => (
-                  <option key={l} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="s-cat" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Primary Field
-              </label>
-              <select
-                id="s-cat"
-                value={preferredCategory}
-                onChange={(e) => setPreferredCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
-              >
-                {JOB_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="s-pass" className="block text-sm font-semibold text-[#00182D] mb-1">
+              <label htmlFor="r-pass" className="block text-sm font-semibold text-[#00182D] mb-1">
                 Password
               </label>
               <input
-                id="s-pass"
+                id="r-pass"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -451,11 +798,11 @@ export const SeekerRegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="s-confirm" className="block text-sm font-semibold text-[#00182D] mb-1">
+              <label htmlFor="r-confirm" className="block text-sm font-semibold text-[#00182D] mb-1">
                 Confirm Password
               </label>
               <input
-                id="s-confirm"
+                id="r-confirm"
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -476,8 +823,9 @@ export const SeekerRegisterPage: React.FC = () => {
               className="mt-0.5 rounded border-slate-300 text-[#047857]"
             />
             <span>
-              I agree to JobConnect’s candidate terms and consent to verified employers viewing my
-              submitted applications.
+              {accountType === 'job_seeker'
+                ? 'I agree to JobConnect’s candidate terms and consent to verified employers viewing my submitted applications.'
+                : 'I agree to JobConnect’s employer terms and confirm I am authorized to recruit for this organization.'}
             </span>
           </label>
           {errors.terms && <p className="text-xs text-red-600">{errors.terms}</p>}
@@ -490,9 +838,17 @@ export const SeekerRegisterPage: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] disabled:opacity-60 text-[#00182D] text-sm font-bold transition-colors"
+            className={`w-full py-3 rounded-lg disabled:opacity-60 text-sm font-bold transition-colors ${
+              accountType === 'job_seeker'
+                ? 'bg-[#00E879] hover:bg-[#00D16D] text-[#00182D]'
+                : 'bg-[#00182D] hover:bg-[#032542] text-white'
+            }`}
           >
-            {submitting ? 'Creating Account...' : 'Create Job Seeker Account'}
+            {submitting
+              ? 'Creating Account...'
+              : accountType === 'job_seeker'
+                ? 'Create Job Seeker Account'
+                : 'Register Employer Account'}
           </button>
         </form>
 
@@ -500,18 +856,10 @@ export const SeekerRegisterPage: React.FC = () => {
           Already registered?{' '}
           <button
             type="button"
-            onClick={() => navigate('/login')}
+            onClick={() => navigate(`/login?role=${accountType}`)}
             className="font-semibold text-[#00182D] hover:underline"
           >
             Sign in here
-          </button>{' '}
-          · Hiring for a company?{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/register/employer')}
-            className="font-semibold text-[#047857] hover:underline"
-          >
-            Employer Sign Up
           </button>
         </p>
       </div>
@@ -519,274 +867,8 @@ export const SeekerRegisterPage: React.FC = () => {
   );
 };
 
-export const EmployerRegisterPage: React.FC = () => {
-  const { registerEmployer, resendVerification, navigate } = useApp();
-  const [companyName, setCompanyName] = useState('');
-  const [ursbNumber, setUrsbNumber] = useState('');
-  const [industry, setIndustry] = useState<string>(JOB_CATEGORIES[0]);
-  const [contactName, setContactName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('+256 ');
-  const [location, setLocation] = useState('Kampala');
-  const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [verificationSent, setVerificationSent] = useState(false);
-  const [resending, setResending] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const next: Record<string, string> = {};
-    if (companyName.trim().length < 2) next.companyName = 'Company name is required.';
-    if (contactName.trim().length < 2) next.contactName = 'HR / Contact person name is required.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = 'Enter a valid work email.';
-    if (phone.trim().length < 9) next.phone = 'Enter a valid phone number.';
-    if (password.length < 8) next.password = 'Password must be at least 8 characters.';
-
-    if (Object.keys(next).length > 0) {
-      setErrors(next);
-      return;
-    }
-
-    setErrors({});
-    setServerError('');
-    setSubmitting(true);
-    try {
-      const res = await registerEmployer({
-        companyName,
-        ursbNumber,
-        industry,
-        contactName,
-        email,
-        phone,
-        location,
-        password,
-      });
-      if (!res.ok) {
-        setServerError(res.error || 'Unable to register employer account.');
-        return;
-      }
-      if (res.requiresEmailConfirmation) {
-        setVerificationSent(true);
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (verificationSent) {
-    return (
-      <div className="max-w-lg mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-xs">
-          <MailCheck className="w-12 h-12 text-[#047857] mx-auto" />
-          <h1 className="font-display text-2xl font-bold text-[#00182D]">Verify Your Work Email</h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            We sent a confirmation link to <strong>{email}</strong>. Confirm your email to activate
-            your Employer Dashboard for <strong>{companyName}</strong>.
-          </p>
-          <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white text-sm font-semibold"
-            >
-              Go to Sign In
-            </button>
-            <button
-              type="button"
-              disabled={resending}
-              onClick={async () => {
-                setResending(true);
-                await resendVerification(email);
-                setResending(false);
-              }}
-              className="px-5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-[#00182D] disabled:opacity-60"
-            >
-              {resending ? 'Sending...' : 'Resend Email'}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-      <div className="bg-white rounded-2xl border border-slate-200 p-7 sm:p-9 shadow-xs">
-        <p className="text-xs font-semibold text-[#047857] uppercase tracking-wider">
-          Employer Onboarding
-        </p>
-        <h1 className="font-display text-2xl font-bold text-[#00182D] mt-1">
-          Register Your Organization
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Post vacancies, manage applicants, and earn your Verified Ugandan Employer badge.
-        </p>
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="e-company" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Company Name
-              </label>
-              <input
-                id="e-company"
-                type="text"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="e.g. Nile Agro Processors Ltd"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
-              />
-              {errors.companyName && <p className="text-xs text-red-600 mt-1">{errors.companyName}</p>}
-            </div>
-
-            <div>
-              <label htmlFor="e-ursb" className="block text-sm font-semibold text-[#00182D] mb-1">
-                URSB Registration No.
-              </label>
-              <input
-                id="e-ursb"
-                type="text"
-                value={ursbNumber}
-                onChange={(e) => setUrsbNumber(e.target.value)}
-                placeholder="e.g. URSB-800200..."
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#047857] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="e-ind" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Primary Industry
-              </label>
-              <select
-                id="e-ind"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
-              >
-                {JOB_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="e-loc" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Headquarters City
-              </label>
-              <select
-                id="e-loc"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
-              >
-                {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations' && l !== 'Remote Uganda').map(
-                  (l) => (
-                    <option key={l} value={l}>
-                      {l}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="e-contact" className="block text-sm font-semibold text-[#00182D] mb-1">
-              HR / Hiring Contact Name
-            </label>
-            <input
-              id="e-contact"
-              type="text"
-              value={contactName}
-              onChange={(e) => setContactName(e.target.value)}
-              placeholder="e.g. Beatrice Kyomuhendo"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
-            />
-            {errors.contactName && <p className="text-xs text-red-600 mt-1">{errors.contactName}</p>}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="e-email" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Work Email
-              </label>
-              <input
-                id="e-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="hr@company.co.ug"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
-              />
-              {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
-            </div>
-
-            <div>
-              <label htmlFor="e-phone" className="block text-sm font-semibold text-[#00182D] mb-1">
-                Company Phone
-              </label>
-              <input
-                id="e-phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+256 312 000 000"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
-              />
-              {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone}</p>}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="e-pass" className="block text-sm font-semibold text-[#00182D] mb-1">
-              Password
-            </label>
-            <input
-              id="e-pass"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
-            />
-            {errors.password && <p className="text-xs text-red-600 mt-1">{errors.password}</p>}
-          </div>
-
-          {serverError && (
-            <p className="text-xs font-medium text-red-600" role="alert">
-              {serverError}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-3 rounded-lg bg-[#00182D] hover:bg-[#032542] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
-          >
-            {submitting ? 'Creating Employer Account...' : 'Register Employer Account'}
-          </button>
-        </form>
-
-        <p className="text-xs text-center text-slate-600 mt-6">
-          Looking for a job instead?{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/register/seeker')}
-            className="font-semibold text-[#047857] hover:underline"
-          >
-            Job Seeker Registration
-          </button>
-        </p>
-      </div>
-    </div>
-  );
-};
+export const SeekerRegisterPage: React.FC = () => <RegisterPage defaultRole="job_seeker" />;
+export const EmployerRegisterPage: React.FC = () => <RegisterPage defaultRole="employer" />;
 
 export const ForgotPasswordPage: React.FC = () => {
   const { requestPasswordReset, navigate } = useApp();
@@ -881,7 +963,7 @@ export const ForgotPasswordPage: React.FC = () => {
 };
 
 export const ResetPasswordPage: React.FC = () => {
-  const { completePasswordReset, currentUser, navigate } = useApp();
+  const { completePasswordReset, currentUser, adminVerified, navigate } = useApp();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -914,7 +996,7 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   const targetAfterReset =
-    currentUser?.role === 'admin'
+    currentUser?.role === 'admin' && adminVerified
       ? '/dashboard/admin'
       : currentUser?.role === 'employer'
         ? '/dashboard/employer'

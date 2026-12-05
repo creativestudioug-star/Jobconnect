@@ -113,6 +113,28 @@ function emitAdSettingsUpdated(): void {
   window.dispatchEvent(new CustomEvent(AD_SETTINGS_UPDATED_EVENT));
 }
 
+function isLegacyAdSchemaError(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  const msg = (error.message || '').toLowerCase();
+  const code = (error.code || '').toUpperCase();
+  return (
+    code === 'PGRST204' ||
+    code === '42703' ||
+    msg.includes('schema cache') ||
+    msg.includes('cta_label') ||
+    msg.includes('media_type') ||
+    msg.includes('max_impressions_per_day') ||
+    msg.includes('target_pages') ||
+    msg.includes('priority') ||
+    msg.includes('advertisements_placement_check')
+  );
+}
+
+function toLegacyPlacement(placement?: AdPlacement): AdPlacement {
+  if (!placement || placement === 'interstitial') return 'homepage_banner';
+  return placement;
+}
+
 export const adService = {
   isSupabaseLive(): boolean {
     return Boolean(supabase && isSupabaseConfigured);
@@ -220,11 +242,20 @@ export const adService = {
 
   async fetchAllAds(): Promise<Advertisement[]> {
     const client = requireSupabase();
-    const { data, error } = await client
+    let { data, error } = await client
       .from(SUPABASE_TABLES.advertisements)
       .select('*')
       .order('priority', { ascending: false })
       .order('created_at', { ascending: false });
+
+    if (error && isLegacyAdSchemaError(error)) {
+      const fallback = await client
+        .from(SUPABASE_TABLES.advertisements)
+        .select('*')
+        .order('created_at', { ascending: false });
+      data = fallback.data;
+      error = fallback.error;
+    }
 
     if (error) {
       throw new Error(`Unable to fetch advertisements: ${error.message}`);
@@ -237,7 +268,7 @@ export const adService = {
     const now = new Date();
     const nowIso = now.toISOString();
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from(SUPABASE_TABLES.advertisements)
       .select('*')
       .eq('status', 'active')
@@ -246,6 +277,19 @@ export const adService = {
       .in('device_target', ['both', device])
       .order('priority', { ascending: false })
       .order('created_at', { ascending: false });
+
+    if (error && isLegacyAdSchemaError(error)) {
+      const fallback = await supabase
+        .from(SUPABASE_TABLES.advertisements)
+        .select('*')
+        .eq('status', 'active')
+        .lte('starts_at', nowIso)
+        .gt('expires_at', nowIso)
+        .in('device_target', ['both', device])
+        .order('created_at', { ascending: false });
+      data = fallback.data;
+      error = fallback.error;
+    }
 
     if (error) {
       return [];
@@ -298,15 +342,24 @@ export const adService = {
     const targetPages: AdTargetPage[] =
       input.targetPages && input.targetPages.length > 0 ? input.targetPages : ['all'];
 
-    const { data, error } = await client
+    const basePayload = {
+      advertiser_name: input.advertiserName.trim(),
+      title: input.title.trim(),
+      description: input.description.trim(),
+      destination_url: urlCheck.normalizedUrl,
+      image_url: input.imageUrl,
+      image_storage_path: input.imageStoragePath ?? null,
+      device_target: input.deviceTarget,
+      status: input.status,
+      starts_at: new Date(input.startsAt).toISOString(),
+      expires_at: new Date(input.expiresAt).toISOString(),
+      created_by: authData.user?.id ?? null,
+    };
+
+    let { data, error } = await client
       .from(SUPABASE_TABLES.advertisements)
       .insert({
-        advertiser_name: input.advertiserName.trim(),
-        title: input.title.trim(),
-        description: input.description.trim(),
-        destination_url: urlCheck.normalizedUrl,
-        image_url: input.imageUrl,
-        image_storage_path: input.imageStoragePath ?? null,
+        ...basePayload,
         media_type: input.mediaType || 'image',
         cta_label: (input.ctaLabel || 'Learn More').trim().slice(0, 40),
         priority: Math.min(10, Math.max(1, Math.round(input.priority || 5))),
@@ -316,14 +369,22 @@ export const adService = {
         ),
         target_pages: targetPages,
         placement: input.placement || 'interstitial',
-        device_target: input.deviceTarget,
-        status: input.status,
-        starts_at: new Date(input.startsAt).toISOString(),
-        expires_at: new Date(input.expiresAt).toISOString(),
-        created_by: authData.user?.id ?? null,
       })
       .select('*')
       .single();
+
+    if (error && isLegacyAdSchemaError(error)) {
+      const fallback = await client
+        .from(SUPABASE_TABLES.advertisements)
+        .insert({
+          ...basePayload,
+          placement: toLegacyPlacement(input.placement),
+        })
+        .select('*')
+        .single();
+      data = fallback.data;
+      error = fallback.error;
+    }
 
     if (error || !data) {
       throw new Error(error?.message || 'Failed to create advertisement.');
@@ -347,15 +408,23 @@ export const adService = {
     const targetPages: AdTargetPage[] =
       input.targetPages && input.targetPages.length > 0 ? input.targetPages : ['all'];
 
-    const { data, error } = await client
+    const basePayload = {
+      advertiser_name: input.advertiserName.trim(),
+      title: input.title.trim(),
+      description: input.description.trim(),
+      destination_url: urlCheck.normalizedUrl,
+      image_url: input.imageUrl,
+      image_storage_path: input.imageStoragePath ?? null,
+      device_target: input.deviceTarget,
+      status: input.status,
+      starts_at: new Date(input.startsAt).toISOString(),
+      expires_at: new Date(input.expiresAt).toISOString(),
+    };
+
+    let { data, error } = await client
       .from(SUPABASE_TABLES.advertisements)
       .update({
-        advertiser_name: input.advertiserName.trim(),
-        title: input.title.trim(),
-        description: input.description.trim(),
-        destination_url: urlCheck.normalizedUrl,
-        image_url: input.imageUrl,
-        image_storage_path: input.imageStoragePath ?? null,
+        ...basePayload,
         media_type: input.mediaType || 'image',
         cta_label: (input.ctaLabel || 'Learn More').trim().slice(0, 40),
         priority: Math.min(10, Math.max(1, Math.round(input.priority || 5))),
@@ -365,14 +434,24 @@ export const adService = {
         ),
         target_pages: targetPages,
         placement: input.placement || 'interstitial',
-        device_target: input.deviceTarget,
-        status: input.status,
-        starts_at: new Date(input.startsAt).toISOString(),
-        expires_at: new Date(input.expiresAt).toISOString(),
       })
       .eq('id', id)
       .select('*')
       .single();
+
+    if (error && isLegacyAdSchemaError(error)) {
+      const fallback = await client
+        .from(SUPABASE_TABLES.advertisements)
+        .update({
+          ...basePayload,
+          placement: toLegacyPlacement(input.placement),
+        })
+        .eq('id', id)
+        .select('*')
+        .single();
+      data = fallback.data;
+      error = fallback.error;
+    }
 
     if (error || !data) {
       throw new Error(error?.message || 'Failed to update advertisement.');
@@ -417,12 +496,19 @@ export const adService = {
     pagePath = '/'
   ): Promise<void> {
     if (!supabase) return;
-    await supabase.rpc('record_ad_impression', {
+    const { error } = await supabase.rpc('record_ad_impression', {
       p_advertisement_id: adId,
       p_placement: placement,
       p_device_type: deviceType,
       p_page_path: pagePath,
     });
+    if (error) {
+      await supabase.rpc('record_ad_impression', {
+        p_advertisement_id: adId,
+        p_placement: toLegacyPlacement(placement),
+        p_device_type: deviceType,
+      });
+    }
   },
 
   async recordClick(
@@ -432,11 +518,18 @@ export const adService = {
     pagePath = '/'
   ): Promise<void> {
     if (!supabase) return;
-    await supabase.rpc('record_ad_click', {
+    const { error } = await supabase.rpc('record_ad_click', {
       p_advertisement_id: adId,
       p_placement: placement,
       p_device_type: deviceType,
       p_page_path: pagePath,
     });
+    if (error) {
+      await supabase.rpc('record_ad_click', {
+        p_advertisement_id: adId,
+        p_placement: toLegacyPlacement(placement),
+        p_device_type: deviceType,
+      });
+    }
   },
 };

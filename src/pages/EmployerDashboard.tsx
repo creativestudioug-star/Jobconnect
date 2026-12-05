@@ -541,7 +541,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         </span>
                       ) : (
                         <span className="text-xs font-semibold text-amber-700">
-                          Verification Pending Admin Review
+                          Verification Pending Review
                         </span>
                       )}
                     </div>
@@ -695,7 +695,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 <p className="text-sm text-slate-600 mt-1">
                   {activeCompany.verificationStatus === 'verified'
                     ? 'Your verified company can publish directly to JobConnect Uganda’s directory.'
-                    : 'Your listing will be reviewed by an administrator until your company URSB verification is approved.'}
+                    : 'Your listing will be reviewed by our verification team until your company URSB verification is approved.'}
                 </p>
               </div>
 

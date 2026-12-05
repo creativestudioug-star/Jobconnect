@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { BrandMark } from './BrandMark';
 
 export const Navbar: React.FC = () => {
-  const { currentPath, navigate, currentUser } = useApp();
+  const { currentPath, navigate, currentUser, adminVerified } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -23,7 +23,7 @@ export const Navbar: React.FC = () => {
   const getDashboardPath = () => {
     if (!currentUser) return '/login';
     if (currentUser.role === 'employer') return '/dashboard/employer';
-    if (currentUser.role === 'admin') return '/dashboard/admin';
+    if (currentUser.role === 'admin' && adminVerified) return '/dashboard/admin';
     return '/dashboard/seeker';
   };
 
@@ -124,7 +124,7 @@ export const Navbar: React.FC = () => {
             {!currentUser && (
               <button
                 type="button"
-                onClick={() => handleLinkClick('/register/seeker')}
+                onClick={() => handleLinkClick('/register')}
                 className="w-full px-4 py-2.5 rounded-lg text-sm font-bold text-[#00182D] bg-[#00E879] hover:bg-[#00D16D]"
               >
                 Create Account
