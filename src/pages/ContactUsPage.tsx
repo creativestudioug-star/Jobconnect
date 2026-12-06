@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { BRAND } from '../config/brand';
 
 export const ContactUsPage: React.FC = () => {
   const { pushToast, navigate } = useApp();
@@ -37,11 +38,11 @@ export const ContactUsPage: React.FC = () => {
       {/* Dark Navy Header */}
       <section className="bg-[#00182D] text-white py-8 sm:py-10 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold text-[#00E879] uppercase tracking-wider">Get in Touch</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold mt-1">
-            Contact JobConnect Uganda
+          <p className="type-eyebrow text-[#00E879]">Get in Touch</p>
+          <h1 className="type-page-title text-white mt-1.5">
+            Contact {BRAND.name}
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl">
+          <p className="type-body text-slate-300 mt-2 max-w-2xl">
             Questions about employer verification, recruitment plans, or candidate accounts? Reach
             our Kampala team directly.
           </p>
@@ -53,14 +54,14 @@ export const ContactUsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Office Contact Details */}
           <div className="lg:col-span-5 bg-[#032542] text-white rounded-xl p-6 sm:p-7 space-y-5">
-            <h2 className="font-display text-xl font-bold">Kampala Headquarters</h2>
+            <h2 className="type-section-title text-white">Kampala Headquarters</h2>
 
-            <div className="space-y-4 text-sm text-slate-200">
+            <div className="space-y-4 type-support text-slate-200">
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-[#00E879] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-white">Physical Address</p>
-                  <p>Plot 14 Nakasero Road, 3rd Floor, Kampala, Uganda</p>
+                  <p>{BRAND.headquarters}</p>
                 </div>
               </div>
 
@@ -68,7 +69,7 @@ export const ContactUsPage: React.FC = () => {
                 <Phone className="w-5 h-5 text-[#00E879] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-white">Phone & Employer Desk</p>
-                  <p className="font-mono">+256 312 480 900</p>
+                  <p className="tabular-nums">{BRAND.phone}</p>
                 </div>
               </div>
 
@@ -76,8 +77,8 @@ export const ContactUsPage: React.FC = () => {
                 <Mail className="w-5 h-5 text-[#00E879] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-white">Email Support</p>
-                  <p>support@jobconnect.ug</p>
-                  <p className="text-xs text-slate-400 mt-0.5">employers@jobconnect.ug</p>
+                  <p>{BRAND.supportEmail}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{BRAND.employerEmail}</p>
                 </div>
               </div>
 
@@ -97,12 +98,12 @@ export const ContactUsPage: React.FC = () => {
             {submitted ? (
               <div className="py-10 text-center space-y-4">
                 <CheckCircle2 className="w-12 h-12 text-[#047857] mx-auto" />
-                <h2 className="font-display text-2xl font-bold text-[#00182D]">
+                <h2 className="type-section-title text-[#00182D]">
                   Thank You for Reaching Out
                 </h2>
-                <p className="text-sm text-slate-600 max-w-md mx-auto">
-                  Your inquiry regarding <strong>{topic}</strong> has been logged. Our team will
-                  reply to <strong>{email}</strong> shortly.
+                <p className="type-support text-slate-600 max-w-md mx-auto">
+                  Your inquiry regarding <strong className="font-semibold">{topic}</strong> has been logged. Our team will
+                  reply to <strong className="font-semibold">{email}</strong> shortly.
                 </p>
                 <button
                   type="button"
@@ -112,7 +113,7 @@ export const ContactUsPage: React.FC = () => {
                     setEmail('');
                     setMessage('');
                   }}
-                  className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white text-sm font-semibold"
+                  className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white type-btn"
                 >
                   Send Another Message
                 </button>
@@ -123,7 +124,7 @@ export const ContactUsPage: React.FC = () => {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-sm font-semibold text-[#00182D] mb-1.5"
+                      className="block type-label text-[#00182D] mb-1.5"
                     >
                       Full Name
                     </label>
@@ -141,7 +142,7 @@ export const ContactUsPage: React.FC = () => {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-sm font-semibold text-[#00182D] mb-1.5"
+                      className="block type-label text-[#00182D] mb-1.5"
                     >
                       Email Address
                     </label>
@@ -160,7 +161,7 @@ export const ContactUsPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="contact-topic"
-                    className="block text-sm font-semibold text-[#00182D] mb-1.5"
+                    className="block type-label text-[#00182D] mb-1.5"
                   >
                     Inquiry Topic
                   </label>
@@ -184,7 +185,7 @@ export const ContactUsPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-sm font-semibold text-[#00182D] mb-1.5"
+                    className="block type-label text-[#00182D] mb-1.5"
                   >
                     Message
                   </label>
@@ -201,7 +202,7 @@ export const ContactUsPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors"
+                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors"
                 >
                   Send Message
                 </button>
@@ -216,7 +217,7 @@ export const ContactUsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white rounded-xl border border-slate-200/90 p-5 space-y-2">
             <ShieldCheck className="w-5 h-5 text-[#047857]" />
-            <h3 className="font-display text-sm font-bold text-[#00182D]">
+            <h3 className="text-sm font-semibold text-[#00182D]">
               URSB Employer Verification
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
@@ -226,23 +227,23 @@ export const ContactUsPage: React.FC = () => {
           </div>
           <div className="bg-white rounded-xl border border-slate-200/90 p-5 space-y-2">
             <CheckCircle2 className="w-5 h-5 text-[#047857]" />
-            <h3 className="font-display text-sm font-bold text-[#00182D]">Candidate CV Help</h3>
+            <h3 className="text-sm font-semibold text-[#00182D]">Candidate CV Help</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Explore our Career Advice guides for Uganda banking, fintech, and NGO CV templates.
             </p>
             <button
               type="button"
               onClick={() => navigate('/career-advice')}
-              className="text-xs font-bold text-[#047857] hover:underline"
+              className="text-xs font-semibold text-[#047857] hover:underline"
             >
               Read Career Guides →
             </button>
           </div>
           <div className="bg-white rounded-xl border border-slate-200/90 p-5 space-y-2">
             <Mail className="w-5 h-5 text-[#047857]" />
-            <h3 className="font-display text-sm font-bold text-[#00182D]">Trust & Moderation</h3>
+            <h3 className="text-sm font-semibold text-[#00182D]">Trust & Moderation</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              JobConnect never permits employers to charge application fees. Report any suspicious
+              {BRAND.name} never permits employers to charge application fees. Report any suspicious
               post directly on the job page.
             </p>
           </div>

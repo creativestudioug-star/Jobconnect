@@ -35,13 +35,13 @@ export const BrowseCompaniesPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold text-[#00E879] uppercase tracking-wider">
+              <p className="type-eyebrow text-[#00E879]">
                 URSB-Checked Organizations
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
+              <h1 className="type-page-title text-white mt-1.5">
                 Verified Ugandan Employers
               </h1>
-              <p className="text-sm text-slate-300 mt-1 max-w-2xl">
+              <p className="type-support text-slate-300 mt-1.5 max-w-2xl">
                 Discover leading banks, telecom operators, fintech innovators, and regional
                 enterprises actively hiring across Uganda.
               </p>
@@ -49,21 +49,21 @@ export const BrowseCompaniesPage: React.FC = () => {
 
             <div className="flex items-center gap-6 text-xs sm:text-sm shrink-0">
               <div>
-                <span className="font-mono text-lg font-bold text-[#00E879] tabular-nums">
+                <span className="text-lg font-bold text-[#00E879] tabular-nums">
                   {companies.length}
                 </span>{' '}
                 <span className="text-slate-300">Employers</span>
               </div>
               <div className="h-4 w-px bg-white/15" aria-hidden="true" />
               <div>
-                <span className="font-mono text-lg font-bold text-[#00E879] tabular-nums">
+                <span className="text-lg font-bold text-[#00E879] tabular-nums">
                   {verifiedCount}
                 </span>{' '}
                 <span className="text-slate-300">Verified</span>
               </div>
               <div className="h-4 w-px bg-white/15" aria-hidden="true" />
               <div>
-                <span className="font-mono text-lg font-bold text-[#00E879] tabular-nums">
+                <span className="text-lg font-bold text-[#00E879] tabular-nums">
                   {approvedJobs.length}
                 </span>{' '}
                 <span className="text-slate-300">Open Roles</span>
@@ -110,12 +110,12 @@ export const BrowseCompaniesPage: React.FC = () => {
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#00182D]">
+                  <h2 className="type-card-title text-[#00182D]">
                     {companies.length === 0
                       ? 'Employer Directory Ready for Onboarding'
                       : 'No employers matched your search'}
                   </h2>
-                  <p className="text-sm text-slate-600 mt-1">
+                  <p className="type-support text-slate-600 mt-1">
                     {companies.length === 0
                       ? 'Ugandan organizations can register their company profile for URSB verification.'
                       : 'Try clearing your search term or selecting All Industries.'}
@@ -129,7 +129,7 @@ export const BrowseCompaniesPage: React.FC = () => {
                     setQuery('');
                     setIndustry('All');
                   }}
-                  className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white text-sm font-semibold whitespace-nowrap shrink-0"
+                  className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white type-btn whitespace-nowrap shrink-0"
                 >
                   Reset Filters
                 </button>
@@ -137,7 +137,7 @@ export const BrowseCompaniesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/register/employer')}
-                  className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold whitespace-nowrap shrink-0"
+                  className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn whitespace-nowrap shrink-0"
                 >
                   Register Company
                 </button>
@@ -175,13 +175,13 @@ export const BrowseCompaniesPage: React.FC = () => {
                         )}
                       </div>
 
-                      <h2 className="font-display text-lg font-bold text-[#00182D] mt-3.5">
+                      <h2 className="type-card-title text-[#00182D] mt-3.5">
                         {company.name}
                       </h2>
                       <p className="text-xs font-medium text-slate-500 mt-0.5">
                         {company.industry}
                       </p>
-                      <p className="text-sm text-slate-600 mt-2.5 line-clamp-3 leading-relaxed">
+                      <p className="type-support text-slate-600 mt-2.5 line-clamp-3">
                         {company.summary}
                       </p>
                     </div>
@@ -197,8 +197,8 @@ export const BrowseCompaniesPage: React.FC = () => {
                           {company.size}
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 font-bold text-[#047857]">
-                        <span className="font-mono tabular-nums">{openCount}</span> open
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#047857]">
+                        <span className="tabular-nums">{openCount}</span> open
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
@@ -215,17 +215,17 @@ export const BrowseCompaniesPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-bold text-[#00182D]">
+              <h2 className="type-section-title text-[#00182D]">
                 Browse Open Roles by Industry Sector
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+              <p className="type-support text-slate-600 mt-0.5">
                 Jump straight to active vacancies across Uganda’s core hiring sectors.
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/register/employer')}
-              className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white type-btn whitespace-nowrap shrink-0"
             >
               Register Your Organization
             </button>
@@ -242,7 +242,7 @@ export const BrowseCompaniesPage: React.FC = () => {
                 }}
                 className="bg-white rounded-xl border border-slate-200/80 hover:border-[#00182D] px-4 py-3 text-left flex items-center justify-between gap-2 transition-colors group"
               >
-                <span className="text-xs sm:text-sm font-bold text-[#00182D] group-hover:text-[#047857] truncate">
+                <span className="text-xs sm:text-sm font-semibold text-[#00182D] group-hover:text-[#047857] truncate">
                   {cat}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#00182D] shrink-0" />

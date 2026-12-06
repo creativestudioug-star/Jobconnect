@@ -34,11 +34,11 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
     return (
       <div className="bg-[#F3F6F8] py-14 px-4">
         <div className="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200 p-9 text-center">
-          <h1 className="font-display text-2xl font-bold text-[#00182D]">Company Not Found</h1>
+          <h1 className="type-page-title text-[#00182D]">Company Not Found</h1>
           <button
             type="button"
             onClick={() => navigate('/companies')}
-            className="mt-5 px-5 py-2.5 rounded-lg bg-[#00182D] text-white text-sm font-semibold"
+            className="mt-5 px-5 py-2.5 rounded-lg bg-[#00182D] text-white type-btn"
           >
             Back to Companies
           </button>
@@ -90,7 +90,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
                   </div>
                   <div className="pb-1">
                     <div className="flex items-center gap-2">
-                      <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#00182D]">
+                      <h1 className="type-page-title text-[#00182D]">
                         {company.name}
                       </h1>
                       {company.verificationStatus === 'verified' && (
@@ -100,13 +100,13 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-slate-600 mt-0.5">
+                    <p className="type-support text-slate-600 mt-0.5">
                       {company.industry} · {company.location}, Uganda · {company.size}
                     </p>
                   </div>
                 </div>
 
-                <div className="text-sm font-semibold text-[#047857] font-mono tabular-nums">
+                <div className="text-sm font-semibold text-[#047857] tabular-nums">
                   {openVacancies.length} active {openVacancies.length === 1 ? 'role' : 'roles'}
                 </div>
               </div>
@@ -117,15 +117,15 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
             {/* Left: Overview & Benefits */}
             <div className="lg:col-span-4 space-y-5">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 space-y-4">
-                <h2 className="font-display text-base font-bold text-[#00182D]">
+                <h2 className="type-card-title text-[#00182D]">
                   About {company.name}
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">{company.summary}</p>
+                <p className="type-support text-slate-600">{company.summary}</p>
                 <div className="pt-3 border-t border-slate-100">
-                  <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                  <h3 className="type-label text-slate-500 uppercase tracking-wider mb-1.5">
                     Mission
                   </h3>
-                  <p className="text-sm text-slate-700 leading-relaxed">{company.mission}</p>
+                  <p className="type-support text-slate-700">{company.mission}</p>
                 </div>
                 <div className="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
                   <p className="flex items-center gap-2">
@@ -148,10 +148,10 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
               </div>
 
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5">
-                <h2 className="font-display text-base font-bold text-[#00182D] mb-3">
+                <h2 className="type-card-title text-[#00182D] mb-3">
                   Employee Benefits
                 </h2>
-                <ul className="space-y-2 text-sm text-slate-700">
+                <ul className="space-y-2 type-support text-slate-700">
                   {company.benefits.map((b, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
@@ -165,7 +165,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
             {/* Right: Open Vacancies */}
             <div className="lg:col-span-8 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-xl font-bold text-[#00182D]">
+                <h2 className="type-section-title text-[#00182D]">
                   Open Vacancies at {company.name}
                 </h2>
               </div>
@@ -173,10 +173,10 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
               {openVacancies.length === 0 ? (
                 <div className="bg-white rounded-xl border border-slate-200/90 p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <p className="font-display text-base font-bold text-[#00182D]">
+                    <p className="type-card-title text-[#00182D]">
                       No current open positions at {company.name}
                     </p>
-                    <p className="text-sm text-slate-600 mt-1">
+                    <p className="type-support text-slate-600 mt-1">
                       Browse active vacancies across Uganda or create a job alert to get notified
                       when {company.name} posts a new opening.
                     </p>
@@ -184,7 +184,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
                   <button
                     type="button"
                     onClick={() => navigate('/jobs')}
-                    className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold whitespace-nowrap shrink-0"
+                    className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn whitespace-nowrap shrink-0"
                   >
                     Browse All Jobs
                   </button>
@@ -211,7 +211,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
         <section className="bg-[#EAF0F4] py-8 border-t border-slate-200/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 className="font-display text-lg font-bold text-[#00182D]">
+              <h2 className="type-card-title text-lg text-[#00182D]">
                 More Ugandan Employers
               </h2>
               <button
@@ -238,7 +238,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
                     size="md"
                   />
                   <div className="min-w-0">
-                    <p className="font-display text-sm font-bold text-[#00182D] truncate">
+                    <p className="text-sm font-semibold text-[#00182D] truncate">
                       {other.name}
                     </p>
                     <p className="text-xs text-slate-500 truncate">

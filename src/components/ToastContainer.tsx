@@ -90,7 +90,7 @@ export const ToastContainer: React.FC = () => {
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-[#00182D] leading-snug break-words">
+                <p className="text-sm font-semibold text-[#00182D] leading-snug break-words">
                   {toast.title}
                 </p>
                 {toast.description && (

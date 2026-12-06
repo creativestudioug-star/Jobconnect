@@ -1,6 +1,6 @@
-# JobConnect — Find. Apply. Grow.
+# JobConnect256 — Connecting Talent With Opportunity.
 
-JobConnect is a full-featured, responsive recruitment platform tailored for the Ugandan job market, built with React, TypeScript, Vite, Tailwind CSS, Lucide icons, and Supabase (PostgreSQL, Auth, Row Level Security, and Storage).
+JobConnect256 is a professional employment and recruitment marketplace originating in Uganda, designed to connect job seekers, employers, recruitment agencies and organizations. Built with React, TypeScript, Vite, Tailwind CSS, Lucide icons, and Supabase (PostgreSQL, Auth, Row Level Security, and Storage).
 
 ## Core Modules
 

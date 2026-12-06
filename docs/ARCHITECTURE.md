@@ -1,25 +1,27 @@
-# JobConnect Architecture & Supabase Backend Guide
+# JobConnect256 Architecture & Supabase Backend Guide
 
 ## 1. Visual System & Design Tokens
 
-- **Primary Brand Navy**: `#102A43` (`--color-navy`)
-- **Accent Emerald Green**: `#08A66A` (`--color-emerald`)
+- **Primary Brand Navy**: `#00182D` (`--color-navy`) & `#032542` (`--color-navy-secondary`)
+- **Accent Emerald Green**: `#00E879` (`--color-emerald`) & `#08A66A` (accessible light-surface accent)
 - **Surface White**: `#FFFFFF` (`--color-surface`)
-- **Canvas Light Background**: `#F4F7FA` (`--color-canvas`)
+- **Canvas Light Background**: `#F3F6F8` (`--color-canvas`)
 - **Mobile Bottom Navigation**: `#111827` with active `#3B82F6`
-- **Typography**: `Manrope` across all headings, navigation, body prose, forms, buttons, dashboards, and tabular metrics (`tabular-nums`).
+- **Typography**: `Manrope` (`400`, `500`, `600`, `700`) across all headings, navigation, body prose, forms, buttons, dashboards, and tabular metrics (`tabular-nums`).
 
 ## 2. Application Structure
 
 ```text
 src/
+├── config/
+│   └── brand.ts                  # Centralized JobConnect256 brand metadata & route SEO tags
 ├── components/
 │   ├── AdminAdsManager.tsx       # Admin timed pop-up ad CRUD, intervals, preview & analytics
 │   ├── InterstitialAdManager.tsx # Global active-browsing timer, page rules & frequency capper
 │   ├── InterstitialAdModal.tsx   # Responsive image/video pop-up overlay with Sponsored label
-│   ├── ApplyModal.tsx         # Authenticated seeker application modal with private CV upload
-│   ├── BrandMark.tsx          # JobConnect SVG mark and CompanyLogo (uploaded logoUrl or emblem)
-│   ├── DashboardShell.tsx     # Workspace sidebar, notifications popover & mobile bottom bar
+│   ├── ApplyModal.tsx            # Authenticated seeker application modal with private CV upload
+│   ├── BrandMark.tsx             # JobConnect256 SVG mark, wordmark, and CompanyLogo
+│   ├── DashboardShell.tsx        # Workspace sidebar, notifications popover & mobile bottom bar
 │   ├── Footer.tsx             # Public site footer
 │   ├── JobCard.tsx            # Reusable job listing card with bookmark & Apply CTA
 │   ├── MobileBottomNav.tsx    # Fixed dark mobile bottom bar with safe-area padding

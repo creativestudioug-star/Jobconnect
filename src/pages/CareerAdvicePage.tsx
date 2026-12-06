@@ -4,6 +4,7 @@ import { CAREER_ARTICLES } from '../data/constants';
 import { CareerArticle } from '../types/database';
 import { ResilientImage } from '../components/ResilientImage';
 import { useApp } from '../context/AppContext';
+import { BRAND } from '../config/brand';
 
 export const CareerAdvicePage: React.FC = () => {
   const { navigate } = useApp();
@@ -26,20 +27,20 @@ export const CareerAdvicePage: React.FC = () => {
       <section className="bg-[#00182D] text-white py-8 sm:py-10 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold text-[#00E879] uppercase tracking-wider">
-              JobConnect Career Journal
+            <p className="type-eyebrow text-[#00E879]">
+              {BRAND.name} Career Journal
             </p>
-            <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight mt-1.5">
+            <h1 className="type-page-title text-white mt-1.5">
               Practical Career Advice for Uganda’s Workforce
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl">
+            <p className="type-body text-slate-300 mt-2 max-w-2xl">
               Actionable guides on structuring standout CVs, excelling in competency interviews, and
               benchmarking compensation across East Africa.
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs text-slate-300 shrink-0">
             <BookOpen className="w-4 h-4 text-[#00E879]" />
-            <span className="font-mono font-bold text-white tabular-nums">
+            <span className="font-semibold text-white tabular-nums">
               {CAREER_ARTICLES.length}
             </span>
             <span>editorial guides</span>
@@ -89,17 +90,17 @@ export const CareerAdvicePage: React.FC = () => {
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-bold text-[#047857]">{article.category}</span>
+                      <span className="font-semibold text-[#047857]">{article.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>{article.publishedAt}</span>
                       <span aria-hidden="true">·</span>
                       <span>{article.readTime}</span>
                     </div>
 
-                    <h2 className="font-display text-xl font-bold text-[#00182D] mt-2 leading-snug">
+                    <h2 className="type-card-title text-lg text-[#00182D] mt-2 leading-snug">
                       {article.title}
                     </h2>
-                    <p className="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                    <p className="type-support text-slate-600 mt-2.5">
                       {article.excerpt}
                     </p>
                   </div>
@@ -109,7 +110,7 @@ export const CareerAdvicePage: React.FC = () => {
                       <p className="font-semibold text-[#00182D]">{article.author}</p>
                       <p className="text-slate-500">{article.authorRole}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1 font-bold text-[#047857]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#047857]">
                       Read Article <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -124,25 +125,25 @@ export const CareerAdvicePage: React.FC = () => {
       <section className="bg-[#032542] text-white py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl font-bold">
+            <h2 className="type-section-title text-white">
               Put these insights to work on your next application
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1">
-              Update your JobConnect CV profile and explore verified openings across Uganda.
+            <p className="type-support text-slate-300 mt-1">
+              Update your {BRAND.name} CV profile and explore verified openings across Uganda.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/jobs')}
-              className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
             >
               Browse Open Roles
             </button>
             <button
               type="button"
               onClick={() => navigate('/register/seeker')}
-              className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-white/10 border border-white/15 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-white/10 border border-white/15 text-white type-btn transition-colors whitespace-nowrap shrink-0"
             >
               Create Seeker Profile
             </button>
@@ -170,11 +171,11 @@ export const CareerAdvicePage: React.FC = () => {
               </button>
             </div>
             <div className="p-6 sm:p-8 space-y-5">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#00182D] leading-tight">
+              <h2 className="type-page-title text-[#00182D]">
                 {activeArticle.title}
               </h2>
               <p className="text-xs text-slate-500">
-                By <strong className="text-[#00182D]">{activeArticle.author}</strong> ·{' '}
+                By <strong className="font-semibold text-[#00182D]">{activeArticle.author}</strong> ·{' '}
                 {activeArticle.authorRole} · {activeArticle.readTime}
               </p>
               <div className="aspect-[16/9] rounded-xl overflow-hidden">
@@ -184,7 +185,7 @@ export const CareerAdvicePage: React.FC = () => {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <div className="space-y-4 type-body text-slate-700">
                 {activeArticle.content.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
@@ -196,7 +197,7 @@ export const CareerAdvicePage: React.FC = () => {
                     setActiveArticle(null);
                     navigate('/jobs');
                   }}
-                  className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold"
+                  className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn"
                 >
                   Browse Related Jobs
                 </button>

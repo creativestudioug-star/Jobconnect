@@ -62,7 +62,7 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
       {/* Top Sponsored Bar + Countdown / Close Control (Isolated at z-20 above full-card link) */}
       <div className="px-3.5 sm:px-6 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-white">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs pointer-events-none">
-          <span className="font-bold text-[#00182D] uppercase tracking-wider shrink-0">
+          <span className="font-semibold text-[#00182D] uppercase tracking-wider shrink-0">
             Sponsored
           </span>
           <span className="text-slate-300 shrink-0" aria-hidden="true">
@@ -77,7 +77,7 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
           aria-disabled={isCloseLocked}
           onClick={handleCloseButtonClick}
           aria-label={isCloseLocked ? `Close advertisement in ${countdownSeconds} seconds` : 'Close advertisement'}
-          className={`relative z-20 inline-flex items-center justify-center min-h-[40px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00E879] ${
+          className={`relative z-20 inline-flex items-center justify-center min-h-[40px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00E879] ${
             isCloseLocked
               ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
               : 'bg-[#00182D] hover:bg-[#032542] text-white cursor-pointer shadow-xs'
@@ -123,7 +123,7 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
         <div className="space-y-2">
           <h2
             id={isPreview ? undefined : 'interstitial-ad-title'}
-            className="font-display text-base sm:text-xl font-bold text-[#00182D] leading-snug group-hover:text-[#032542] transition-colors"
+            className="type-card-title text-base sm:text-lg text-[#00182D] group-hover:text-[#032542] transition-colors"
           >
             {ad.title}
           </h2>
@@ -135,7 +135,7 @@ export const InterstitialAdCard: React.FC<InterstitialAdCardProps> = ({
         <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <span className="text-xs text-slate-500 truncate">{destinationHost}</span>
 
-          <span className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0">
             <span>{ad.ctaLabel || 'Learn More'}</span>
             <ArrowUpRight className="w-4 h-4" />
           </span>

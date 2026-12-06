@@ -26,15 +26,20 @@ import { SeekerDashboard } from './pages/SeekerDashboard';
 import { EmployerDashboard } from './pages/EmployerDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { InterstitialAdManager } from './components/InterstitialAdManager';
+import { BrandMark, BrandWordmark } from './components/BrandMark';
 import { UserRole } from './types/database';
 
 const SessionCheckScreen: React.FC<{ label?: string }> = ({
   label = 'Verifying your session...',
 }) => (
-  <div className="min-h-screen bg-[#F7F9F8] flex items-center justify-center p-6">
-    <div className="bg-white rounded-2xl border border-slate-200 px-8 py-7 text-center shadow-xs">
-      <div className="w-7 h-7 border-2 border-[#00E879] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-      <p className="text-sm font-semibold text-[#00182D]">{label}</p>
+  <div className="min-h-screen bg-[#F3F6F8] flex items-center justify-center p-6">
+    <div className="bg-white rounded-2xl border border-slate-200 px-8 py-7 text-center shadow-xs space-y-4">
+      <div className="inline-flex items-center justify-center gap-2.5">
+        <BrandMark className="w-8 h-8 shrink-0" />
+        <BrandWordmark variant="dark" className="text-lg" />
+      </div>
+      <div className="w-7 h-7 border-2 border-[#00E879] border-t-transparent rounded-full animate-spin mx-auto" />
+      <p className="text-sm font-medium text-[#00182D]">{label}</p>
     </div>
   </div>
 );

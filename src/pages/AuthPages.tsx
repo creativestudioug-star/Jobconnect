@@ -12,7 +12,8 @@ import {
 } from 'lucide-react';
 import { JOB_CATEGORIES, UGANDA_LOCATIONS } from '../data/constants';
 import { useApp } from '../context/AppContext';
-import { BrandMark } from '../components/BrandMark';
+import { BRAND } from '../config/brand';
+import { BrandMark, BrandWordmark } from '../components/BrandMark';
 
 type AuthAccountRole = 'job_seeker' | 'employer';
 
@@ -40,23 +41,21 @@ const AuthSaasFrame: React.FC<{
             className="flex items-center gap-2.5 text-left shrink-0 min-h-[44px]"
           >
             <BrandMark className="w-8 h-8" />
-            <span className="font-display text-lg font-extrabold tracking-tight text-[#00182D]">
-              JobConnect
-            </span>
+            <BrandWordmark variant="dark" className="text-lg" />
           </button>
 
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={() => navigate('/jobs')}
-              className="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-semibold text-slate-600 hover:text-[#00182D] min-h-[44px]"
+              className="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-medium text-slate-600 hover:text-[#00182D] min-h-[44px]"
             >
               Find Jobs
             </button>
             <button
               type="button"
               onClick={() => navigate(backPath)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:border-slate-300 text-xs sm:text-sm font-semibold text-[#00182D] min-h-[44px]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:border-slate-300 text-xs sm:text-sm font-medium text-[#00182D] min-h-[44px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{backLabel}</span>
@@ -181,14 +180,14 @@ export const LoginPage: React.FC = () => {
         )}
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
-          <div className="text-center mb-6">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#047857]">
+          <div className="text-center mb-5">
+            <p className="type-eyebrow text-slate-500">
               Welcome back
             </p>
-            <h1 className="font-display text-2xl font-extrabold text-[#00182D] mt-1">
-              Sign in to JobConnect
+            <h1 className="type-auth-title text-[#00182D] mt-1">
+              Sign in to {BRAND.name}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            <p className="text-xs sm:text-sm font-normal text-slate-500 mt-1">
               Choose your account type and enter your credentials.
             </p>
           </div>
@@ -203,7 +202,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               aria-pressed={selectedRole === 'job_seeker'}
               onClick={() => handleChooseRole('job_seeker')}
-              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
+              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] ${
                 selectedRole === 'job_seeker'
                   ? 'bg-[#00182D] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#00182D]'
@@ -221,7 +220,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               aria-pressed={selectedRole === 'employer'}
               onClick={() => handleChooseRole('employer')}
-              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
+              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] ${
                 selectedRole === 'employer'
                   ? 'bg-[#00182D] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#00182D]'
@@ -238,7 +237,7 @@ export const LoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>
-              <label htmlFor="login-email" className="block text-xs font-semibold text-[#00182D] mb-1.5">
+              <label htmlFor="login-email" className="block type-label text-[#00182D] mb-1.5">
                 Email Address
               </label>
               <input
@@ -250,19 +249,19 @@ export const LoginPage: React.FC = () => {
                   setError('');
                 }}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D] focus:outline-none min-h-[44px]"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-normal text-[#00182D] focus:border-[#00182D] focus:outline-none min-h-[44px]"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="login-password" className="text-xs font-semibold text-[#00182D]">
+                <label htmlFor="login-password" className="type-label text-[#00182D]">
                   Password
                 </label>
                 <button
                   type="button"
                   onClick={() => navigate('/forgot-password')}
-                  className="text-xs font-semibold text-[#047857] hover:underline"
+                  className="text-xs font-medium text-[#047857] hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -309,15 +308,15 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-xl bg-[#00182D] hover:bg-[#032542] disabled:opacity-60 text-white text-sm font-bold transition-colors min-h-[46px]"
+              className="w-full py-3 rounded-xl bg-[#00182D] hover:bg-[#032542] disabled:opacity-60 text-white type-btn transition-colors min-h-[46px]"
             >
               {submitting ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
 
           <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2">
-            <p className="text-xs text-slate-600">New to JobConnect?</p>
-            <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
+            <p className="text-xs font-normal text-slate-600">New to {BRAND.name}?</p>
+            <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => {
@@ -484,12 +483,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center mx-auto">
               <MailCheck className="w-6 h-6" />
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-[#00182D]">
+            <h1 className="type-auth-title text-[#00182D]">
               {accountType === 'employer' ? 'Verify Your Work Email' : 'Verify Your Email'}
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              We sent a confirmation link to <strong>{email}</strong>. Click the link in your inbox
-              to activate your{' '}
+            <p className="type-support text-slate-600">
+              We sent a {BRAND.name} confirmation link to <strong>{email}</strong>. Click the link
+              in your inbox to activate your{' '}
               {accountType === 'employer'
                 ? `Employer Dashboard for ${companyName}`
                 : 'Job Seeker profile'}{' '}
@@ -499,7 +498,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               <button
                 type="button"
                 onClick={() => navigate(`/login?role=${accountType}`)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#00182D] text-white text-sm font-bold min-h-[44px]"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#00182D] text-white type-btn min-h-[44px]"
               >
                 Go to Sign In
               </button>
@@ -537,7 +536,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               role="tab"
               aria-selected={accountType === 'job_seeker'}
               onClick={() => handleSwitchType('job_seeker')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
+              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] ${
                 accountType === 'job_seeker'
                   ? 'bg-[#00182D] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#00182D]'
@@ -556,7 +555,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               role="tab"
               aria-selected={accountType === 'employer'}
               onClick={() => handleSwitchType('employer')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
+              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] ${
                 accountType === 'employer'
                   ? 'bg-[#00182D] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#00182D]'
@@ -571,15 +570,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             </button>
           </div>
 
-          <p className="text-[11px] font-bold text-[#047857] uppercase tracking-widest">
+          <p className="type-eyebrow text-[#047857]">
             {accountType === 'job_seeker' ? 'Candidate Registration' : 'Employer Registration'}
           </p>
-          <h1 className="font-display text-2xl font-extrabold text-[#00182D] mt-1">
+          <h1 className="type-auth-title text-[#00182D] mt-1">
             {accountType === 'job_seeker'
-              ? 'Create your Job Seeker account'
-              : 'Register your organization'}
+              ? `Create your ${BRAND.name} account`
+              : `Register on ${BRAND.name}`}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+          <p className="text-xs sm:text-sm font-normal text-slate-600 mt-1">
             {accountType === 'job_seeker'
               ? 'Build your profile, upload your CV, and apply to verified Ugandan employers.'
               : 'Post vacancies, manage applicants, and earn your Verified Ugandan Employer badge.'}
@@ -588,7 +587,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             {accountType === 'job_seeker' ? (
               <div>
-                <label htmlFor="r-fullname" className="block text-xs font-semibold text-[#00182D] mb-1">
+                <label htmlFor="r-fullname" className="block type-label text-[#00182D] mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -604,7 +603,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="r-company" className="block text-xs font-semibold text-[#00182D] mb-1">
+                  <label htmlFor="r-company" className="block type-label text-[#00182D] mb-1.5">
                     Company Name
                   </label>
                   <input
@@ -621,7 +620,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                 </div>
 
                 <div>
-                  <label htmlFor="r-contact" className="block text-xs font-semibold text-[#00182D] mb-1">
+                  <label htmlFor="r-contact" className="block type-label text-[#00182D] mb-1.5">
                     Contact Person’s Name
                   </label>
                   <input
@@ -641,7 +640,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="r-email" className="block text-xs font-semibold text-[#00182D] mb-1">
+                <label htmlFor="r-email" className="block type-label text-[#00182D] mb-1.5">
                   {accountType === 'employer' ? 'Work Email' : 'Email Address'}
                 </label>
                 <input
@@ -656,7 +655,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               </div>
 
               <div>
-                <label htmlFor="r-phone" className="block text-xs font-semibold text-[#00182D] mb-1">
+                <label htmlFor="r-phone" className="block type-label text-[#00182D] mb-1.5">
                   Phone Number
                 </label>
                 <input
@@ -674,7 +673,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             {accountType === 'job_seeker' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="r-loc" className="block text-xs font-semibold text-[#00182D] mb-1">
+                  <label htmlFor="r-loc" className="block type-label text-[#00182D] mb-1.5">
                     Current City
                   </label>
                   <select
@@ -692,7 +691,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                 </div>
 
                 <div>
-                  <label htmlFor="r-cat" className="block text-xs font-semibold text-[#00182D] mb-1">
+                  <label htmlFor="r-cat" className="block type-label text-[#00182D] mb-1.5">
                     Primary Field
                   </label>
                   <select
@@ -712,7 +711,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="r-ind" className="block text-xs font-semibold text-[#00182D] mb-1">
+                  <label htmlFor="r-ind" className="block type-label text-[#00182D] mb-1.5">
                     Primary Industry
                   </label>
                   <select
@@ -730,7 +729,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                 </div>
 
                 <div>
-                  <label htmlFor="r-eloc" className="block text-xs font-semibold text-[#00182D] mb-1">
+                  <label htmlFor="r-eloc" className="block type-label text-[#00182D] mb-1.5">
                     City
                   </label>
                   <select
@@ -750,7 +749,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                 </div>
 
                 <div>
-                  <label htmlFor="r-ursb" className="block text-xs font-semibold text-[#00182D] mb-1">
+                  <label htmlFor="r-ursb" className="block type-label text-[#00182D] mb-1.5">
                     URSB No. (Optional)
                   </label>
                   <input
@@ -759,7 +758,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                     value={ursbNumber}
                     onChange={(e) => setUrsbNumber(e.target.value)}
                     placeholder="URSB-800200..."
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#00182D] focus:outline-none min-h-[44px]"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
                   />
                 </div>
               </div>
@@ -767,7 +766,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="r-pass" className="block text-xs font-semibold text-[#00182D] mb-1">
+                <label htmlFor="r-pass" className="block type-label text-[#00182D] mb-1.5">
                   Password
                 </label>
                 <input
@@ -782,7 +781,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               </div>
 
               <div>
-                <label htmlFor="r-confirm" className="block text-xs font-semibold text-[#00182D] mb-1">
+                <label htmlFor="r-confirm" className="block type-label text-[#00182D] mb-1.5">
                   Confirm Password
                 </label>
                 <input
@@ -799,7 +798,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 text-xs text-slate-600 pt-1 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs font-normal text-slate-600 pt-1 cursor-pointer leading-relaxed">
               <input
                 type="checkbox"
                 checked={acceptedTerms}
@@ -808,8 +807,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               />
               <span>
                 {accountType === 'job_seeker'
-                  ? 'I agree to JobConnect’s candidate terms and consent to verified employers viewing my submitted applications.'
-                  : 'I agree to JobConnect’s employer terms and confirm I am authorized to recruit for this organization.'}
+                  ? `I agree to ${BRAND.name}’s candidate terms and consent to verified employers viewing my submitted applications.`
+                  : `I agree to ${BRAND.name}’s employer terms and confirm I am authorized to recruit for this organization.`}
               </span>
             </label>
             {errors.terms && <p className="text-xs text-red-600">{errors.terms}</p>}
@@ -825,7 +824,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             <button
               type="submit"
               disabled={submitting}
-              className={`w-full py-3 rounded-xl disabled:opacity-60 text-sm font-bold transition-colors min-h-[46px] ${
+              className={`w-full py-3 rounded-xl disabled:opacity-60 type-btn transition-colors min-h-[46px] ${
                 accountType === 'job_seeker'
                   ? 'bg-[#00E879] hover:bg-[#00D16D] text-[#00182D]'
                   : 'bg-[#00182D] hover:bg-[#032542] text-white'
@@ -839,12 +838,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             </button>
           </form>
 
-          <p className="text-xs text-center text-slate-600 mt-6">
+          <p className="text-xs font-normal text-center text-slate-600 mt-6">
             Already registered?{' '}
             <button
               type="button"
               onClick={() => navigate(`/login?role=${accountType}`)}
-              className="font-bold text-[#00182D] hover:text-[#047857] hover:underline"
+              className="font-semibold text-[#00182D] hover:text-[#047857] hover:underline"
             >
               Sign in here
             </button>
@@ -894,33 +893,34 @@ export const ForgotPasswordPage: React.FC = () => {
               <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h1 className="font-display text-2xl font-extrabold text-[#00182D]">Reset Link Sent</h1>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                If an account exists for <strong>{email}</strong>, password reset instructions have
-                been dispatched to your inbox.
+              <h1 className="type-auth-title text-[#00182D]">Reset Link Sent</h1>
+              <p className="type-support text-slate-600">
+                If a {BRAND.name} account exists for <strong>{email}</strong>, password reset
+                instructions have been dispatched to your inbox.
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="w-full py-3 rounded-xl bg-[#00182D] text-white text-sm font-bold min-h-[46px]"
+                className="w-full py-3 rounded-xl bg-[#00182D] text-white type-btn min-h-[46px]"
               >
                 Return to Sign In
               </button>
             </div>
           ) : (
             <>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#047857]">
+              <p className="type-eyebrow text-slate-500">
                 Account Recovery
               </p>
-              <h1 className="font-display text-2xl font-extrabold text-[#00182D] mt-1">
+              <h1 className="type-auth-title text-[#00182D] mt-1">
                 Reset Your Password
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Enter your registered email address and we will send recovery instructions.
+              <p className="text-xs sm:text-sm font-normal text-slate-600 mt-1">
+                Enter your registered {BRAND.name} email address and we will send recovery
+                instructions.
               </p>
               <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
                 <div>
-                  <label htmlFor="fp-email" className="block text-xs font-semibold text-[#00182D] mb-1.5">
+                  <label htmlFor="fp-email" className="block type-label text-[#00182D] mb-1.5">
                     Email Address
                   </label>
                   <input
@@ -939,7 +939,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 rounded-xl bg-[#00E879] hover:bg-[#00D16D] disabled:opacity-60 text-[#00182D] text-sm font-bold min-h-[46px]"
+                  className="w-full py-3 rounded-xl bg-[#00E879] hover:bg-[#00D16D] disabled:opacity-60 text-[#00182D] type-btn min-h-[46px]"
                 >
                   {submitting ? 'Sending...' : 'Send Reset Instructions'}
                 </button>
@@ -947,7 +947,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="mt-5 w-full text-center text-xs font-semibold text-slate-600 hover:text-[#00182D] min-h-[36px]"
+                className="mt-5 w-full text-center text-xs font-medium text-slate-600 hover:text-[#00182D] min-h-[36px]"
               >
                 Back to Sign In
               </button>
@@ -1010,34 +1010,34 @@ export const ResetPasswordPage: React.FC = () => {
               <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#047857] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h1 className="font-display text-2xl font-extrabold text-[#00182D]">
+              <h1 className="type-auth-title text-[#00182D]">
                 Password Updated
               </h1>
-              <p className="text-sm text-slate-600">
-                Your new password is active. Continue to your workspace.
+              <p className="type-support text-slate-600">
+                Your new password is active. Continue to your {BRAND.name} workspace.
               </p>
               <button
                 type="button"
                 onClick={() => navigate(targetAfterReset)}
-                className="w-full py-3 rounded-xl bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold min-h-[46px]"
+                className="w-full py-3 rounded-xl bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn min-h-[46px]"
               >
                 Continue
               </button>
             </div>
           ) : (
             <>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#047857]">
+              <p className="type-eyebrow text-slate-500">
                 Security Update
               </p>
-              <h1 className="font-display text-2xl font-extrabold text-[#00182D] mt-1">
+              <h1 className="type-auth-title text-[#00182D] mt-1">
                 Set New Password
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Choose a strong new password (minimum 8 characters) for your JobConnect account.
+              <p className="text-xs sm:text-sm font-normal text-slate-600 mt-1">
+                Choose a strong new password (minimum 8 characters) for your {BRAND.name} account.
               </p>
               <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
                 <div>
-                  <label htmlFor="rp-pass" className="block text-xs font-semibold text-[#00182D] mb-1.5">
+                  <label htmlFor="rp-pass" className="block type-label text-[#00182D] mb-1.5">
                     New Password
                   </label>
                   <input
@@ -1055,7 +1055,7 @@ export const ResetPasswordPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="rp-confirm"
-                    className="block text-xs font-semibold text-[#00182D] mb-1.5"
+                    className="block type-label text-[#00182D] mb-1.5"
                   >
                     Confirm New Password
                   </label>
@@ -1079,7 +1079,7 @@ export const ResetPasswordPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 rounded-xl bg-[#00182D] hover:bg-[#032542] disabled:opacity-60 text-white text-sm font-bold min-h-[46px]"
+                  className="w-full py-3 rounded-xl bg-[#00182D] hover:bg-[#032542] disabled:opacity-60 text-white type-btn min-h-[46px]"
                 >
                   {submitting ? 'Updating Password...' : 'Save New Password'}
                 </button>

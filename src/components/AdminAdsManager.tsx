@@ -52,6 +52,7 @@ import { useApp } from '../context/AppContext';
 import { InterstitialAdCard } from './InterstitialAdModal';
 import { BannerAdCard } from './BannerAdSlot';
 import { CAREER_BANNER_IMAGE_URL } from '../data/constants';
+import { BRAND } from '../config/brand';
 
 function toDatetimeLocalValue(iso: string): string {
   const date = new Date(iso);
@@ -523,7 +524,7 @@ export const AdminAdsManager: React.FC = () => {
       description ||
       'Preview your advertisement creative, Sponsored disclosure, and full-card destination link before publishing live.',
     ctaLabel: ctaLabel || 'Learn More',
-    destinationUrl: destinationUrl || 'https://jobconnect.ug',
+    destinationUrl: destinationUrl || BRAND.defaultPreviewUrl,
     imageUrl: imageUrl || (mediaType === 'video' ? '' : CAREER_BANNER_IMAGE_URL),
     posterUrl: mediaType === 'video' && posterUrl ? posterUrl : undefined,
     mediaType,
@@ -549,7 +550,7 @@ export const AdminAdsManager: React.FC = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Megaphone className="w-5 h-5 text-[#08A66A]" />
-            <h2 className="font-display text-lg font-bold text-[#102A43]">
+            <h2 className="type-card-title text-lg text-[#102A43]">
               Timed Pop-Up Advertisement Management
             </h2>
           </div>
@@ -578,7 +579,7 @@ export const AdminAdsManager: React.FC = () => {
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#102A43] flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-[#102A43] flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#08A66A]" />
               Global Timed Pop-Up Intervals & Delivery Rules
             </h3>
@@ -587,7 +588,7 @@ export const AdminAdsManager: React.FC = () => {
               registration, checkout, or job application submission.
             </p>
           </div>
-          <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#102A43] shrink-0">
+          <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-[#102A43] shrink-0">
             <input
               type="checkbox"
               checked={adSettings.adsEnabled}
@@ -604,7 +605,7 @@ export const AdminAdsManager: React.FC = () => {
           <div>
             <label
               htmlFor="ad-initial-delay"
-              className="block text-xs font-semibold text-slate-600 mb-1"
+              className="block type-label text-slate-600 mb-1"
             >
               First Ad Delay (seconds)
             </label>
@@ -628,7 +629,7 @@ export const AdminAdsManager: React.FC = () => {
           <div>
             <label
               htmlFor="ad-repeat-interval"
-              className="block text-xs font-semibold text-slate-600 mb-1"
+              className="block type-label text-slate-600 mb-1"
             >
               Subsequent Ad Interval (seconds)
             </label>
@@ -668,7 +669,7 @@ export const AdminAdsManager: React.FC = () => {
             <Eye className="w-3.5 h-3.5 text-slate-400" />
             Total Impressions
           </p>
-          <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+          <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
             {analytics.totalImpressions.toLocaleString()}
           </p>
         </div>
@@ -678,7 +679,7 @@ export const AdminAdsManager: React.FC = () => {
             <MousePointerClick className="w-3.5 h-3.5 text-slate-400" />
             Total Clicks
           </p>
-          <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+          <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
             {analytics.totalClicks.toLocaleString()}
           </p>
         </div>
@@ -688,14 +689,14 @@ export const AdminAdsManager: React.FC = () => {
             <BarChart3 className="w-3.5 h-3.5 text-[#08A66A]" />
             Click-Through Rate
           </p>
-          <p className="font-mono text-2xl font-bold text-[#08A66A] tabular-nums mt-1">
+          <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
             {analytics.overallCtr}
           </p>
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200 p-5">
           <p className="text-xs text-slate-500">Active / Expired</p>
-          <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+          <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
             {analytics.activeCount}{' '}
             <span className="text-sm font-medium text-slate-400">
               / {analytics.expiredCount} exp
@@ -706,7 +707,7 @@ export const AdminAdsManager: React.FC = () => {
 
       {/* Format & Device Performance Breakdown */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-        <h3 className="font-display text-sm font-bold text-[#102A43] mb-4">
+        <h3 className="text-sm font-semibold text-[#102A43] mb-4">
           Advertisement Performance Breakdown
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -720,7 +721,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.imageStats.imp} imp</span>
-              <span className="font-bold text-[#08A66A]">
+              <span className="font-semibold text-[#08A66A]">
                 {computeCtrPercent(analytics.imageStats.imp, analytics.imageStats.clk)} CTR
               </span>
             </div>
@@ -736,7 +737,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.videoStats.imp} imp</span>
-              <span className="font-bold text-[#08A66A]">
+              <span className="font-semibold text-[#08A66A]">
                 {computeCtrPercent(analytics.videoStats.imp, analytics.videoStats.clk)} CTR
               </span>
             </div>
@@ -752,7 +753,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.desktop.imp} imp</span>
-              <span className="font-bold text-[#08A66A]">{analytics.desktop.ctr} CTR</span>
+              <span className="font-semibold text-[#08A66A]">{analytics.desktop.ctr} CTR</span>
             </div>
           </div>
 
@@ -766,7 +767,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.mobile.imp} imp</span>
-              <span className="font-bold text-[#08A66A]">{analytics.mobile.ctr} CTR</span>
+              <span className="font-semibold text-[#08A66A]">{analytics.mobile.ctr} CTR</span>
             </div>
           </div>
         </div>
@@ -777,7 +778,7 @@ export const AdminAdsManager: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-              <h3 className="font-display text-lg font-bold text-[#102A43]">
+              <h3 className="type-card-title text-lg text-[#102A43]">
                 {editingId ? 'Edit Pop-Up Advertisement' : 'Create Timed Pop-Up Advertisement'}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -802,7 +803,7 @@ export const AdminAdsManager: React.FC = () => {
             <form onSubmit={handleSaveAd} className="xl:col-span-7 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Advertisement Type
                   </label>
                   <select
@@ -818,7 +819,7 @@ export const AdminAdsManager: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Advertiser Name
                   </label>
                   <input
@@ -830,7 +831,7 @@ export const AdminAdsManager: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Campaign Status
                   </label>
                   <select
@@ -847,7 +848,7 @@ export const AdminAdsManager: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block type-label text-slate-600 mb-1">
                   Advertisement Title
                 </label>
                 <input
@@ -860,7 +861,7 @@ export const AdminAdsManager: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block type-label text-slate-600 mb-1">
                   Description
                 </label>
                 <textarea
@@ -874,7 +875,7 @@ export const AdminAdsManager: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Destination URL (https:// or http://)
                   </label>
                   <input
@@ -886,7 +887,7 @@ export const AdminAdsManager: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Call-to-Action Button Label
                   </label>
                   <input
@@ -902,7 +903,7 @@ export const AdminAdsManager: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Priority
                   </label>
                   <select
@@ -919,7 +920,7 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Duration (seconds)
                   </label>
                   <input
@@ -933,7 +934,7 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Max Views / User / Day
                   </label>
                   <input
@@ -947,7 +948,7 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Device Target
                   </label>
                   <select
@@ -964,7 +965,7 @@ export const AdminAdsManager: React.FC = () => {
 
               {/* Target Website Pages */}
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                <label className="block type-label text-slate-600 mb-1.5">
                   Display on Website Pages
                 </label>
                 <div className="rounded-xl border border-slate-200 bg-[#F4F7FA] p-3.5 space-y-2.5">
@@ -1002,7 +1003,7 @@ export const AdminAdsManager: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Start Date & Time
                   </label>
                   <input
@@ -1014,7 +1015,7 @@ export const AdminAdsManager: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Expiry Date & Time
                   </label>
                   <input
@@ -1029,7 +1030,7 @@ export const AdminAdsManager: React.FC = () => {
               {/* Media Type Selector + Creative Upload (Images or Videos) */}
               <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block type-label text-slate-600">
                     Advertisement Media Type
                   </label>
                   <div
@@ -1225,7 +1226,7 @@ export const AdminAdsManager: React.FC = () => {
             {/* Right: Live Preview */}
             <div className="xl:col-span-5 bg-[#F4F7FA] rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#102A43] uppercase tracking-wider">
+                <span className="text-xs font-semibold text-[#102A43] uppercase tracking-wider">
                   {isPopupPlacement(placement) ? 'Live Pop-Up Overlay Preview' : 'Live Banner Preview'}
                 </span>
                 <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
@@ -1344,7 +1345,7 @@ export const AdminAdsManager: React.FC = () => {
         ) : filteredAds.length === 0 ? (
           <div className="p-10 text-center space-y-3">
             <Megaphone className="w-8 h-8 text-slate-300 mx-auto" />
-            <h3 className="font-display text-base font-bold text-[#102A43]">
+            <h3 className="type-card-title text-base text-[#102A43]">
               No advertisements found
             </h3>
             <p className="text-sm text-slate-600 max-w-md mx-auto">
@@ -1417,19 +1418,19 @@ export const AdminAdsManager: React.FC = () => {
                     <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#F4F7FA] p-2.5 text-center text-xs tabular-nums">
                       <div>
                         <p className="text-[10px] text-slate-500">Views</p>
-                        <p className="font-bold text-[#102A43]">
+                        <p className="font-semibold text-[#102A43]">
                           {ad.impressionsCount.toLocaleString()}
                         </p>
                       </div>
                       <div>
                         <p className="text-[10px] text-slate-500">Clicks</p>
-                        <p className="font-bold text-[#102A43]">
+                        <p className="font-semibold text-[#102A43]">
                           {ad.clicksCount.toLocaleString()}
                         </p>
                       </div>
                       <div>
                         <p className="text-[10px] text-slate-500">CTR</p>
-                        <p className="font-bold text-[#08A66A]">
+                        <p className="font-semibold text-[#08A66A]">
                           {computeCtrPercent(ad.impressionsCount, ad.clicksCount)}
                         </p>
                       </div>

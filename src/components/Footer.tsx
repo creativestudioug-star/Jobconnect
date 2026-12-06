@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { BrandMark } from './BrandMark';
+import { BRAND } from '../config/brand';
+import { BrandMark, BrandWordmark } from './BrandMark';
 
 export const Footer: React.FC = () => {
   const { navigate } = useApp();
@@ -17,26 +18,23 @@ export const Footer: React.FC = () => {
               className="flex items-center gap-2.5 text-left"
             >
               <BrandMark className="w-8 h-8" />
-              <span className="font-display text-xl font-bold text-white tracking-tight">
-                JobConnect
-              </span>
+              <BrandWordmark variant="light" className="text-lg sm:text-xl" />
             </button>
-            <p className="text-sm font-semibold text-[#00E879] tracking-wide">
-              Find. Apply. Grow.
+            <p className="text-sm font-medium text-[#00E879] tracking-wide">
+              {BRAND.tagline}
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
-              Uganda’s trusted recruitment network connecting verified employers in Kampala,
-              Entebbe, Jinja, Mbarara, and Gulu with qualified local professionals.
+            <p className="type-support text-slate-300 max-w-sm">
+              {BRAND.identity}
             </p>
-            <p className="text-xs text-slate-400">
-              Plot 14 Nakasero Road, Kampala, Uganda · support@jobconnect.ug
+            <p className="text-xs font-normal text-slate-400">
+              {BRAND.shortAddress} · {BRAND.supportEmail}
             </p>
           </div>
 
           {/* Job Seekers */}
           <div>
             <h3 className="text-sm font-semibold text-white mb-3.5">For Job Seekers</h3>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm font-normal">
               <li>
                 <button
                   type="button"
@@ -88,7 +86,7 @@ export const Footer: React.FC = () => {
           {/* Employers */}
           <div>
             <h3 className="text-sm font-semibold text-white mb-3.5">For Employers</h3>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm font-normal">
               <li>
                 <button
                   type="button"
@@ -130,8 +128,8 @@ export const Footer: React.FC = () => {
 
           {/* Company & Documentation */}
           <div>
-            <h3 className="text-sm font-semibold text-white mb-3.5">Platform</h3>
-            <ul className="space-y-2 text-sm">
+            <h3 className="text-sm font-semibold text-white mb-3.5">Platform & Legal</h3>
+            <ul className="space-y-2 text-sm font-normal">
               <li>
                 <button
                   type="button"
@@ -156,7 +154,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/documentation')}
                   className="hover:text-[#00E879] transition-colors"
                 >
-                  Platform Documentation
+                  Platform Guide & Terms
                 </button>
               </li>
               <li>
@@ -172,8 +170,8 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-[#032542] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} JobConnect Uganda Ltd. All rights reserved.</p>
+        <div className="mt-10 pt-6 border-t border-[#032542] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-normal text-slate-400">
+          <p>© {new Date().getFullYear()} {BRAND.legalEntity}. All rights reserved.</p>
           <p>Serving Kampala · Entebbe · Jinja · Mbarara · Gulu · Mbale</p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 {
-  "name": "JobConnect — Find. Apply. Grow.",
-  "description": "Uganda's premier recruitment and talent discovery platform connecting skilled professionals with verified employers across East Africa.",
+  "name": "JobConnect256 — Connecting Talent With Opportunity.",
+  "description": "JobConnect256 is a professional employment and recruitment marketplace originating in Uganda, designed to connect job seekers, employers, recruitment agencies and organizations.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

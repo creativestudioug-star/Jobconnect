@@ -1,5 +1,6 @@
 import { SUPABASE_TABLES, isSupabaseConfigured, requireSupabase, supabase } from '../lib/supabaseClient';
 import { AccountStatus, SeekerProfile, UserProfile, UserRole } from '../types/database';
+import { BRAND } from '../config/brand';
 
 export interface SupabaseProfileRow {
   id: string;
@@ -162,7 +163,7 @@ export const authService = {
       await supabase.auth.signOut();
       return {
         ok: false,
-        error: 'This account has been suspended by an administrator. Contact support@jobconnect.ug.',
+        error: `This account has been suspended by an administrator. Contact ${BRAND.supportEmail}.`,
       };
     }
 

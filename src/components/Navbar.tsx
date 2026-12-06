@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { BrandMark } from './BrandMark';
+import { BrandMark, BrandWordmark } from './BrandMark';
 
 export const Navbar: React.FC = () => {
   const { currentPath, navigate, currentUser, adminVerified } = useApp();
@@ -37,14 +37,12 @@ export const Navbar: React.FC = () => {
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none"
         >
           <BrandMark className="w-8 h-8 shrink-0" />
-          <span className="font-display text-xl font-bold tracking-tight text-[#00182D]">
-            JobConnect
-          </span>
+          <BrandWordmark variant="dark" className="text-lg sm:text-xl" />
         </button>
 
         {/* Zone 2: 5 concise single-line text nav links */}
         <nav
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+          className="hidden md:flex items-center gap-7 type-nav text-slate-600"
           aria-label="Primary navigation"
         >
           {navLinks.map((item) => {
@@ -61,7 +59,7 @@ export const Navbar: React.FC = () => {
                 className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 ${
                   isActive
                     ? 'text-[#00182D] border-[#00E879] font-semibold'
-                    : 'border-transparent hover:text-[#00182D] hover:border-slate-300'
+                    : 'border-transparent font-medium hover:text-[#00182D] hover:border-slate-300'
                 }`}
               >
                 {item.label}
@@ -75,7 +73,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => handleLinkClick(getDashboardPath())}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#00182D] hover:bg-[#032542] transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="px-5 py-2.5 rounded-lg type-btn text-white bg-[#00182D] hover:bg-[#032542] transition-colors duration-150 whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             {currentUser ? 'My Dashboard' : 'Sign In'}
           </button>
@@ -103,10 +101,10 @@ export const Navbar: React.FC = () => {
                 key={item.path}
                 type="button"
                 onClick={() => handleLinkClick(item.path)}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full text-left px-3 py-2.5 rounded-lg type-nav transition-colors ${
                   isActive
                     ? 'bg-[#EAF0F4] text-[#00182D] font-semibold'
-                    : 'text-slate-700 hover:bg-[#F3F6F8]'
+                    : 'text-slate-700 font-medium hover:bg-[#F3F6F8]'
                 }`}
               >
                 {item.label}
@@ -117,7 +115,7 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => handleLinkClick(getDashboardPath())}
-              className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#00182D] hover:bg-[#032542]"
+              className="w-full px-4 py-2.5 rounded-lg type-btn text-white bg-[#00182D] hover:bg-[#032542]"
             >
               {currentUser ? 'Open My Dashboard' : 'Sign In'}
             </button>
@@ -125,7 +123,7 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleLinkClick('/register')}
-                className="w-full px-4 py-2.5 rounded-lg text-sm font-bold text-[#00182D] bg-[#00E879] hover:bg-[#00D16D]"
+                className="w-full px-4 py-2.5 rounded-lg type-btn text-[#00182D] bg-[#00E879] hover:bg-[#00D16D]"
               >
                 Create Account
               </button>

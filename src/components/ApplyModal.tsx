@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FileText, Lock, Upload, X } from 'lucide-react';
 import { Company, JobListing } from '../types/database';
 import { useApp } from '../context/AppContext';
+import { BRAND } from '../config/brand';
 import { validateCvFile } from '../services/fileValidation';
 
 interface ApplyModalProps {
@@ -81,12 +82,12 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
         <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#08A66A] uppercase tracking-wider">
+            <p className="type-eyebrow text-[#08A66A]">
               Submit Application
             </p>
             <h2
               id="apply-modal-title"
-              className="font-display text-lg sm:text-xl font-bold text-[#102A43] mt-1 break-words"
+              className="type-card-title text-lg text-[#00182D] mt-1 break-words"
             >
               {job.title}
             </h2>
@@ -109,11 +110,11 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
             <div className="w-12 h-12 rounded-xl bg-[#EAF8F2] text-[#08A66A] flex items-center justify-center mx-auto">
               <Lock className="w-6 h-6" />
             </div>
-            <h3 className="font-display text-lg font-bold text-[#102A43]">
+            <h3 className="font-display text-lg font-semibold text-[#00182D]">
               Sign in as a Job Seeker to Apply
             </h3>
-            <p className="text-sm text-slate-600 max-w-md mx-auto">
-              Create a free JobConnect candidate account or sign in to submit your CV and track
+            <p className="type-support text-slate-600 max-w-md mx-auto">
+              Create a free {BRAND.name} candidate account or sign in to submit your CV and track
               shortlisting status in real time.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
@@ -160,7 +161,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
           <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-sm font-semibold text-[#102A43]">Candidate Profile</label>
+                <label className="type-label text-[#00182D]">Candidate Profile</label>
                 <button
                   type="button"
                   onClick={() => {
@@ -181,7 +182,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#102A43] mb-1.5">
+              <label className="block type-label text-[#00182D] mb-1.5">
                 Attached CV / Resume
               </label>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white">
@@ -214,7 +215,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
             </div>
 
             <div>
-              <label htmlFor="cover-note" className="block text-sm font-semibold text-[#102A43] mb-1.5">
+              <label htmlFor="cover-note" className="block type-label text-[#00182D] mb-1.5">
                 Cover Note to Hiring Manager
               </label>
               <textarea

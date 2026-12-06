@@ -8,7 +8,8 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { BrandMark } from '../components/BrandMark';
+import { BRAND } from '../config/brand';
+import { BrandMark, BrandWordmark } from '../components/BrandMark';
 
 type SelectedRole = 'job_seeker' | 'employer';
 
@@ -47,23 +48,21 @@ export const AuthLandingPage: React.FC = () => {
             className="flex items-center gap-2.5 text-left shrink-0 min-h-[44px]"
           >
             <BrandMark className="w-8 h-8" />
-            <span className="font-display text-lg font-extrabold tracking-tight text-[#00182D]">
-              JobConnect
-            </span>
+            <BrandWordmark variant="dark" className="text-lg" />
           </button>
 
           <nav className="flex items-center gap-2 sm:gap-5" aria-label="Primary links">
             <button
               type="button"
               onClick={() => navigate('/jobs')}
-              className="px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px]"
+              className="px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px]"
             >
               Find Jobs
             </button>
             <button
               type="button"
               onClick={() => navigate('/companies')}
-              className="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-semibold text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px]"
+              className="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-medium text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px]"
             >
               Companies
             </button>
@@ -82,17 +81,17 @@ export const AuthLandingPage: React.FC = () => {
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
         <div className="w-full max-w-4xl space-y-7 sm:space-y-8">
           <div className="text-center max-w-xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#047857]">
-              JobConnect Uganda
+            <p className="type-eyebrow text-[#047857]">
+              {BRAND.name} · Uganda
             </p>
             <h1
-              className="font-display font-extrabold tracking-tight text-[#00182D] mt-2 leading-[1.12]"
-              style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.6rem)', textWrap: 'balance' }}
+              className="font-display font-bold tracking-[-0.025em] text-[#00182D] mt-2 leading-[1.16]"
+              style={{ fontSize: 'clamp(1.625rem, 2.7vw, 2.25rem)', textWrap: 'balance' }}
             >
-              Your next opportunity starts here.
+              {BRAND.tagline}
             </h1>
-            <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-              Connect with opportunities and talent across Uganda.
+            <p className="mt-2.5 type-body text-slate-600">
+              {BRAND.identity}
             </p>
           </div>
 
@@ -138,10 +137,10 @@ export const AuthLandingPage: React.FC = () => {
                   </span>
                 </div>
 
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#047857] mt-5">
+                <p className="type-eyebrow text-[#047857] mt-5">
                   Job Seeker
                 </p>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#00182D] mt-1">
+                <h2 className="font-display text-base sm:text-lg font-semibold text-[#00182D] mt-1 tracking-[-0.01em]">
                   Find verified work faster
                 </h2>
 
@@ -198,10 +197,10 @@ export const AuthLandingPage: React.FC = () => {
                   </span>
                 </div>
 
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#00182D] mt-5">
+                <p className="type-eyebrow text-[#00182D] mt-5">
                   Employer
                 </p>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#00182D] mt-1">
+                <h2 className="font-display text-base sm:text-lg font-semibold text-[#00182D] mt-1 tracking-[-0.01em]">
                   Hire top Ugandan talent
                 </h2>
 
@@ -229,7 +228,7 @@ export const AuthLandingPage: React.FC = () => {
               type="button"
               disabled={!selectedRole}
               onClick={handleContinue}
-              className={`w-full py-3.5 px-6 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-all min-h-[48px] ${
+              className={`w-full py-3.5 px-6 rounded-xl type-btn inline-flex items-center justify-center gap-2 transition-all min-h-[48px] ${
                 selectedRole
                   ? 'bg-[#00182D] hover:bg-[#032542] text-white shadow-sm'
                   : 'bg-slate-200 text-slate-500 cursor-not-allowed'
@@ -245,12 +244,12 @@ export const AuthLandingPage: React.FC = () => {
               {selectedRole && <ArrowRight className="w-4 h-4 text-[#00E879]" />}
             </button>
 
-            <p className="text-xs sm:text-sm text-slate-600">
+            <p className="text-xs sm:text-sm font-normal text-slate-600">
               Already have an account?{' '}
               <button
                 type="button"
                 onClick={handleSignIn}
-                className="font-bold text-[#00182D] hover:text-[#047857] underline underline-offset-2"
+                className="font-semibold text-[#00182D] hover:text-[#047857] underline underline-offset-2"
               >
                 Sign In
               </button>

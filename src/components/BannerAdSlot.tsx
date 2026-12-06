@@ -125,13 +125,13 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
         >
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 text-[11px] min-w-0">
-              <span className="font-bold uppercase tracking-wider text-[#00182D] bg-[#EAF0F4] px-2 py-0.5 rounded shrink-0">
+              <span className="font-semibold uppercase tracking-wider text-[#00182D] bg-[#EAF0F4] px-2 py-0.5 rounded shrink-0">
                 Sponsored
               </span>
               <span className="font-medium text-slate-600 truncate">{ad.advertiserName}</span>
             </div>
 
-            <h3 className="font-display text-base sm:text-lg font-bold text-[#00182D] leading-snug group-hover:text-[#032542] transition-colors line-clamp-2">
+            <h3 className="type-card-title text-base sm:text-[17px] text-[#00182D] group-hover:text-[#032542] transition-colors line-clamp-2">
               {ad.title}
             </h3>
 
@@ -142,7 +142,7 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
             <span className="text-xs text-slate-500 truncate">{destinationHost}</span>
-            <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0">
               <span>{ad.ctaLabel || 'Learn More'}</span>
               <ArrowUpRight className="w-4 h-4" />
             </span>

@@ -1,6 +1,6 @@
-# JobConnect Supabase Setup & Migration Guide
+# JobConnect256 Supabase Setup & Migration Guide
 
-Follow these steps to provision your Supabase PostgreSQL database, Row Level Security (RLS) policies, Storage buckets, and Authentication settings.
+Follow these steps to provision your Supabase PostgreSQL database, Row Level Security (RLS) policies, Storage buckets, and Authentication settings for JobConnect256.
 
 ## 1. Environment Variables
 Add your Supabase Project URL and public `anon` key (never `service_role`) to your environment:
@@ -19,7 +19,7 @@ Open your **Supabase Dashboard -> SQL Editor**, create a new query, and execute 
 4. **`supabase/migrations/004_promote_admin.sql`** — Promotes `creativestudioug@gmail.com` to `role = 'admin'` and `status = 'active'` (and auto-promotes once email is verified if registered later).
 5. **`supabase/migrations/005_interstitial_ads.sql`** — Extends advertisements for timed interstitial pop-ups (image & video creatives, priority, page targeting, daily user frequency caps), adds `ad_settings` for admin-configurable intervals, and expands the `advertisements` bucket for MP4/WebM videos.
 
-## 3. Configure Supabase Authentication URLs
+## 3. Configure Supabase Authentication URLs & Email Branding
 In **Supabase Dashboard -> Authentication -> URL Configuration**:
 - Set **Site URL** to your deployed application URL (or `http://localhost:3000` for local dev).
 - Add **Redirect URLs**:
@@ -27,6 +27,10 @@ In **Supabase Dashboard -> Authentication -> URL Configuration**:
   - `https://your-domain.com/reset-password`
   - `http://localhost:3000/login`
   - `http://localhost:3000/reset-password`
+
+In **Supabase Dashboard -> Authentication -> Email Templates**:
+- Update the **Confirm signup**, **Reset password**, **Magic link**, and **Change Email Address** subjects and HTML bodies to display **JobConnect256** and tagline *"Connecting Talent With Opportunity."*.
+- Keep `{{ .ConfirmationURL }}` intact so verification and password recovery links route back cleanly to `/login` and `/reset-password`.
 
 ## 4. Promote Your First Administrator Account
 Self-registration never permits assigning the `admin` role via client metadata. Running `supabase/migrations/004_promote_admin.sql` configures `creativestudioug@gmail.com` as an active administrator, or you can run this query directly in the **Supabase SQL Editor**:

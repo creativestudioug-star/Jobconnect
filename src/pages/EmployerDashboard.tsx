@@ -20,6 +20,7 @@ import { EmploymentType, JobApplication, JobListing } from '../types/database';
 import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { CompanyLogo } from '../components/BrandMark';
 import { validateImageUploadFile } from '../services/fileValidation';
+import { BRAND } from '../config/brand';
 
 interface EmployerDashboardProps {
   initialTab?: string;
@@ -274,7 +275,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               size="lg"
             />
             <div>
-              <h2 className="font-display text-base font-bold text-[#102A43]">Company Logo</h2>
+              <h2 className="text-base font-semibold text-[#102A43]">Company Logo</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 PNG, JPG, JPEG, or WebP (max 3 MB). Displayed on your vacancies and profile.
               </p>
@@ -300,7 +301,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl font-bold text-[#102A43]">
+            <h2 className="type-section-title text-xl text-[#102A43]">
               {activeCompany ? 'Company Profile' : 'Create Organization Profile'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -328,7 +329,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Company Name</label>
+            <label className="block type-label text-slate-600 mb-1">Company Name</label>
             <input
               type="text"
               value={compName}
@@ -338,7 +339,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block type-label text-slate-600 mb-1">
               URSB Registration No.
             </label>
             <input
@@ -346,11 +347,11 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               value={compUrsb}
               onChange={(e) => setCompUrsb(e.target.value)}
               placeholder="URSB-800200..."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Industry</label>
+            <label className="block type-label text-slate-600 mb-1">Industry</label>
             <select
               value={compIndustry}
               onChange={(e) => setCompIndustry(e.target.value)}
@@ -364,7 +365,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block type-label text-slate-600 mb-1">
               Headquarters City
             </label>
             <select
@@ -382,7 +383,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Team Size</label>
+            <label className="block type-label text-slate-600 mb-1">Team Size</label>
             <input
               type="text"
               value={compSize}
@@ -392,16 +393,16 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Founded Year</label>
+            <label className="block type-label text-slate-600 mb-1">Founded Year</label>
             <input
               type="number"
               value={compFoundedYear}
               onChange={(e) => setCompFoundedYear(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Work Email</label>
+            <label className="block type-label text-slate-600 mb-1">Work Email</label>
             <input
               type="email"
               value={compEmail}
@@ -410,7 +411,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+            <label className="block type-label text-slate-600 mb-1">Phone</label>
             <input
               type="text"
               value={compPhone}
@@ -421,7 +422,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Website</label>
+          <label className="block type-label text-slate-600 mb-1">Website</label>
           <input
             type="url"
             value={compWebsite}
@@ -431,7 +432,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Company Summary</label>
+          <label className="block type-label text-slate-600 mb-1">Company Summary</label>
           <textarea
             rows={3}
             value={compSummary}
@@ -440,7 +441,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Mission</label>
+          <label className="block type-label text-slate-600 mb-1">Mission</label>
           <textarea
             rows={2}
             value={compMission}
@@ -537,7 +538,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                   />
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="font-display text-lg font-bold text-[#102A43]">
+                      <h2 className="type-card-title text-lg text-[#102A43]">
                         {activeCompany.name}
                       </h2>
                       {activeCompany.verificationStatus === 'verified' ? (
@@ -557,7 +558,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5">
                       {activeCompany.industry} · {activeCompany.location}, Uganda · URSB:{' '}
-                      <span className="font-mono">{activeCompany.ursbNumber}</span>
+                      <span className="tabular-nums">{activeCompany.ursbNumber}</span>
                     </p>
                   </div>
                 </div>
@@ -574,25 +575,25 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <p className="text-xs text-slate-500">Active Vacancies</p>
-                  <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+                  <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                     {stats.active}
                   </p>
                 </div>
                 <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <p className="text-xs text-slate-500">Total Applicants</p>
-                  <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+                  <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                     {stats.totalApps}
                   </p>
                 </div>
                 <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <p className="text-xs text-slate-500">Shortlisted Candidates</p>
-                  <p className="font-mono text-2xl font-bold text-[#08A66A] tabular-nums mt-1">
+                  <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
                     {stats.shortlisted}
                   </p>
                 </div>
                 <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <p className="text-xs text-slate-500">Awaiting Review</p>
-                  <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+                  <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                     {stats.pendingReview}
                   </p>
                 </div>
@@ -601,7 +602,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               {/* Hiring Funnel & Recent Applicants */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-                  <h3 className="font-display text-base font-bold text-[#102A43]">
+                  <h3 className="text-base font-semibold text-[#102A43]">
                     Hiring Pipeline Breakdown
                   </h3>
                   {[
@@ -701,17 +702,17 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5 max-w-3xl"
             >
               <div>
-                <h2 className="font-display text-xl font-bold text-[#102A43]">Post a New Vacancy</h2>
+                <h2 className="type-section-title text-xl text-[#102A43]">Post a New Vacancy</h2>
                 <p className="text-sm text-slate-600 mt-1">
                   {activeCompany.verificationStatus === 'verified'
-                    ? 'Your verified company can publish directly to JobConnect Uganda’s directory.'
+                    ? `Your verified company can publish directly to ${BRAND.name}’s directory.`
                     : 'Your listing will be reviewed by our verification team until your company URSB verification is approved.'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Job Title</label>
+                  <label className="block type-label text-slate-600 mb-1">Job Title</label>
                   <input
                     type="text"
                     value={jobTitle}
@@ -722,7 +723,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                  <label className="block type-label text-slate-600 mb-1">Category</label>
                   <select
                     value={jobCategory}
                     onChange={(e) => setJobCategory(e.target.value)}
@@ -737,7 +738,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Location</label>
+                  <label className="block type-label text-slate-600 mb-1">Location</label>
                   <select
                     value={jobLocation}
                     onChange={(e) => setJobLocation(e.target.value)}
@@ -752,7 +753,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Employment Type
                   </label>
                   <select
@@ -771,7 +772,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Experience Level
                   </label>
                   <input
@@ -784,44 +785,44 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Min Salary (UGX / mo)
                   </label>
                   <input
                     type="number"
                     value={salaryMin}
                     onChange={(e) => setSalaryMin(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Max Salary (UGX / mo)
                   </label>
                   <input
                     type="number"
                     value={salaryMax}
                     onChange={(e) => setSalaryMax(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Application Deadline
                   </label>
                   <input
                     type="date"
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Role Summary</label>
+                <label className="block type-label text-slate-600 mb-1">Role Summary</label>
                 <textarea
                   rows={3}
                   value={jobSummary}
@@ -833,7 +834,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Responsibilities (one per line)
                   </label>
                   <textarea
@@ -846,7 +847,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  <label className="block type-label text-slate-600 mb-1">
                     Requirements (one per line)
                   </label>
                   <textarea
@@ -860,7 +861,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                <label className="block type-label text-slate-600 mb-1">
                   Benefits (one per line)
                 </label>
                 <textarea
@@ -895,7 +896,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           {activeTab === 'vacancies' && (
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
               <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-bold text-[#102A43]">
+                <h2 className="text-base font-semibold text-[#102A43]">
                   Company Vacancies ({companyJobs.length})
                 </h2>
                 <button
@@ -1162,13 +1163,13 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <h3 className="font-display text-base font-bold text-[#102A43]">
+                              <h3 className="text-base font-semibold text-[#102A43]">
                                 {app.seekerName}
                               </h3>
                               <p className="text-xs text-slate-600 mt-0.5">{app.seekerHeadline}</p>
                               <p className="text-xs text-slate-500 mt-1">
-                                Applied for <strong>{job?.title}</strong> · {app.seekerLocation} ·{' '}
-                                <span className="font-mono">{app.appliedAt}</span>
+                                Applied for <span className="font-medium text-[#102A43]">{job?.title}</span> ·{' '}
+                                {app.seekerLocation} · <span className="tabular-nums">{app.appliedAt}</span>
                               </p>
                             </div>
                             <span
@@ -1233,10 +1234,10 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                   {selectedApplicant ? (
                     <div className="space-y-4">
                       <div>
-                        <p className="text-xs font-semibold text-[#08A66A] uppercase tracking-wider">
+                        <p className="type-eyebrow text-[#08A66A]">
                           Candidate Profile
                         </p>
-                        <h3 className="font-display text-xl font-bold text-[#102A43] mt-1">
+                        <h3 className="type-section-title text-xl text-[#102A43] mt-1">
                           {selectedApplicant.seekerName}
                         </h3>
                         <p className="text-xs text-slate-600 mt-0.5">

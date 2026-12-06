@@ -57,7 +57,7 @@ export const JobCard: React.FC<JobCardProps> = ({
                 <span className="shrink-0">{job.postedAt}</span>
               </div>
 
-              <h3 className="font-display text-lg font-bold text-[#00182D] hover:text-[#047857] transition-colors leading-snug">
+              <h3 className="type-card-title text-[#00182D] hover:text-[#047857] transition-colors">
                 {job.title}
               </h3>
 
@@ -105,7 +105,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-3 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
             <div className="sm:text-right">
               <p className="text-[11px] font-medium text-slate-500">Monthly Salary</p>
-              <p className="font-mono text-sm font-bold text-[#00182D] tabular-nums mt-0.5">
+              <p className="text-sm font-semibold text-[#00182D] tabular-nums mt-0.5">
                 {job.salaryDisplay}
               </p>
             </div>
@@ -138,7 +138,7 @@ export const JobCard: React.FC<JobCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onApplyClick(job)}
-                  className="h-10 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                  className="h-10 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
                 >
                   Apply Now
                 </button>
@@ -207,7 +207,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           className="mt-3.5 cursor-pointer"
           onClick={() => navigate(`/jobs/${job.id}`)}
         >
-          <h3 className="font-display text-base sm:text-lg font-bold text-[#00182D] hover:text-[#047857] transition-colors leading-snug line-clamp-2">
+          <h3 className="type-card-title text-[#00182D] hover:text-[#047857] transition-colors line-clamp-2">
             {job.title}
           </h3>
 
@@ -250,7 +250,7 @@ export const JobCard: React.FC<JobCardProps> = ({
       <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-medium text-slate-500">Salary</p>
-          <p className="font-mono text-sm font-bold text-[#00182D] tabular-nums truncate">
+          <p className="text-sm font-semibold text-[#00182D] tabular-nums truncate">
             {job.salaryDisplay}
           </p>
         </div>
@@ -268,7 +268,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           <button
             type="button"
             onClick={() => onApplyClick(job)}
-            className="h-10 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+            className="h-10 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             Apply Now
           </button>

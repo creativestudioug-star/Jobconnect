@@ -43,6 +43,7 @@ import {
   ToastOptions,
   ToastTone,
 } from '../services/toastConfig';
+import { BRAND, getRouteSeoMeta } from '../config/brand';
 
 export type { ToastMessage, ToastOptions, ToastTone };
 export { MAX_VISIBLE_TOASTS, TOAST_DURATIONS_MS };
@@ -368,6 +369,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Dynamically update document title, SEO description, Open Graph, Twitter Card & canonical URL per route
+  useEffect(() => {
+    const seo = getRouteSeoMeta(currentPath);
+    document.title = seo.title;
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+
+    const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+    const canonicalUrl = currentOrigin ? `${currentOrigin}${currentPath}` : '';
+
+    setMeta('meta[name="description"]', seo.description);
+    setMeta('meta[property="og:title"]', seo.title);
+    setMeta('meta[property="og:description"]', seo.description);
+    setMeta('meta[name="twitter:title"]', seo.title);
+    setMeta('meta[name="twitter:description"]', seo.description);
+    if (currentOrigin) {
+      setMeta('meta[property="og:url"]', canonicalUrl);
+      setMeta('meta[property="og:image"]', `${currentOrigin}${BRAND.ogImagePath}`);
+      setMeta('meta[name="twitter:image"]', `${currentOrigin}${BRAND.ogImagePath}`);
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.setAttribute('href', canonicalUrl);
+    }
+  }, [currentPath]);
+
   const clearPrivateWorkspace = useCallback(() => {
     setProfileRow(null);
     setAdminVerified(false);
@@ -452,7 +480,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!row || row.status === 'suspended') {
         if (row?.status === 'suspended') {
           await authService.signOut();
-          pushToast('Account suspended', 'Please contact JobConnect support.', 'error');
+          pushToast(
+            'Account suspended',
+            `Please contact ${BRAND.name} support (${BRAND.supportEmail}).`,
+            'error'
+          );
         }
         clearPrivateWorkspace();
         await loadPublicOnly();
@@ -617,7 +649,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         pushToast(
           `Welcome back, ${res.user.fullName}!`,
-          'Good to see you on JobConnect.',
+          `Good to see you on ${BRAND.name}.`,
           'welcome'
         );
       }
@@ -728,7 +760,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIntendedAuthRole(null);
     clearPrivateWorkspace();
     await loadPublicOnly();
-    pushToast('Signed out', 'You have been securely signed out of JobConnect.', 'info');
+    pushToast('Signed out', `You have been securely signed out of ${BRAND.name}.`, 'info');
     navigate('/');
   }, [clearPrivateWorkspace, loadPublicOnly, navigate, pushToast]);
 

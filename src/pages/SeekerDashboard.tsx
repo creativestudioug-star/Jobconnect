@@ -35,6 +35,7 @@ import {
   parseCategoryList,
   serializeCategoryList,
 } from '../components/JobCategoryDropdown';
+import { BRAND } from '../config/brand';
 
 type ProfileStepId = 'info' | 'education' | 'experience' | 'skills';
 
@@ -917,7 +918,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
           <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-bold text-[#102A43]">
+                <h2 className="type-card-title text-lg text-[#102A43]">
                   Profile Completion
                 </h2>
                 <p className="text-sm text-slate-600 mt-0.5">
@@ -925,7 +926,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 </p>
               </div>
               <div className="sm:text-right">
-                <span className="font-mono text-2xl font-bold text-[#08A66A] tabular-nums">
+                <span className="text-2xl font-semibold text-[#08A66A] tabular-nums">
                   {completion.percent}%
                 </span>
               </div>
@@ -973,13 +974,13 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Applications Sent</p>
-              <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                 {myApplications.length}
               </p>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Shortlisted / Interview</p>
-              <p className="font-mono text-2xl font-bold text-[#08A66A] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
                 {
                   myApplications.filter(
                     (a) => a.status === 'shortlisted' || a.status === 'interview'
@@ -989,13 +990,13 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Saved Vacancies</p>
-              <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                 {savedJobs.length}
               </p>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Active Job Alerts</p>
-              <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                 {jobAlerts.filter((a) => a.active).length}
               </p>
             </div>
@@ -1005,7 +1006,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-display text-base font-bold text-[#102A43]">
+                <h2 className="text-base font-semibold text-[#102A43]">
                   Recent Application Status
                 </h2>
                 <button
@@ -1100,18 +1101,18 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
           <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-bold text-[#047857] uppercase tracking-wider">
+                <p className="type-eyebrow text-[#047857]">
                   Step {currentStepMeta.stepNum} of 4 · {currentStepMeta.title}
                 </p>
-                <h2 className="font-display text-lg font-bold text-[#102A43] mt-0.5">
+                <h2 className="type-card-title text-lg text-[#102A43] mt-0.5">
                   Candidate Profile Setup
                 </h2>
               </div>
-              <div className="flex items-center gap-2.5 text-xs font-semibold">
+              <div className="flex items-center gap-2.5 text-xs font-medium">
                 <span className="text-slate-500 tabular-nums">
                   {completedStepCount} of 4 sections completed
                 </span>
-                <span className="px-2.5 py-1 rounded-md bg-[#EAF8F2] text-[#047857] font-mono tabular-nums">
+                <span className="px-2.5 py-1 rounded-md bg-[#EAF8F2] text-[#047857] font-semibold tabular-nums">
                   {Math.round((completedStepCount / 4) * 100)}%
                 </span>
               </div>
@@ -1181,12 +1182,12 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="w-6 h-6 text-[#047857] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-display text-base font-bold text-[#00182D]">
+                  <h3 className="type-card-title text-base text-[#00182D]">
                     Profile Completed
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-700 mt-0.5">
-                    All four sections are saved in your JobConnect profile. Employers can now review
-                    your qualifications and match you to open vacancies.
+                    All four sections are saved in your {BRAND.name} profile. Employers can now
+                    review your qualifications and match you to open vacancies.
                   </p>
                 </div>
               </div>
@@ -1301,7 +1302,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                   <div>
-                    <h3 className="font-display text-base sm:text-lg font-bold text-[#102A43]">
+                    <h3 className="type-card-title text-base sm:text-lg text-[#102A43]">
                       1. Personal Information
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -1315,7 +1316,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   <div>
                     <label
                       htmlFor="seeker-fullname"
-                      className="block text-xs font-semibold text-slate-700 mb-1"
+                      className="block type-label text-slate-700 mb-1"
                     >
                       Full Name <span className="text-red-600">*</span>
                     </label>
@@ -1338,7 +1339,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   <div>
                     <label
                       htmlFor="seeker-phone"
-                      className="block text-xs font-semibold text-slate-700 mb-1"
+                      className="block type-label text-slate-700 mb-1"
                     >
                       Phone Number <span className="text-red-600">*</span>
                     </label>
@@ -1361,7 +1362,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   <div>
                     <label
                       htmlFor="seeker-location"
-                      className="block text-xs font-semibold text-slate-700 mb-1"
+                      className="block type-label text-slate-700 mb-1"
                     >
                       Location <span className="text-red-600">*</span>
                     </label>
@@ -1388,7 +1389,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   <div>
                     <label
                       htmlFor="seeker-sector"
-                      className="block text-xs font-semibold text-slate-700 mb-1"
+                      className="block type-label text-slate-700 mb-1"
                     >
                       Preferred Job Categories{' '}
                       <span className="text-slate-400 font-normal">(Optional)</span>
@@ -1406,7 +1407,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 <div>
                   <label
                     htmlFor="seeker-headline"
-                    className="block text-xs font-semibold text-slate-700 mb-1"
+                    className="block type-label text-slate-700 mb-1"
                   >
                     Professional Headline <span className="text-red-600">*</span>
                   </label>
@@ -1429,7 +1430,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 <div>
                   <label
                     htmlFor="seeker-bio"
-                    className="block text-xs font-semibold text-slate-700 mb-1"
+                    className="block type-label text-slate-700 mb-1"
                   >
                     Career Summary / Bio <span className="text-red-600">*</span>
                   </label>
@@ -2498,9 +2499,9 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             onSubmit={handlePasswordUpdate}
             className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
           >
-            <h2 className="font-display text-lg font-bold text-[#102A43]">Update Password</h2>
+            <h2 className="type-card-title text-lg text-[#102A43]">Update Password</h2>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
+              <label className="block type-label text-slate-600 mb-1">
                 New Password
               </label>
               <input
@@ -2512,7 +2513,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
+              <label className="block type-label text-slate-600 mb-1">
                 Confirm New Password
               </label>
               <input

@@ -18,18 +18,149 @@
   --color-section-alt: #EAF0F4;
 }
 
+:root {
+  /* Centralized Typography Tokens (Manrope) */
+  --type-font-primary: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --type-weight-display: 700;
+  --type-weight-heading: 700;
+  --type-weight-section: 600;
+  --type-weight-card: 600;
+  --type-weight-button: 600;
+  --type-weight-nav: 500;
+  --type-weight-label: 500;
+  --type-weight-body: 400;
+
+  --type-display-size: clamp(1.75rem, 2.9vw, 2.5rem);
+  --type-display-line: 1.16;
+  --type-display-track: -0.025em;
+
+  --type-page-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  --type-page-line: 1.22;
+  --type-page-track: -0.02em;
+
+  --type-section-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  --type-section-line: 1.28;
+  --type-section-track: -0.015em;
+
+  --type-card-size: 1.0625rem;
+  --type-card-line: 1.36;
+  --type-card-track: -0.01em;
+
+  --type-body-size: 0.9375rem;
+  --type-body-line: 1.62;
+  --type-support-size: 0.875rem;
+  --type-support-line: 1.55;
+  --type-meta-size: 0.75rem;
+}
+
 @layer base {
-  html, body {
-    font-family: var(--font-sans);
-    color: #00182D;
-    background-color: #F3F6F8;
+  html {
+    font-family: var(--type-font-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
-  h1, h2, h3, h4, h5, h6, button, input, select, textarea {
-    font-family: var(--font-sans);
+  body {
+    font-family: var(--type-font-primary);
+    font-weight: var(--type-weight-body);
+    line-height: var(--type-body-line);
+    color: #00182D;
+    background-color: #F3F6F8;
+    overflow-x: clip;
   }
+
+  h1, h2, h3, h4, h5, h6, button, input, select, textarea {
+    font-family: var(--type-font-primary);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    font-weight: 400;
+    color: #94A3B8;
+    opacity: 1;
+  }
+}
+
+/* Semantic Typography Classes */
+.type-display {
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+  letter-spacing: var(--type-display-track);
+  font-weight: var(--type-weight-display);
+  text-wrap: balance;
+}
+
+.type-page-title {
+  font-size: var(--type-page-size);
+  line-height: var(--type-page-line);
+  letter-spacing: var(--type-page-track);
+  font-weight: var(--type-weight-heading);
+  text-wrap: balance;
+}
+
+.type-section-title {
+  font-size: var(--type-section-size);
+  line-height: var(--type-section-line);
+  letter-spacing: var(--type-section-track);
+  font-weight: var(--type-weight-section);
+}
+
+.type-card-title {
+  font-size: var(--type-card-size);
+  line-height: var(--type-card-line);
+  letter-spacing: var(--type-card-track);
+  font-weight: var(--type-weight-card);
+}
+
+.type-auth-title {
+  font-size: clamp(1.25rem, 1.8vw, 1.4375rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: var(--type-weight-heading);
+}
+
+.type-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.type-nav {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: var(--type-weight-nav);
+}
+
+.type-label {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: var(--type-weight-label);
+}
+
+.type-body {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--type-weight-body);
+}
+
+.type-support {
+  font-size: var(--type-support-size);
+  line-height: var(--type-support-line);
+  font-weight: var(--type-weight-body);
+}
+
+.type-btn {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  font-weight: var(--type-weight-button);
 }
 
 .tabular-nums {

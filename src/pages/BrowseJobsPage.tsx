@@ -146,13 +146,13 @@ export const BrowseJobsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold text-[#00E879] uppercase tracking-wider">
+              <p className="type-eyebrow text-[#00E879]">
                 Verified Ugandan Job Marketplace
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
+              <h1 className="type-page-title text-white mt-1.5">
                 Browse Verified Jobs in Uganda
               </h1>
-              <p className="text-sm text-slate-300 mt-1 max-w-2xl">
+              <p className="type-support text-slate-300 mt-1.5 max-w-2xl">
                 Filter live roles by location, sector, employment type, and monthly compensation in
                 UGX.
               </p>
@@ -160,14 +160,14 @@ export const BrowseJobsPage: React.FC = () => {
 
             <div className="flex items-center gap-6 text-xs sm:text-sm shrink-0">
               <div>
-                <span className="font-mono text-lg font-bold text-[#00E879] tabular-nums">
+                <span className="text-lg font-bold text-[#00E879] tabular-nums">
                   {approvedJobs.length}
                 </span>{' '}
                 <span className="text-slate-300">Open Roles</span>
               </div>
               <div className="h-4 w-px bg-white/15" aria-hidden="true" />
               <div>
-                <span className="font-mono text-lg font-bold text-[#00E879] tabular-nums">
+                <span className="text-lg font-bold text-[#00E879] tabular-nums">
                   {companies.length}
                 </span>{' '}
                 <span className="text-slate-300">Employers</span>
@@ -229,7 +229,7 @@ export const BrowseJobsPage: React.FC = () => {
             <button
               type="button"
               onClick={triggerBriefLoad}
-              className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
             >
               Find Jobs
             </button>
@@ -270,7 +270,7 @@ export const BrowseJobsPage: React.FC = () => {
             <aside className="lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-20">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-base font-bold text-[#00182D] flex items-center gap-2">
+                  <h2 className="type-card-title text-[#00182D] flex items-center gap-2">
                     <SlidersHorizontal className="w-4 h-4 text-[#047857]" />
                     Refine Search
                   </h2>
@@ -288,7 +288,7 @@ export const BrowseJobsPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="filter-category"
-                    className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2"
+                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
                   >
                     Sector / Category
                   </label>
@@ -306,7 +306,7 @@ export const BrowseJobsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                  <p className="type-label text-slate-500 uppercase tracking-wider mb-2">
                     Employment Type
                   </p>
                   <div className="space-y-1">
@@ -326,7 +326,7 @@ export const BrowseJobsPage: React.FC = () => {
                       >
                         <span>{type}</span>
                         {type !== 'All' && (
-                          <span className="font-mono text-xs tabular-nums opacity-75">
+                          <span className="text-xs tabular-nums opacity-75">
                             {approvedJobs.filter((j) => j.employmentType === type).length}
                           </span>
                         )}
@@ -338,7 +338,7 @@ export const BrowseJobsPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="filter-salary"
-                    className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2"
+                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
                   >
                     Minimum Monthly Salary
                   </label>
@@ -365,7 +365,7 @@ export const BrowseJobsPage: React.FC = () => {
                 <div className="w-9 h-9 rounded-lg bg-[#032542] text-[#00E879] flex items-center justify-center">
                   <Bell className="w-4 h-4" />
                 </div>
-                <h3 className="font-display text-base font-bold">Get Instant Job Alerts</h3>
+                <h3 className="type-card-title text-white">Get Instant Job Alerts</h3>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   Create a seeker profile and receive notifications when verified employers publish
                   roles matching your skills.
@@ -373,7 +373,7 @@ export const BrowseJobsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/register/seeker')}
-                  className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-xs font-bold transition-colors"
+                  className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-xs font-semibold transition-colors"
                 >
                   Create Candidate Profile
                 </button>
@@ -385,13 +385,13 @@ export const BrowseJobsPage: React.FC = () => {
               {/* Controls & Active Filters */}
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs px-4 sm:px-5 py-3.5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="text-sm text-slate-600">
+                  <p className="type-support text-slate-600">
                     Showing{' '}
-                    <span className="font-mono font-bold text-[#00182D] tabular-nums">
+                    <span className="font-semibold text-[#00182D] tabular-nums">
                       {visibleJobs.length}
                     </span>{' '}
                     of{' '}
-                    <span className="font-mono font-bold text-[#00182D] tabular-nums">
+                    <span className="font-semibold text-[#00182D] tabular-nums">
                       {filteredJobs.length}
                     </span>{' '}
                     {filteredJobs.length === 1 ? 'vacancy' : 'vacancies'}
@@ -399,7 +399,7 @@ export const BrowseJobsPage: React.FC = () => {
 
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2 text-sm">
-                      <label htmlFor="sort-jobs" className="text-slate-500 text-xs sm:text-sm">
+                      <label htmlFor="sort-jobs" className="text-slate-500 text-xs sm:text-sm font-medium">
                         Sort:
                       </label>
                       <select
@@ -455,7 +455,7 @@ export const BrowseJobsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setKeyword('')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-medium"
                       >
                         “{keyword}” <X className="w-3 h-3" />
                       </button>
@@ -464,7 +464,7 @@ export const BrowseJobsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setLocation('All Locations')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-medium"
                       >
                         {location} <X className="w-3 h-3" />
                       </button>
@@ -477,7 +477,7 @@ export const BrowseJobsPage: React.FC = () => {
                           setSelectedCategories((prev) => prev.filter((item) => item !== cat));
                           triggerBriefLoad();
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-medium"
                       >
                         {cat} <X className="w-3 h-3" />
                       </button>
@@ -486,7 +486,7 @@ export const BrowseJobsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setEmploymentType('All')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-medium"
                       >
                         {employmentType} <X className="w-3 h-3" />
                       </button>
@@ -495,7 +495,7 @@ export const BrowseJobsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setMinSalary(0)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-medium"
                       >
                         UGX {(minSalary / 1000000).toFixed(0)}M+ <X className="w-3 h-3" />
                       </button>
@@ -527,21 +527,21 @@ export const BrowseJobsPage: React.FC = () => {
                 </div>
               ) : dataError ? (
                 <div className="bg-white rounded-xl border border-red-200 p-8 text-center">
-                  <h3 className="font-display text-lg font-bold text-[#00182D]">
+                  <h3 className="type-card-title text-[#00182D]">
                     Unable to load vacancies
                   </h3>
-                  <p className="text-sm text-red-600 mt-1">{dataError}</p>
+                  <p className="type-support text-red-600 mt-1">{dataError}</p>
                 </div>
               ) : filteredJobs.length === 0 ? (
                 <div className="space-y-5">
                   <div className="bg-white rounded-xl border border-slate-200/90 p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h3 className="font-display text-lg font-bold text-[#00182D]">
+                      <h3 className="type-card-title text-[#00182D]">
                         {approvedJobs.length === 0
                           ? 'No verified vacancies published yet'
                           : 'No matching vacancies found'}
                       </h3>
-                      <p className="text-sm text-slate-600 mt-1 max-w-xl">
+                      <p className="type-support text-slate-600 mt-1 max-w-xl">
                         {approvedJobs.length === 0
                           ? 'Employers can publish openings directly from their dashboard, or seekers can register for instant alerts.'
                           : 'Broaden your location, category, or minimum salary filter to discover more active roles.'}
@@ -551,7 +551,7 @@ export const BrowseJobsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                        className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
                       >
                         Reset All Filters
                       </button>
@@ -559,7 +559,7 @@ export const BrowseJobsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => navigate('/register/employer')}
-                        className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                        className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white type-btn transition-colors whitespace-nowrap shrink-0"
                       >
                         Post a Vacancy
                       </button>
@@ -579,7 +579,7 @@ export const BrowseJobsPage: React.FC = () => {
                         className="bg-white rounded-xl border border-slate-200/90 hover:border-[#00182D] p-4 text-left flex items-center justify-between gap-3 transition-colors group"
                       >
                         <div>
-                          <p className="font-display text-sm font-bold text-[#00182D] group-hover:text-[#047857]">
+                          <p className="text-sm font-semibold text-[#00182D] group-hover:text-[#047857]">
                             {cat}
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
@@ -614,13 +614,13 @@ export const BrowseJobsPage: React.FC = () => {
                   {/* Pagination / Load More */}
                   {filteredJobs.length > visibleCount && (
                     <div className="bg-white rounded-xl border border-slate-200/90 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <p className="text-xs sm:text-sm text-slate-600">
+                      <p className="type-support text-slate-600">
                         Viewing{' '}
-                        <span className="font-mono font-bold text-[#00182D] tabular-nums">
+                        <span className="font-semibold text-[#00182D] tabular-nums">
                           {visibleJobs.length}
                         </span>{' '}
                         of{' '}
-                        <span className="font-mono font-bold text-[#00182D] tabular-nums">
+                        <span className="font-semibold text-[#00182D] tabular-nums">
                           {filteredJobs.length}
                         </span>{' '}
                         matching roles
@@ -628,7 +628,7 @@ export const BrowseJobsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                        className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                        className="px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white type-btn transition-colors whitespace-nowrap shrink-0"
                       >
                         Load More Vacancies
                       </button>
@@ -641,7 +641,7 @@ export const BrowseJobsPage: React.FC = () => {
               {recentlyAddedJobs.length > 0 && (
                 <div className="bg-white rounded-xl border border-slate-200/90 p-5">
                   <div className="flex items-center justify-between gap-3 mb-3.5">
-                    <h2 className="font-display text-base font-bold text-[#00182D] flex items-center gap-2">
+                    <h2 className="type-card-title text-[#00182D] flex items-center gap-2">
                       <Clock className="w-4 h-4 text-[#047857]" />
                       Recently Added Jobs
                     </h2>
@@ -658,12 +658,12 @@ export const BrowseJobsPage: React.FC = () => {
                           className="text-left rounded-lg border border-slate-200/80 hover:border-[#00182D] bg-[#F3F6F8]/60 hover:bg-white p-3.5 transition-all flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-[#00182D] truncate">{job.title}</p>
+                            <p className="text-sm font-semibold text-[#00182D] truncate">{job.title}</p>
                             <p className="text-xs text-slate-600 truncate mt-0.5">
                               {comp?.name || 'Verified Employer'} · {job.location}
                             </p>
                           </div>
-                          <span className="text-xs font-mono font-bold text-[#047857] shrink-0">
+                          <span className="text-xs font-semibold text-[#047857] shrink-0">
                             {job.employmentType}
                           </span>
                         </button>
@@ -682,10 +682,10 @@ export const BrowseJobsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#00182D]">
+              <h2 className="type-section-title text-[#00182D]">
                 Popular Employers Hiring Across Uganda
               </h2>
-              <p className="text-sm text-slate-600 mt-0.5">
+              <p className="type-support text-slate-600 mt-0.5">
                 Inspect company profiles, mission statements, and open departmental vacancies.
               </p>
             </div>
@@ -719,7 +719,7 @@ export const BrowseJobsPage: React.FC = () => {
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1">
-                          <h3 className="font-display text-sm font-bold text-[#00182D] truncate">
+                          <h3 className="text-sm font-semibold text-[#00182D] truncate">
                             {company.name}
                           </h3>
                           {company.verificationStatus === 'verified' && (
@@ -731,7 +731,7 @@ export const BrowseJobsPage: React.FC = () => {
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-[#047857] whitespace-nowrap shrink-0 tabular-nums">
+                    <span className="text-xs font-semibold text-[#047857] whitespace-nowrap shrink-0 tabular-nums">
                       {openCount} open
                     </span>
                   </article>
@@ -745,7 +745,7 @@ export const BrowseJobsPage: React.FC = () => {
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-display text-sm font-bold text-[#00182D]">
+                  <p className="text-sm font-semibold text-[#00182D]">
                     Are you hiring in Kampala or upcountry towns?
                   </p>
                   <p className="text-xs text-slate-600">
@@ -773,10 +773,10 @@ export const BrowseJobsPage: React.FC = () => {
               <Briefcase className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-white">
+              <h2 className="type-section-title text-white">
                 Ready for your next role or next great hire?
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+              <p className="type-support text-slate-300 mt-0.5">
                 Upload your CV for instant 1-click applications or post a vacancy to reach active
                 Ugandan professionals.
               </p>
@@ -787,14 +787,14 @@ export const BrowseJobsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/register/seeker')}
-              className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
             >
               Upload Your CV
             </button>
             <button
               type="button"
               onClick={() => navigate('/register/employer')}
-              className="px-5 py-2.5 rounded-lg bg-[#032542] hover:bg-white/15 border border-white/15 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-lg bg-[#032542] hover:bg-white/15 border border-white/15 text-white type-btn transition-colors whitespace-nowrap shrink-0"
             >
               Post a Job
             </button>

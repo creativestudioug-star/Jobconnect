@@ -158,7 +158,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               }`}
             >
               <Icon className="w-5 h-5 shrink-0" />
-              <span className="text-[10px] font-semibold leading-tight tracking-tight truncate max-w-full">
+              <span className="text-[10px] font-medium leading-tight tracking-tight truncate max-w-full">
                 {item.label}
               </span>
             </button>

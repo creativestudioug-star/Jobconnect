@@ -56,14 +56,14 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
     return (
       <div className="bg-[#F3F6F8] py-14 px-4">
         <div className="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200 p-9 text-center">
-          <h1 className="font-display text-2xl font-bold text-[#00182D]">Vacancy Not Found</h1>
-          <p className="text-sm text-slate-600 mt-2">
+          <h1 className="type-page-title text-[#00182D]">Vacancy Not Found</h1>
+          <p className="type-support text-slate-600 mt-2">
             This job listing may have expired or been removed by the employer.
           </p>
           <button
             type="button"
             onClick={() => navigate('/jobs')}
-            className="mt-5 px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold"
+            className="mt-5 px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn"
           >
             Browse Open Vacancies
           </button>
@@ -143,7 +143,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                           </span>
                         )}
                       </div>
-                      <h1 className="font-display text-xl sm:text-3xl font-bold text-[#00182D] mt-1 break-words">
+                      <h1 className="type-page-title text-[#00182D] mt-1 break-words">
                         {job.title}
                       </h1>
                       <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-600">
@@ -162,8 +162,8 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                   </div>
 
                   <div className="sm:text-right shrink-0">
-                    <p className="text-xs text-slate-500">Monthly Compensation</p>
-                    <p className="font-mono text-lg font-bold text-[#00182D] tabular-nums mt-0.5">
+                    <p className="text-xs font-medium text-slate-500">Monthly Compensation</p>
+                    <p className="text-lg font-bold text-[#00182D] tabular-nums mt-0.5">
                       {job.salaryDisplay}
                     </p>
                   </div>
@@ -214,7 +214,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                       <button
                         type="button"
                         onClick={() => setApplyTarget(job)}
-                        className="flex-1 sm:flex-none justify-center px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors min-h-[44px]"
+                        className="flex-1 sm:flex-none justify-center px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors min-h-[44px]"
                       >
                         Apply Now
                       </button>
@@ -226,44 +226,44 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
               {/* Role Description Sections */}
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 sm:p-7 space-y-6">
                 <section>
-                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-2.5">
+                  <h2 className="type-card-title text-lg text-[#00182D] mb-2.5">
                     Role Overview
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <p className="type-body text-slate-700">
                     {job.summary}
                   </p>
                 </section>
 
                 <section className="pt-5 border-t border-slate-100">
-                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-2.5">
+                  <h2 className="type-card-title text-lg text-[#00182D] mb-2.5">
                     Key Responsibilities
                   </h2>
-                  <ul className="space-y-2 text-sm sm:text-base text-slate-700">
+                  <ul className="space-y-2 type-body text-slate-700">
                     {job.responsibilities.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <span className="text-[#047857] font-bold mt-0.5">•</span>
-                        <span className="leading-relaxed">{item}</span>
+                        <span className="text-[#047857] font-semibold mt-0.5">•</span>
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </section>
 
                 <section className="pt-5 border-t border-slate-100">
-                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-2.5">
+                  <h2 className="type-card-title text-lg text-[#00182D] mb-2.5">
                     Requirements & Qualifications
                   </h2>
-                  <ul className="space-y-2 text-sm sm:text-base text-slate-700">
+                  <ul className="space-y-2 type-body text-slate-700">
                     {job.requirements.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <span className="text-[#047857] font-bold mt-0.5">•</span>
-                        <span className="leading-relaxed">{item}</span>
+                        <span className="text-[#047857] font-semibold mt-0.5">•</span>
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </section>
 
                 <section className="pt-5 border-t border-slate-100">
-                  <h2 className="font-display text-lg font-bold text-[#00182D] mb-3">
+                  <h2 className="type-card-title text-lg text-[#00182D] mb-3">
                     Benefits & Perks
                   </h2>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-slate-700">
@@ -283,36 +283,36 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
               {/* Role Snapshot Card */}
               <div className="bg-[#00182D] text-white rounded-xl p-5 space-y-4">
                 <div>
-                  <p className="text-xs font-bold text-[#00E879] uppercase tracking-wider">
+                  <p className="type-eyebrow text-[#00E879]">
                     Role Snapshot
                   </p>
-                  <h2 className="font-display text-base font-bold mt-1">{job.title}</h2>
+                  <h2 className="type-card-title text-white mt-1">{job.title}</h2>
                 </div>
                 <dl className="space-y-2 text-xs text-slate-300 border-t border-white/10 pt-3">
                   <div className="flex justify-between gap-2">
                     <dt>Posted</dt>
-                    <dd className="font-semibold text-white">{job.postedAt}</dd>
+                    <dd className="font-medium text-white">{job.postedAt}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
                     <dt>Deadline</dt>
-                    <dd className="font-mono font-semibold text-white tabular-nums">
+                    <dd className="font-medium text-white tabular-nums">
                       {job.deadline}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
                     <dt>Experience</dt>
-                    <dd className="font-semibold text-white">{job.experienceLevel}</dd>
+                    <dd className="font-medium text-white">{job.experienceLevel}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
                     <dt>Location</dt>
-                    <dd className="font-semibold text-white">{job.location}</dd>
+                    <dd className="font-medium text-white">{job.location}</dd>
                   </div>
                 </dl>
                 {!existingApplication && (
                   <button
                     type="button"
                     onClick={() => setApplyTarget(job)}
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors"
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors"
                   >
                     Submit Application
                   </button>
@@ -330,7 +330,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                       size="md"
                     />
                     <div className="min-w-0">
-                      <h2 className="font-display text-base font-bold text-[#00182D] truncate">
+                      <h2 className="type-card-title text-[#00182D] truncate">
                         {company.name}
                       </h2>
                       <p className="text-xs text-slate-500 truncate">
@@ -427,7 +427,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
       <section className="bg-[#EAF0F4] py-8 lg:py-10 border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <h2 className="font-display text-xl font-bold text-[#00182D]">
+            <h2 className="type-section-title text-[#00182D]">
               Similar Opportunities in Uganda
             </h2>
             <button

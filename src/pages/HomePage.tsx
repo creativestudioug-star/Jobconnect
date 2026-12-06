@@ -28,6 +28,7 @@ import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
 import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
 import { BannerAdSlot } from '../components/BannerAdSlot';
+import { BRAND } from '../config/brand';
 
 export const HomePage: React.FC = () => {
   const { jobs, companies, dataLoading, dataError, navigate, setSearchIntent } = useApp();
@@ -107,18 +108,15 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
             {/* Left Copy & Search */}
             <div className="lg:col-span-7 flex flex-col justify-center">
-              <p className="text-xs sm:text-sm font-semibold text-[#00E879] tracking-wide mb-2.5">
-                Find. Apply. Grow. · Uganda’s Recruitment Network
+              <p className="type-eyebrow text-[#00E879] mb-2.5">
+                {BRAND.tagline} · {BRAND.shortDescriptor}
               </p>
 
-              <h1
-                className="font-display font-extrabold tracking-tight text-white leading-[1.12] max-w-2xl"
-                style={{ fontSize: 'clamp(2.15rem, 3.8vw, 3.2rem)', textWrap: 'balance' }}
-              >
+              <h1 className="type-display text-white max-w-2xl">
                 Find Your Dream Job, Build a Better Future
               </h1>
 
-              <p className="mt-3.5 text-base text-slate-300 leading-relaxed max-w-xl">
+              <p className="mt-3.5 type-body text-slate-300 max-w-xl">
                 Explore verified vacancies from leading banks, telecoms, fintech startups, and
                 development organizations across Kampala and regional hubs.
               </p>
@@ -160,7 +158,7 @@ export const HomePage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
                 >
                   Search Jobs
                 </button>
@@ -211,13 +209,13 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8 divide-y sm:divide-y-0 lg:divide-x divide-white/10">
             <div className="pt-1 sm:pt-0">
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#00E879] tabular-nums">
+              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {approvedJobs.length}
               </p>
               <p className="text-xs sm:text-sm text-slate-300 mt-0.5">Active verified vacancies</p>
             </div>
             <div className="pt-1 sm:pt-0 lg:pl-8">
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#00E879] tabular-nums">
+              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {companies.length}
               </p>
               <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
@@ -225,13 +223,13 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
             <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#00E879] tabular-nums">
+              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {JOB_CATEGORIES.length}
               </p>
               <p className="text-xs sm:text-sm text-slate-300 mt-0.5">Core hiring sectors</p>
             </div>
             <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#00E879] tabular-nums">
+              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {verificationRate}
               </p>
               <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
@@ -247,10 +245,10 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#00182D] tracking-tight">
+              <h2 className="type-section-title text-[#00182D]">
                 Featured Opportunities
               </h2>
-              <p className="text-sm text-slate-600 mt-1">
+              <p className="type-support text-slate-600 mt-1">
                 Curated openings from vetted organizations hiring across Uganda right now.
               </p>
             </div>
@@ -269,7 +267,7 @@ export const HomePage: React.FC = () => {
             <aside className="lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-20">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-display text-base font-bold text-[#00182D] flex items-center gap-2">
+                  <h3 className="type-card-title text-[#00182D] flex items-center gap-2">
                     <SlidersHorizontal className="w-4 h-4 text-[#047857]" />
                     Job Categories
                   </h3>
@@ -293,7 +291,7 @@ export const HomePage: React.FC = () => {
                 />
 
                 <div className="mt-5 pt-4 border-t border-slate-100">
-                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5">
+                  <h4 className="type-label text-slate-500 uppercase tracking-wider mb-2.5">
                     Employment Type
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -320,7 +318,7 @@ export const HomePage: React.FC = () => {
                 <div className="w-9 h-9 rounded-lg bg-[#032542] text-[#00E879] flex items-center justify-center">
                   <Briefcase className="w-4 h-4" />
                 </div>
-                <h3 className="font-display text-base font-bold">Hiring in Uganda?</h3>
+                <h3 className="type-card-title text-white">Hiring in Uganda?</h3>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   Post vacancies, shortlist vetted candidates, and download CVs from your Employer
                   Dashboard.
@@ -329,7 +327,7 @@ export const HomePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/register/employer')}
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-xs font-bold transition-colors"
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-xs font-semibold transition-colors"
                   >
                     Post a Job
                   </button>
@@ -402,7 +400,7 @@ export const HomePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => navigate('/register/seeker')}
-                        className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold whitespace-nowrap shrink-0"
+                        className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn whitespace-nowrap shrink-0"
                       >
                         Create Job Alert
                       </button>
@@ -419,7 +417,7 @@ export const HomePage: React.FC = () => {
                         className="bg-white rounded-xl border border-slate-200/90 hover:border-[#032542] p-4 text-left flex items-center justify-between gap-3 transition-colors group"
                       >
                         <div>
-                          <p className="font-display text-sm font-bold text-[#00182D] group-hover:text-[#047857] transition-colors">
+                          <p className="text-sm font-semibold text-[#00182D] group-hover:text-[#047857] transition-colors">
                             {cat}
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
@@ -445,13 +443,13 @@ export const HomePage: React.FC = () => {
               )}
 
               <div className="bg-white rounded-xl border border-slate-200/90 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-sm text-slate-600">
+                <p className="type-support text-slate-600">
                   Showing{' '}
-                  <span className="font-mono font-bold text-[#00182D] tabular-nums">
+                  <span className="font-semibold text-[#00182D] tabular-nums">
                     {displayedJobs.length}
                   </span>{' '}
                   featured roles out of{' '}
-                  <span className="font-mono font-bold text-[#00182D] tabular-nums">
+                  <span className="font-semibold text-[#00182D] tabular-nums">
                     {approvedJobs.length}
                   </span>{' '}
                   verified openings
@@ -459,7 +457,7 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/jobs')}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-sm font-semibold text-white transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] type-btn text-white transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>View All Vacancies</span>
                   <ChevronRight className="w-4 h-4 text-[#00E879]" />
@@ -475,10 +473,10 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#00182D] tracking-tight">
+              <h2 className="type-section-title text-[#00182D]">
                 Popular Employers & Hiring Sectors
               </h2>
-              <p className="text-sm text-slate-600 mt-1">
+              <p className="type-support text-slate-600 mt-1">
                 Explore URSB-checked organizations and high-demand industries across Uganda.
               </p>
             </div>
@@ -512,7 +510,7 @@ export const HomePage: React.FC = () => {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="font-display text-base font-bold text-[#00182D] truncate">
+                          <h3 className="type-card-title text-[#00182D] truncate">
                             {company.name}
                           </h3>
                           {company.verificationStatus === 'verified' && (
@@ -557,10 +555,10 @@ export const HomePage: React.FC = () => {
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-display text-base font-bold text-[#00182D]">
+                  <h3 className="type-card-title text-[#00182D]">
                     Employer Directory Ready for Registration
                   </h3>
-                  <p className="text-sm text-slate-600 mt-0.5">
+                  <p className="type-support text-slate-600 mt-0.5">
                     Organizations across Uganda can register their company profile for URSB
                     verification and immediate job publishing.
                   </p>
@@ -569,7 +567,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/register/employer')}
-                className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold whitespace-nowrap shrink-0"
+                className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn whitespace-nowrap shrink-0"
               >
                 Register Employer
               </button>
@@ -586,7 +584,7 @@ export const HomePage: React.FC = () => {
                 className="bg-white rounded-xl border border-slate-200/80 hover:border-[#00182D] px-4 py-3.5 text-left transition-colors group flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-[#00182D] group-hover:text-[#047857] truncate">
+                  <p className="text-xs sm:text-sm font-semibold text-[#00182D] group-hover:text-[#047857] truncate">
                     {cat}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
@@ -605,16 +603,16 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             <div className="lg:col-span-6 space-y-3">
-              <p className="text-xs font-bold text-[#00E879] uppercase tracking-wider">
+              <p className="type-eyebrow text-[#00E879]">
                 For Employers & Recruitment Teams
               </p>
               <h2
-                className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight"
+                className="type-section-title text-white"
                 style={{ textWrap: 'balance' }}
               >
                 Hire vetted Ugandan professionals faster with structured screening
               </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+              <p className="type-body text-slate-300 max-w-xl">
                 Publish roles across Kampala and regional towns, review complete candidate profiles
                 and CVs, and manage interview stages in one centralized recruitment workspace.
               </p>
@@ -622,14 +620,14 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/register/employer')}
-                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
                 >
                   Post a Vacancy
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/companies')}
-                  className="px-6 py-3 rounded-lg bg-[#032542] hover:bg-white/15 border border-white/15 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                  className="px-6 py-3 rounded-lg bg-[#032542] hover:bg-white/15 border border-white/15 text-white type-btn transition-colors whitespace-nowrap shrink-0"
                 >
                   Explore Verified Companies
                 </button>
@@ -656,7 +654,7 @@ export const HomePage: React.FC = () => {
                   className="bg-[#032542] border border-white/10 rounded-xl p-4 space-y-1.5"
                 >
                   <CheckCircle2 className="w-5 h-5 text-[#00E879]" />
-                  <h3 className="font-display text-sm font-bold text-white">{item.title}</h3>
+                  <h3 className="text-sm font-semibold text-white">{item.title}</h3>
                   <p className="text-xs text-slate-300 leading-relaxed">{item.detail}</p>
                 </div>
               ))}
@@ -670,10 +668,10 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#00182D] tracking-tight">
+              <h2 className="type-section-title text-[#00182D]">
                 Career Advice & Market Insights
               </h2>
-              <p className="text-sm text-slate-600 mt-1">
+              <p className="type-support text-slate-600 mt-1">
                 Practical CV, interview, and salary guidance tailored for Uganda’s job market.
               </p>
             </div>
@@ -709,7 +707,7 @@ export const HomePage: React.FC = () => {
                       <span>{article.category}</span>
                       <span className="text-slate-500 font-medium">{article.readTime}</span>
                     </div>
-                    <h3 className="font-display text-sm sm:text-base font-bold text-[#00182D] mt-1.5 leading-snug line-clamp-2">
+                    <h3 className="text-sm sm:text-base font-semibold text-[#00182D] mt-1.5 leading-snug line-clamp-2">
                       {article.title}
                     </h3>
                     <p className="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
@@ -717,7 +715,7 @@ export const HomePage: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                <div className="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#00182D]">
+                <div className="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-[#00182D]">
                   <span>{article.author}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#047857]" />
                 </div>
@@ -733,21 +731,21 @@ export const HomePage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
               <div className="lg:col-span-6 p-7 sm:p-9 lg:p-10 flex flex-col justify-center">
-                <p className="text-xs font-bold text-[#047857] uppercase tracking-wider">
+                <p className="type-eyebrow text-[#047857]">
                   Accelerate Your Career
                 </p>
                 <h2
-                  className="font-display text-2xl sm:text-3xl font-bold text-[#00182D] mt-2 leading-tight"
+                  className="type-section-title text-[#00182D] mt-2"
                   style={{ textWrap: 'balance' }}
                 >
                   Upload your CV once and let top Ugandan recruiters find you
                 </h2>
-                <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+                <p className="mt-3 type-body text-slate-600">
                   Build a verified candidate profile, receive tailored job alerts in Kampala or
                   upcountry hubs, and track every application from submission to interview.
                 </p>
 
-                <ul className="mt-4 space-y-2 text-sm text-[#00182D] font-medium">
+                <ul className="mt-4 space-y-2 text-sm text-[#00182D]">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" />
                     <span>One-click applications to verified Ugandan employers</span>
@@ -762,14 +760,14 @@ export const HomePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/register/seeker')}
-                    className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                    className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
                   >
                     Create Seeker Profile
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/career-advice')}
-                    className="px-6 py-3 rounded-lg border border-slate-300 hover:border-[#00182D] text-[#00182D] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                    className="px-6 py-3 rounded-lg border border-slate-300 hover:border-[#00182D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
                   >
                     Read Career Advice
                   </button>
@@ -781,7 +779,7 @@ export const HomePage: React.FC = () => {
                   src={CAREER_BANNER_IMAGE_URL}
                   alt="Ugandan professional reviewing career growth opportunities"
                   className="w-full h-full object-cover lg:h-full"
-                  fallbackTitle="Career Growth with JobConnect"
+                  fallbackTitle={`Career Growth with ${BRAND.name}`}
                 />
               </div>
             </div>

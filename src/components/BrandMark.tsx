@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BRAND } from '../config/brand';
 
 export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
   <svg
@@ -8,7 +9,7 @@ export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-8 h
     className={className}
     aria-hidden="true"
   >
-    <rect width="36" height="36" rx="9" fill="#102A43" />
+    <rect width="36" height="36" rx="9" fill="#00182D" />
     <path
       d="M11 14.5C11 12.8431 12.3431 11.5 14 11.5H22C23.6569 11.5 25 12.8431 25 14.5V22.5C25 24.1569 23.6569 25.5 22 25.5H14C12.3431 25.5 11 24.1569 11 22.5V14.5Z"
       stroke="#FFFFFF"
@@ -16,18 +17,39 @@ export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-8 h
     />
     <path
       d="M15 11.5V10.5C15 9.39543 15.8954 8.5 17 8.5H19C20.1046 8.5 21 9.39543 21 10.5V11.5"
-      stroke="#08A66A"
+      stroke="#00E879"
       strokeWidth="2"
       strokeLinecap="round"
     />
     <path
       d="M15 18.5L17.2 20.7L21.5 16.2"
-      stroke="#08A66A"
+      stroke="#00E879"
       strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </svg>
+);
+
+interface BrandWordmarkProps {
+  variant?: 'dark' | 'light';
+  className?: string;
+}
+
+export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
+  variant = 'dark',
+  className = 'text-xl',
+}) => (
+  <span
+    className={`font-display font-bold tracking-[-0.02em] leading-none ${
+      variant === 'light' ? 'text-white' : 'text-[#00182D]'
+    } ${className}`}
+  >
+    {BRAND.prefix}
+    <span className={variant === 'light' ? 'text-[#00E879]' : 'text-[#08A66A]'}>
+      {BRAND.accentSuffix}
+    </span>
+  </span>
 );
 
 interface CompanyLogoProps {
@@ -42,7 +64,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
   logoKey,
   logoUrl,
   name,
-  brandColor = '#102A43',
+  brandColor = '#00182D',
   size = 'md',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
@@ -77,7 +99,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     case 'mtn':
       return (
         <div
-          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#FFCB05] text-[#102A43] font-extrabold tracking-tight border border-[#E5B700]`}
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#FFCB05] text-[#00182D] font-bold tracking-tight border border-[#E5B700]`}
           aria-label={name}
         >
           MTN
@@ -95,7 +117,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     case 'safeboda':
       return (
         <div
-          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#F97316] text-white font-extrabold tracking-tight`}
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#F97316] text-white font-bold tracking-tight`}
           aria-label={name}
         >
           SB+
@@ -113,7 +135,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     case 'tugende':
       return (
         <div
-          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#08A66A] text-white font-extrabold tracking-tight`}
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#08A66A] text-white font-bold tracking-tight`}
           aria-label={name}
         >
           TG
@@ -122,7 +144,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     case 'total':
       return (
         <div
-          className={`${sizeClass} shrink-0 flex items-center justify-center bg-white border border-slate-200 text-[#EE3124] font-extrabold tracking-tight`}
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-white border border-slate-200 text-[#EE3124] font-bold tracking-tight`}
           aria-label={name}
         >
           TE
@@ -131,7 +153,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     case 'ensibuuko':
       return (
         <div
-          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#102A43] text-[#08A66A] font-extrabold tracking-tight`}
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#00182D] text-[#00E879] font-bold tracking-tight`}
           aria-label={name}
         >
           EN
@@ -149,7 +171,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     default:
       return (
         <div
-          className={`${sizeClass} shrink-0 flex items-center justify-center text-white font-bold tracking-tight`}
+          className={`${sizeClass} shrink-0 flex items-center justify-center text-white font-semibold tracking-tight`}
           style={{ backgroundColor: brandColor }}
           aria-label={name}
         >

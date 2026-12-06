@@ -20,6 +20,7 @@ import { formatUgx } from '../services/repository';
 import { SubscriptionPlanTier } from '../types/database';
 import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { AdminAdsManager } from '../components/AdminAdsManager';
+import { BRAND } from '../config/brand';
 
 export const AdminDashboard: React.FC = () => {
   const {
@@ -87,7 +88,7 @@ export const AdminDashboard: React.FC = () => {
     <DashboardShell
       roleLabel="Administrator"
       userName={currentUser?.fullName || 'Administrator'}
-      userSubtitle="Platform Operations"
+      userSubtitle={`${BRAND.name} Platform Operations`}
       avatarUrl={currentUser?.avatarUrl}
       navItems={navItems}
       activeTab={activeTab}
@@ -111,14 +112,14 @@ export const AdminDashboard: React.FC = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-xl border border-slate-200 p-5">
               <p className="text-xs text-slate-500">Total Users</p>
-              <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                 {users.length}
               </p>
               <p className="text-[11px] text-slate-500 mt-1">Candidates & employer accounts</p>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-5">
               <p className="text-xs text-slate-500">Total Employers</p>
-              <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                 {companies.length}
               </p>
               <p className="text-[11px] text-[#08A66A] mt-1">
@@ -127,14 +128,14 @@ export const AdminDashboard: React.FC = () => {
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-5">
               <p className="text-xs text-slate-500">Active Jobs</p>
-              <p className="font-mono text-2xl font-bold text-[#08A66A] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
                 {activeJobsCount}
               </p>
               <p className="text-[11px] text-amber-700 mt-1">{pendingJobs} awaiting approval</p>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-5">
               <p className="text-xs text-slate-500">Total Applications</p>
-              <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                 {applications.length}
               </p>
               <p className="text-[11px] text-slate-500 mt-1">{openReports} open job reports</p>
@@ -145,11 +146,11 @@ export const AdminDashboard: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-[#102A43] flex items-center gap-2">
+                <h2 className="text-base font-semibold text-[#102A43] flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-[#08A66A]" />
                   Vacancy Distribution by Uganda Region
                 </h2>
-                <span className="text-xs text-slate-500 font-mono">Live Catalog</span>
+                <span className="text-xs font-medium text-slate-500">Live Catalog</span>
               </div>
               <div className="space-y-3">
                 {regionalStats.map((item) => {
@@ -158,7 +159,7 @@ export const AdminDashboard: React.FC = () => {
                     <div key={item.region} className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="font-medium text-[#102A43]">{item.region}</span>
-                        <span className="font-mono tabular-nums text-slate-600">
+                        <span className="tabular-nums text-slate-600">
                           {item.count} jobs ({pct}%)
                         </span>
                       </div>
@@ -175,13 +176,13 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-              <h2 className="font-display text-base font-bold text-[#102A43]">
+              <h2 className="text-base font-semibold text-[#102A43]">
                 Sector Demand & Hiring Pipeline
               </h2>
               <div className="grid grid-cols-2 gap-4 pb-3 border-b border-slate-100">
                 <div>
                   <p className="text-xs text-slate-500">Shortlisted & Interviewed</p>
-                  <p className="font-mono text-xl font-bold text-[#102A43] tabular-nums">
+                  <p className="text-xl font-semibold text-[#102A43] tabular-nums">
                     {
                       applications.filter(
                         (a) => a.status === 'shortlisted' || a.status === 'interview'
@@ -191,7 +192,7 @@ export const AdminDashboard: React.FC = () => {
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Shortlist Conversion</p>
-                  <p className="font-mono text-xl font-bold text-[#08A66A] tabular-nums">
+                  <p className="text-xl font-semibold text-[#08A66A] tabular-nums">
                     {applications.length > 0
                       ? `${Math.round(
                           (applications.filter(
@@ -210,7 +211,7 @@ export const AdminDashboard: React.FC = () => {
                   return (
                     <div key={cat} className="flex items-center justify-between text-xs">
                       <span className="text-slate-700">{cat}</span>
-                      <span className="font-mono font-semibold text-[#102A43] tabular-nums">
+                      <span className="font-semibold text-[#102A43] tabular-nums">
                         {cnt} listings
                       </span>
                     </div>
@@ -225,7 +226,7 @@ export const AdminDashboard: React.FC = () => {
       {activeTab === 'employers' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
-            <h2 className="font-display text-base font-bold text-[#102A43]">
+            <h2 className="text-base font-semibold text-[#102A43]">
               Employer Verification Queue
             </h2>
           </div>
@@ -341,7 +342,7 @@ export const AdminDashboard: React.FC = () => {
       {activeTab === 'jobs' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
-            <h2 className="font-display text-base font-bold text-[#102A43]">
+            <h2 className="text-base font-semibold text-[#102A43]">
               Job Approval & Moderation ({jobs.length})
             </h2>
           </div>
@@ -609,7 +610,7 @@ export const AdminDashboard: React.FC = () => {
                     <span aria-hidden="true">·</span>
                     <span className="font-mono text-slate-500">{rep.reportedAt}</span>
                   </div>
-                  <h3 className="font-display text-base font-bold text-[#102A43]">
+                  <h3 className="text-base font-semibold text-[#102A43]">
                     {rep.jobTitle} — {rep.companyName}
                   </h3>
                   <p className="text-sm text-slate-600">{rep.details}</p>
@@ -650,7 +651,7 @@ export const AdminDashboard: React.FC = () => {
       {activeTab === 'subscriptions' && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
-            <h2 className="font-display text-base font-bold text-[#102A43]">
+            <h2 className="text-base font-semibold text-[#102A43]">
               Employer Subscription Plans
             </h2>
           </div>
@@ -740,7 +741,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <div>
-              <h2 className="font-display text-base font-bold text-[#102A43]">
+              <h2 className="text-base font-semibold text-[#102A43]">
                 Employer Invoice & Settlement Ledger
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -754,14 +755,14 @@ export const AdminDashboard: React.FC = () => {
               <div key={inv.id} className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-mono text-xs font-bold text-[#102A43]">{inv.invoiceNumber}</p>
+                    <p className="text-xs font-semibold text-[#102A43] tabular-nums">{inv.invoiceNumber}</p>
                     <p className="font-semibold text-sm text-[#102A43] mt-0.5">{inv.companyName}</p>
                     <p className="text-xs text-slate-500">
                       {inv.plan} Plan · {inv.paymentChannel}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-mono text-xs font-bold text-[#102A43] tabular-nums">
+                    <p className="text-xs font-semibold text-[#102A43] tabular-nums">
                       {formatUgx(inv.amountUgx)}
                     </p>
                     <span
