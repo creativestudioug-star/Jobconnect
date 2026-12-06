@@ -367,3 +367,17 @@ export interface AdAnalyticsEvent {
   pagePath?: string;
   occurredAt: string;
 }
+
+export interface SocialChannelBannerConfig {
+  enabled: boolean;
+  heading: string;
+  subheading: string;
+  url: string;
+}
+
+export interface ChannelBannersSettings {
+  intervalJobs: number;
+  whatsapp: SocialChannelBannerConfig;
+  telegram: SocialChannelBannerConfig;
+  updatedAt?: string;
+}

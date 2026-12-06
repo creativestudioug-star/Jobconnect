@@ -4,6 +4,7 @@ import {
   AdPlacement,
   AdTargetPage,
   Advertisement,
+  ChannelBannersSettings,
 } from '../types/database';
 
 export const ALLOWED_AD_IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
@@ -366,6 +367,71 @@ export function selectNextSequentialAd(params: {
   return {
     ad: picked,
     nextShownCycleIds: [picked.id],
+  };
+}
+
+export function validateChannelBannersSettings(
+  settings: Omit<ChannelBannersSettings, 'updatedAt'>
+): {
+  valid: boolean;
+  error?: string;
+  sanitized?: Omit<ChannelBannersSettings, 'updatedAt'>;
+} {
+  const interval = Math.round(Number(settings.intervalJobs));
+  if (!Number.isFinite(interval) || interval < 3 || interval > 50) {
+    return {
+      valid: false,
+      error: 'Placement interval must be between 3 and 50 job listings so banners never appear after every job.',
+    };
+  }
+
+  const validateChannel = (
+    name: string,
+    ch: ChannelBannersSettings['whatsapp']
+  ): { valid: boolean; error?: string; clean?: ChannelBannersSettings['whatsapp'] } => {
+    const heading = (ch.heading || '').trim();
+    const subheading = (ch.subheading || '').trim();
+    const rawUrl = (ch.url || '').trim();
+
+    if (heading.length < 2 || heading.length > 100) {
+      return { valid: false, error: `${name} heading must be 2–100 characters.` };
+    }
+    if (subheading.length < 2 || subheading.length > 140) {
+      return { valid: false, error: `${name} subheading must be 2–140 characters.` };
+    }
+
+    const urlCheck = validateDestinationUrl(rawUrl);
+    if (!urlCheck.valid || !urlCheck.normalizedUrl) {
+      return {
+        valid: false,
+        error: `${name} URL must be a valid https:// or http:// link.`,
+      };
+    }
+
+    return {
+      valid: true,
+      clean: {
+        enabled: Boolean(ch.enabled),
+        heading,
+        subheading,
+        url: urlCheck.normalizedUrl,
+      },
+    };
+  };
+
+  const wa = validateChannel('WhatsApp channel', settings.whatsapp);
+  if (!wa.valid || !wa.clean) return { valid: false, error: wa.error };
+
+  const tg = validateChannel('Telegram channel', settings.telegram);
+  if (!tg.valid || !tg.clean) return { valid: false, error: tg.error };
+
+  return {
+    valid: true,
+    sanitized: {
+      intervalJobs: interval,
+      whatsapp: wa.clean,
+      telegram: tg.clean,
+    },
   };
 }
 

@@ -28,8 +28,13 @@ import {
   AdStatus,
   AdTargetPage,
   Advertisement,
+  ChannelBannersSettings,
 } from '../types/database';
-import { DEFAULT_AD_SETTINGS, adService } from '../services/adService';
+import {
+  DEFAULT_AD_SETTINGS,
+  DEFAULT_CHANNEL_BANNERS_SETTINGS,
+  adService,
+} from '../services/adService';
 import {
   AD_DEVICE_LABELS,
   AD_PRIORITY_OPTIONS,
@@ -46,11 +51,13 @@ import {
   validateAdImageFile,
   validateAdMediaFile,
   validateAdSchedule,
+  validateChannelBannersSettings,
   validateDestinationUrl,
 } from '../services/adValidation';
 import { useApp } from '../context/AppContext';
 import { InterstitialAdCard } from './InterstitialAdModal';
 import { BannerAdCard } from './BannerAdSlot';
+import { ChannelPromotionalBanners } from './ChannelPromotionalBanners';
 import { CAREER_BANNER_IMAGE_URL } from '../data/constants';
 import { BRAND } from '../config/brand';
 
@@ -94,6 +101,12 @@ export const AdminAdsManager: React.FC = () => {
   const [adSettings, setAdSettings] = useState<AdDisplaySettings>(DEFAULT_AD_SETTINGS);
   const [savingSettings, setSavingSettings] = useState(false);
 
+  // WhatsApp & Telegram Channel Banner Settings
+  const [channelSettings, setChannelSettings] = useState<ChannelBannersSettings>(
+    DEFAULT_CHANNEL_BANNERS_SETTINGS
+  );
+  const [savingChannelSettings, setSavingChannelSettings] = useState(false);
+
   // Filters
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'active' | 'paused' | 'expired' | 'archived' | 'draft'
@@ -136,13 +149,15 @@ export const AdminAdsManager: React.FC = () => {
     try {
       setLoading(true);
       setLoadError('');
-      const [list, loadedSettings, events] = await Promise.all([
+      const [list, loadedSettings, loadedChannels, events] = await Promise.all([
         adService.fetchAllAds(),
         adService.fetchAdSettings(),
+        adService.fetchChannelBannerSettings(),
         adService.fetchAnalyticsEvents(500),
       ]);
       setAds(list);
       setAdSettings(loadedSettings);
+      setChannelSettings(loadedChannels);
       setAnalyticsEvents(events);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load advertisements.');
@@ -244,6 +259,39 @@ export const AdminAdsManager: React.FC = () => {
       );
     } finally {
       setSavingSettings(false);
+    }
+  };
+
+  const handleSaveChannelBanners = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const check = validateChannelBannersSettings(channelSettings);
+    if (!check.valid || !check.sanitized) {
+      pushToast(
+        'Invalid channel banner configuration',
+        check.error || 'Verify headings, URLs, and placement interval.',
+        'error'
+      );
+      return;
+    }
+
+    try {
+      setSavingChannelSettings(true);
+      const updated = await adService.updateChannelBannerSettings(check.sanitized);
+      setChannelSettings(updated);
+      pushToast(
+        'Channel banners saved',
+        `Feed banners configured every ${updated.intervalJobs} job listings.`
+      );
+    } catch (err) {
+      pushToast(
+        'Failed to save channel banners',
+        err instanceof Error
+          ? err.message
+          : 'Ensure migration 011_channel_banners.sql has been executed.',
+        'error'
+      );
+    } finally {
+      setSavingChannelSettings(false);
     }
   };
 
@@ -660,6 +708,250 @@ export const AdminAdsManager: React.FC = () => {
             </button>
           </div>
         </div>
+      </form>
+
+      {/* WhatsApp & Telegram Channel Banners Configuration */}
+      <form
+        onSubmit={handleSaveChannelBanners}
+        className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 className="text-sm font-semibold text-[#102A43]">
+              WhatsApp &amp; Telegram Job Feed Banners
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Stacked promotional channel banners inserted between job listings at a configurable
+              interval.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-[#102A43]">
+              <input
+                type="checkbox"
+                checked={channelSettings.whatsapp.enabled}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    whatsapp: { ...prev.whatsapp, enabled: e.target.checked },
+                  }))
+                }
+                className="w-4 h-4 accent-[#08A66A] rounded"
+              />
+              Enable WhatsApp Banner
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-[#102A43]">
+              <input
+                type="checkbox"
+                checked={channelSettings.telegram.enabled}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    telegram: { ...prev.telegram, enabled: e.target.checked },
+                  }))
+                }
+                className="w-4 h-4 accent-[#08A66A] rounded"
+              />
+              Enable Telegram Banner
+            </label>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* WhatsApp Controls */}
+          <div className="lg:col-span-5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 p-4 space-y-3">
+            <p className="text-xs font-semibold text-[#102A43]">WhatsApp Channel Banner</p>
+            <div>
+              <label
+                htmlFor="wa-banner-heading"
+                className="block type-label text-slate-600 mb-1"
+              >
+                Heading
+              </label>
+              <input
+                id="wa-banner-heading"
+                type="text"
+                value={channelSettings.whatsapp.heading}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    whatsapp: { ...prev.whatsapp, heading: e.target.value },
+                  }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="wa-banner-subheading"
+                className="block type-label text-slate-600 mb-1"
+              >
+                Description / Subheading
+              </label>
+              <input
+                id="wa-banner-subheading"
+                type="text"
+                value={channelSettings.whatsapp.subheading}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    whatsapp: { ...prev.whatsapp, subheading: e.target.value },
+                  }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="wa-banner-url" className="block type-label text-slate-600 mb-1">
+                Official WhatsApp Channel URL
+              </label>
+              <input
+                id="wa-banner-url"
+                type="url"
+                value={channelSettings.whatsapp.url}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    whatsapp: { ...prev.whatsapp, url: e.target.value },
+                  }))
+                }
+                placeholder="https://whatsapp.com/channel/..."
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Telegram Controls */}
+          <div className="lg:col-span-5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 p-4 space-y-3">
+            <p className="text-xs font-semibold text-[#102A43]">Telegram Channel Banner</p>
+            <div>
+              <label
+                htmlFor="tg-banner-heading"
+                className="block type-label text-slate-600 mb-1"
+              >
+                Heading
+              </label>
+              <input
+                id="tg-banner-heading"
+                type="text"
+                value={channelSettings.telegram.heading}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    telegram: { ...prev.telegram, heading: e.target.value },
+                  }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="tg-banner-subheading"
+                className="block type-label text-slate-600 mb-1"
+              >
+                Description / Subheading
+              </label>
+              <input
+                id="tg-banner-subheading"
+                type="text"
+                value={channelSettings.telegram.subheading}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    telegram: { ...prev.telegram, subheading: e.target.value },
+                  }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="tg-banner-url" className="block type-label text-slate-600 mb-1">
+                Official Telegram Channel URL
+              </label>
+              <input
+                id="tg-banner-url"
+                type="url"
+                value={channelSettings.telegram.url}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    telegram: { ...prev.telegram, url: e.target.value },
+                  }))
+                }
+                placeholder="https://t.me/..."
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Placement Frequency */}
+          <div className="lg:col-span-2 rounded-xl bg-[#F8FAFC] border border-slate-200/80 p-4 flex flex-col justify-between gap-3">
+            <div className="space-y-2">
+              <label
+                htmlFor="channel-interval-jobs"
+                className="block type-label text-slate-600"
+              >
+                Placement Interval (Jobs)
+              </label>
+              <input
+                id="channel-interval-jobs"
+                type="number"
+                min={3}
+                max={50}
+                value={channelSettings.intervalJobs}
+                onChange={(e) =>
+                  setChannelSettings((prev) => ({
+                    ...prev,
+                    intervalJobs: Number(e.target.value) || 5,
+                  }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {[5, 8, 10].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() =>
+                      setChannelSettings((prev) => ({ ...prev, intervalJobs: preset }))
+                    }
+                    className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
+                      channelSettings.intervalJobs === preset
+                        ? 'bg-[#00182D] text-[#00E879]'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    Every {preset}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Shown between job cards every {Math.max(3, channelSettings.intervalJobs || 5)}{' '}
+                listings (min 3).
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingChannelSettings}
+              className="w-full px-4 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              {savingChannelSettings ? 'Saving...' : 'Save Channels'}
+            </button>
+          </div>
+        </div>
+
+        {/* Live Stacked Feed Preview */}
+        {(channelSettings.whatsapp.enabled || channelSettings.telegram.enabled) && (
+          <div className="pt-2 border-t border-slate-100 space-y-2.5">
+            <p className="text-xs font-medium text-slate-500">
+              Live Feed Preview (rendered vertically after every{' '}
+              {Math.max(3, channelSettings.intervalJobs || 5)} job cards)
+            </p>
+            <ChannelPromotionalBanners settings={channelSettings} previewMode />
+          </div>
+        )}
       </form>
 
       {/* Advertising Performance KPIs */}

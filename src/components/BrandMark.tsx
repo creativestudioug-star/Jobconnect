@@ -58,6 +58,7 @@ interface CompanyLogoProps {
   name: string;
   brandColor?: string;
   size?: 'sm' | 'md' | 'lg';
+  className?: string;
 }
 
 export const CompanyLogo: React.FC<CompanyLogoProps> = ({
@@ -66,21 +67,24 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
   name,
   brandColor = '#00182D',
   size = 'md',
+  className = '',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const sizeClass =
+  const baseSizeClass =
     size === 'sm'
       ? 'w-10 h-10 text-xs rounded-lg'
       : size === 'lg'
         ? 'w-16 h-16 text-lg rounded-xl'
         : 'w-12 h-12 text-sm rounded-xl';
+  const sizeClass = `${baseSizeClass} ${className}`.trim();
 
   if (logoUrl && !imgFailed) {
     return (
       <img
         src={logoUrl}
         alt={name}
+        referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
         className={`${sizeClass} shrink-0 object-cover border border-slate-200 bg-white`}
       />

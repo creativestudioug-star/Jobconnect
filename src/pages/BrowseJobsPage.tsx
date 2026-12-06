@@ -15,13 +15,19 @@ import {
 } from 'lucide-react';
 import { POPULAR_SEARCHES, UGANDA_LOCATIONS } from '../data/constants';
 import { useApp } from '../context/AppContext';
-import { EmploymentType, JobListing } from '../types/database';
+import { EmploymentType, JobListing, ChannelBannersSettings } from '../types/database';
 import { JobCard } from '../components/JobCard';
 import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
 import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
 import { SearchableCombobox } from '../components/SearchableCombobox';
 import { BannerAdSlot } from '../components/BannerAdSlot';
+import { ChannelPromotionalBanners } from '../components/ChannelPromotionalBanners';
+import {
+  CHANNEL_BANNERS_UPDATED_EVENT,
+  DEFAULT_CHANNEL_BANNERS_SETTINGS,
+  adService,
+} from '../services/adService';
 
 const EMPLOYMENT_TYPES: Array<'All' | EmploymentType> = [
   'All',
@@ -74,10 +80,28 @@ export const BrowseJobsPage: React.FC = () => {
   const [employmentType, setEmploymentType] = useState<'All' | EmploymentType>('All');
   const [minSalary, setMinSalary] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'recent' | 'salary'>('recent');
-  const [viewMode, setViewMode] = useState<'grid' | 'row'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'row'>('row');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [isFiltering, setIsFiltering] = useState(false);
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
+  const [channelSettings, setChannelSettings] = useState<ChannelBannersSettings>(
+    DEFAULT_CHANNEL_BANNERS_SETTINGS
+  );
+
+  useEffect(() => {
+    let active = true;
+    const loadChannelSettings = async () => {
+      const loaded = await adService.fetchChannelBannerSettings();
+      if (active) setChannelSettings(loaded);
+    };
+    void loadChannelSettings();
+    const onUpdated = () => void loadChannelSettings();
+    window.addEventListener(CHANNEL_BANNERS_UPDATED_EVENT, onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener(CHANNEL_BANNERS_UPDATED_EVENT, onUpdated);
+    };
+  }, []);
 
   useEffect(() => {
     if (
@@ -836,19 +860,33 @@ export const BrowseJobsPage: React.FC = () => {
                   <div
                     className={
                       viewMode === 'grid'
-                        ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
-                        : 'space-y-3.5'
+                        ? 'grid grid-cols-1 xl:grid-cols-2 gap-4'
+                        : 'space-y-4'
                     }
                   >
-                    {visibleJobs.map((job) => (
-                      <JobCard
-                        key={job.id}
-                        job={job}
-                        variant={viewMode}
-                        company={companies.find((c) => c.id === job.companyId)}
-                        onApplyClick={(target) => setApplyingJob(target)}
-                      />
-                    ))}
+                    {visibleJobs.map((job, index) => {
+                      const interval = Math.max(3, channelSettings.intervalJobs || 5);
+                      const shouldInsertBanners =
+                        (channelSettings.whatsapp.enabled || channelSettings.telegram.enabled) &&
+                        (index + 1) % interval === 0 &&
+                        index + 1 < visibleJobs.length;
+
+                      return (
+                        <React.Fragment key={job.id}>
+                          <JobCard
+                            job={job}
+                            variant={viewMode}
+                            company={companies.find((c) => c.id === job.companyId)}
+                            onApplyClick={(target) => setApplyingJob(target)}
+                          />
+                          {shouldInsertBanners && (
+                            <div className={viewMode === 'grid' ? 'xl:col-span-2' : ''}>
+                              <ChannelPromotionalBanners settings={channelSettings} />
+                            </div>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
                   </div>
 
                   {/* Pagination / Load More */}

@@ -15,6 +15,7 @@ import {
   AdTargetPage,
   Advertisement,
   AdvertisementInput,
+  ChannelBannersSettings,
 } from '../types/database';
 import {
   detectAdMediaTypeFromUrl,
@@ -24,16 +25,34 @@ import {
   validateAdImageFile,
   validateAdMediaFile,
   validateAdSchedule,
+  validateChannelBannersSettings,
   validateDestinationUrl,
 } from './adValidation';
 
 export const ADS_UPDATED_EVENT = 'jobconnect:ads-updated';
 export const AD_SETTINGS_UPDATED_EVENT = 'jobconnect:ad-settings-updated';
+export const CHANNEL_BANNERS_UPDATED_EVENT = 'jobconnect:channel-banners-updated';
 
 export const DEFAULT_AD_SETTINGS: AdDisplaySettings = {
   initialDelaySeconds: 60,
   repeatIntervalSeconds: 180,
   adsEnabled: true,
+};
+
+export const DEFAULT_CHANNEL_BANNERS_SETTINGS: ChannelBannersSettings = {
+  intervalJobs: 5,
+  whatsapp: {
+    enabled: true,
+    heading: 'Get DAILY Job Updates',
+    subheading: 'JobConnect256 WhatsApp Channel',
+    url: 'https://whatsapp.com/channel/jobconnect256',
+  },
+  telegram: {
+    enabled: true,
+    heading: 'Get DAILY Job Updates',
+    subheading: 'JobConnect256 Telegram Channel',
+    url: 'https://t.me/jobconnect256',
+  },
 };
 
 interface SupabaseAdRow {
@@ -127,6 +146,74 @@ function emitAdsUpdated(): void {
 
 function emitAdSettingsUpdated(): void {
   window.dispatchEvent(new CustomEvent(AD_SETTINGS_UPDATED_EVENT));
+}
+
+function emitChannelBannersUpdated(): void {
+  window.dispatchEvent(new CustomEvent(CHANNEL_BANNERS_UPDATED_EVENT));
+}
+
+function normalizeChannelBannersRow(
+  raw: unknown,
+  updatedAt?: string
+): ChannelBannersSettings {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const waRaw =
+    obj.whatsapp && typeof obj.whatsapp === 'object'
+      ? (obj.whatsapp as Record<string, unknown>)
+      : {};
+  const tgRaw =
+    obj.telegram && typeof obj.telegram === 'object'
+      ? (obj.telegram as Record<string, unknown>)
+      : {};
+
+  const waUrlCheck = validateDestinationUrl(String(waRaw.url || ''));
+  const tgUrlCheck = validateDestinationUrl(String(tgRaw.url || ''));
+
+  const intervalNum = Number(obj.intervalJobs ?? DEFAULT_CHANNEL_BANNERS_SETTINGS.intervalJobs);
+
+  return {
+    intervalJobs:
+      Number.isFinite(intervalNum) && intervalNum >= 3 && intervalNum <= 50
+        ? Math.round(intervalNum)
+        : DEFAULT_CHANNEL_BANNERS_SETTINGS.intervalJobs,
+    whatsapp: {
+      enabled:
+        typeof waRaw.enabled === 'boolean'
+          ? waRaw.enabled
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.whatsapp.enabled,
+      heading:
+        typeof waRaw.heading === 'string' && waRaw.heading.trim()
+          ? waRaw.heading.trim()
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.whatsapp.heading,
+      subheading:
+        typeof waRaw.subheading === 'string' && waRaw.subheading.trim()
+          ? waRaw.subheading.trim()
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.whatsapp.subheading,
+      url:
+        waUrlCheck.valid && waUrlCheck.normalizedUrl
+          ? waUrlCheck.normalizedUrl
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.whatsapp.url,
+    },
+    telegram: {
+      enabled:
+        typeof tgRaw.enabled === 'boolean'
+          ? tgRaw.enabled
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.telegram.enabled,
+      heading:
+        typeof tgRaw.heading === 'string' && tgRaw.heading.trim()
+          ? tgRaw.heading.trim()
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.telegram.heading,
+      subheading:
+        typeof tgRaw.subheading === 'string' && tgRaw.subheading.trim()
+          ? tgRaw.subheading.trim()
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.telegram.subheading,
+      url:
+        tgUrlCheck.valid && tgUrlCheck.normalizedUrl
+          ? tgUrlCheck.normalizedUrl
+          : DEFAULT_CHANNEL_BANNERS_SETTINGS.telegram.url,
+    },
+    updatedAt,
+  };
 }
 
 function isVideoMetadataSchemaError(
@@ -304,6 +391,79 @@ export const adService = {
       adsEnabled: Boolean(row.ads_enabled),
       updatedAt: row.updated_at,
     };
+  },
+
+  async fetchChannelBannerSettings(): Promise<ChannelBannersSettings> {
+    if (!supabase) return DEFAULT_CHANNEL_BANNERS_SETTINGS;
+
+    const { data, error } = await supabase
+      .from(SUPABASE_TABLES.adSettings)
+      .select('id, channel_banners, updated_at')
+      .eq('id', 1)
+      .maybeSingle();
+
+    if (error || !data) {
+      return DEFAULT_CHANNEL_BANNERS_SETTINGS;
+    }
+
+    const row = data as { channel_banners?: unknown; updated_at?: string };
+    return normalizeChannelBannersRow(row.channel_banners, row.updated_at);
+  },
+
+  async updateChannelBannerSettings(
+    settings: Omit<ChannelBannersSettings, 'updatedAt'>
+  ): Promise<ChannelBannersSettings> {
+    const validation = validateChannelBannersSettings(settings);
+    if (!validation.valid || !validation.sanitized) {
+      throw new Error(validation.error || 'Invalid social channel banner settings.');
+    }
+
+    const client = requireSupabase();
+    const { data: authData } = await client.auth.getUser();
+
+    let { data, error } = await client
+      .from(SUPABASE_TABLES.adSettings)
+      .update({
+        channel_banners: validation.sanitized,
+        updated_by: authData.user?.id ?? null,
+      })
+      .eq('id', 1)
+      .select('id, channel_banners, updated_at')
+      .maybeSingle();
+
+    if (!error && !data) {
+      const insertAttempt = await client
+        .from(SUPABASE_TABLES.adSettings)
+        .upsert(
+          {
+            id: 1,
+            initial_delay_seconds: DEFAULT_AD_SETTINGS.initialDelaySeconds,
+            repeat_interval_seconds: DEFAULT_AD_SETTINGS.repeatIntervalSeconds,
+            ads_enabled: DEFAULT_AD_SETTINGS.adsEnabled,
+            channel_banners: validation.sanitized,
+            updated_by: authData.user?.id ?? null,
+          },
+          { onConflict: 'id' }
+        )
+        .select('id, channel_banners, updated_at')
+        .single();
+      data = insertAttempt.data;
+      error = insertAttempt.error;
+    }
+
+    if (error || !data) {
+      const msg = error?.message || 'Unable to save channel banner settings.';
+      if (msg.toLowerCase().includes('channel_banners')) {
+        throw new Error(
+          'Database column channel_banners is missing. Run supabase/migrations/011_channel_banners.sql in your Supabase SQL Editor.'
+        );
+      }
+      throw new Error(msg);
+    }
+
+    emitChannelBannersUpdated();
+    const row = data as { channel_banners?: unknown; updated_at?: string };
+    return normalizeChannelBannersRow(row.channel_banners, row.updated_at);
   },
 
   async fetchAllAds(): Promise<Advertisement[]> {
