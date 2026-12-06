@@ -85,6 +85,7 @@ export const LoginPage: React.FC = () => {
     resendVerification,
     supabaseConfigured,
     navigate,
+    currentPath,
     intendedAuthRole,
     setIntendedAuthRole,
   } = useApp();
@@ -105,15 +106,18 @@ export const LoginPage: React.FC = () => {
     if (qRole) {
       setSelectedRole(qRole);
       setIntendedAuthRole(qRole);
-    } else if (intendedAuthRole && !selectedRole) {
-      setSelectedRole(intendedAuthRole);
     }
-  }, [intendedAuthRole, selectedRole, setIntendedAuthRole]);
+  }, [currentPath, setIntendedAuthRole]);
 
   const handleChooseRole = (role: AuthAccountRole) => {
     setSelectedRole(role);
     setIntendedAuthRole(role);
     setError('');
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('role', role);
+      window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -197,8 +201,9 @@ export const LoginPage: React.FC = () => {
           >
             <button
               type="button"
+              aria-pressed={selectedRole === 'job_seeker'}
               onClick={() => handleChooseRole('job_seeker')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
+              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
                 selectedRole === 'job_seeker'
                   ? 'bg-[#00182D] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#00182D]'
@@ -214,8 +219,9 @@ export const LoginPage: React.FC = () => {
 
             <button
               type="button"
+              aria-pressed={selectedRole === 'employer'}
               onClick={() => handleChooseRole('employer')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
+              className={`cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all min-h-[44px] ${
                 selectedRole === 'employer'
                   ? 'bg-[#00182D] text-white shadow-xs'
                   : 'text-slate-600 hover:text-[#00182D]'
