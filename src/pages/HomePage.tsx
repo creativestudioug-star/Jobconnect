@@ -46,16 +46,9 @@ export const HomePage: React.FC = () => {
   const [location, setLocation] = useState('All Locations');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedType, setSelectedType] = useState<string>('All');
-  const [sectorFilterQuery, setSectorFilterQuery] = useState('');
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
 
   const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
-
-  const filteredDiscoverySectors = useMemo(() => {
-    const q = sectorFilterQuery.trim().toLowerCase();
-    if (!q) return activeSectors;
-    return activeSectors.filter((s) => s.name.toLowerCase().includes(q));
-  }, [activeSectors, sectorFilterQuery]);
 
   const approvedJobs = useMemo(
     () => jobs.filter((j) => j.approvalStatus === 'approved'),
@@ -116,49 +109,51 @@ export const HomePage: React.FC = () => {
     <div>
       {/* Hero Section */}
       <section className="bg-[#00182D] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-11">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 lg:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             {/* Left Copy & Search */}
             <div className="lg:col-span-7 flex flex-col justify-center">
-              <p className="type-eyebrow text-[#00E879] mb-2.5">
+              <p className="type-eyebrow text-[#00E879] mb-3">
                 {BRAND.tagline} · {BRAND.shortDescriptor}
               </p>
 
-              <h1 className="type-display text-white max-w-2xl">
-                Find Your Dream Job, Build a Better Future
+              <h1 className="type-display text-white max-w-xl">
+                Find the Right Opportunity.
+                <br />
+                Build Your Future.
               </h1>
 
-              <p className="mt-3.5 type-body text-slate-300 max-w-xl">
-                Explore verified vacancies from leading banks, telecoms, fintech startups, and
-                development organizations across Kampala and regional hubs.
+              <p className="mt-4 text-[15px] sm:text-base leading-[1.65] font-normal text-slate-300 max-w-[34rem]">
+                Discover verified career opportunities from trusted employers across Uganda. Find
+                roles that match your skills, experience and ambitions.
               </p>
 
               {/* Search Bar */}
               <form
                 onSubmit={handleHeroSearch}
-                className="mt-6 bg-white rounded-xl p-2 shadow-xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                className="mt-6 bg-white rounded-xl p-1.5 sm:p-2 border border-white/10 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2"
               >
                 <div className="flex items-center gap-2.5 px-3 py-2 flex-1 min-w-0">
-                  <Search className="w-5 h-5 text-slate-400 shrink-0" />
+                  <Search className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                   <input
                     type="text"
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
-                    placeholder="Job title, skills, or company (e.g. SafeBoda)"
+                    placeholder="Job title, skills, or company"
                     aria-label="Job title, skills, or company"
-                    className="w-full text-sm text-[#00182D] placeholder:text-slate-400 focus:outline-none bg-transparent"
+                    className="w-full text-sm font-normal text-[#00182D] placeholder:text-slate-400 placeholder:font-normal focus:outline-none bg-transparent"
                   />
                 </div>
 
-                <div className="hidden sm:block w-px h-7 bg-slate-200" aria-hidden="true" />
+                <div className="hidden sm:block w-px h-7 bg-slate-200 shrink-0" aria-hidden="true" />
 
-                <div className="flex items-center gap-2 px-3 py-2 sm:w-48">
-                  <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+                <div className="flex items-center gap-2 px-3 py-2 sm:w-48 border-t sm:border-t-0 border-slate-100">
+                  <MapPin className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                   <select
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     aria-label="Select location in Uganda"
-                    className="w-full text-sm text-[#00182D] bg-transparent focus:outline-none cursor-pointer"
+                    className="w-full text-sm font-normal text-[#00182D] bg-transparent focus:outline-none cursor-pointer"
                   >
                     {UGANDA_LOCATIONS.map((loc) => (
                       <option key={loc} value={loc}>
@@ -170,21 +165,23 @@ export const HomePage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
+                  className="px-5 py-2.5 sm:py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   Search Jobs
                 </button>
               </form>
 
               {/* Popular Job Searches */}
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-slate-400 font-medium mr-1">Popular searches:</span>
+              <div className="mt-4 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="text-xs font-medium text-slate-400 mr-1">
+                  Popular searches:
+                </span>
                 {POPULAR_SEARCHES.map((term) => (
                   <button
                     key={term}
                     type="button"
                     onClick={() => handlePopularClick(term)}
-                    className="px-3 py-1.5 rounded-md bg-[#032542] hover:bg-white/15 border border-white/10 text-slate-100 font-medium transition-colors whitespace-nowrap shrink-0"
+                    className="px-2.5 py-1 rounded border border-white/15 bg-[#032542]/70 hover:bg-[#032542] hover:border-white/30 text-xs font-normal text-slate-200 transition-colors whitespace-nowrap shrink-0"
                   >
                     {term}
                   </button>
@@ -194,19 +191,18 @@ export const HomePage: React.FC = () => {
 
             {/* Right Visual */}
             <div className="lg:col-span-5 flex">
-              <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl min-h-[240px] lg:min-h-[340px]">
+              <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-sm min-h-[240px] lg:min-h-[340px]">
                 <ResilientImage
                   src={HERO_IMAGE_URL}
                   alt="Ugandan professionals collaborating in a modern Kampala office"
                   className="w-full h-full object-cover lg:h-full"
                   fallbackTitle="Kampala Corporate & Tech Talent"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#00182D]/85 via-[#00182D]/20 to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <p className="text-xs font-semibold text-[#00E879]">
+                <div className="absolute inset-x-0 bottom-0 bg-[#00182D]/90 border-t border-white/10 px-4 py-3.5 text-white">
+                  <p className="text-xs font-medium text-[#00E879]">
                     Kampala · Entebbe · Jinja · Mbarara
                   </p>
-                  <p className="text-sm font-semibold mt-0.5">
+                  <p className="text-sm font-medium text-slate-100 mt-0.5">
                     Connecting vetted professionals with top Ugandan employers
                   </p>
                 </div>
@@ -221,30 +217,34 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8 divide-y sm:divide-y-0 lg:divide-x divide-white/10">
             <div className="pt-1 sm:pt-0">
-              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
                 {approvedJobs.length}
               </p>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">Active verified vacancies</p>
+              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
+                Active verified vacancies
+              </p>
             </div>
             <div className="pt-1 sm:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
                 {companies.length}
               </p>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
                 Registered Ugandan employers
               </p>
             </div>
             <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
                 {activeSectors.length}
               </p>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">Core hiring sectors</p>
+              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
+                Core hiring sectors
+              </p>
             </div>
             <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
                 {verificationRate}
               </p>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
                 Employer URSB verification rate
               </p>
             </div>
@@ -306,7 +306,7 @@ export const HomePage: React.FC = () => {
                 />
 
                 <div className="mt-5 pt-4 border-t border-slate-100">
-                  <h4 className="type-label text-slate-500 uppercase tracking-wider mb-2.5">
+                  <h4 className="type-label text-slate-500 mb-2.5">
                     Employment Type
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -380,7 +380,7 @@ export const HomePage: React.FC = () => {
                 </div>
               ) : dataError ? (
                 <div className="bg-white rounded-xl border border-red-200 p-8 text-center">
-                  <p className="font-display text-lg font-bold text-[#00182D]">
+                  <p className="type-card-title text-lg text-[#00182D]">
                     Unable to Load Vacancies
                   </p>
                   <p className="text-sm text-red-600 mt-1">{dataError}</p>
@@ -389,7 +389,7 @@ export const HomePage: React.FC = () => {
                 <div className="space-y-4">
                   <div className="bg-white rounded-xl border border-slate-200/90 p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <p className="font-display text-lg font-bold text-[#00182D]">
+                      <p className="type-card-title text-lg text-[#00182D]">
                         {approvedJobs.length === 0
                           ? 'New verified roles are published daily'
                           : 'No featured vacancies match this filter'}
@@ -506,7 +506,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {featuredCompanies.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {featuredCompanies.map((company) => {
                 const openCount = approvedJobs.filter((j) => j.companyId === company.id).length;
                 return (
@@ -564,7 +564,7 @@ export const HomePage: React.FC = () => {
               })}
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-slate-200/90 p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-[#00182D] text-[#00E879] flex items-center justify-center shrink-0">
                   <Building2 className="w-5 h-5" />
@@ -589,55 +589,6 @@ export const HomePage: React.FC = () => {
             </div>
           )}
 
-          {/* Sector Quick Grid with Live Counts & Search */}
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                Explore {activeSectors.length} Employment Sectors
-              </p>
-              <div className="relative w-full sm:w-72">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={sectorFilterQuery}
-                  onChange={(e) => setSectorFilterQuery(e.target.value)}
-                  placeholder="Search sectors (e.g. Healthcare, IT)..."
-                  aria-label="Search employment sectors"
-                  className="w-full h-10 pl-8 pr-3 rounded-lg border border-slate-300/80 bg-white text-xs sm:text-sm text-[#00182D] placeholder:text-slate-400 focus:outline-none focus:border-[#00182D]"
-                />
-              </div>
-            </div>
-
-            {filteredDiscoverySectors.length === 0 ? (
-              <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs sm:text-sm text-slate-500">
-                No employment sectors matched “{sectorFilterQuery}”.
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {filteredDiscoverySectors.map((sector) => {
-                  const count = sectorJobCounts[sector.id] || 0;
-                  return (
-                    <button
-                      key={sector.id}
-                      type="button"
-                      onClick={() => handleSectorBrowse(sector.name, sector.id)}
-                      className="bg-white rounded-xl border border-slate-200/80 hover:border-[#00182D] px-4 py-3.5 text-left transition-colors group flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-semibold text-[#00182D] group-hover:text-[#047857] truncate">
-                          {sector.name}
-                        </p>
-                        <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                          {count} {count === 1 ? 'vacancy' : 'vacancies'}
-                        </p>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#00182D] shrink-0" />
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
         </div>
       </section>
 

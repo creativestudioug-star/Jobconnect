@@ -57,10 +57,10 @@ export const Navbar: React.FC = () => {
                 key={item.path}
                 type="button"
                 onClick={() => handleLinkClick(item.path)}
-                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 ${
+                className={`whitespace-nowrap shrink-0 py-1 border-b-2 font-medium transition-colors duration-150 ${
                   isActive
-                    ? 'text-[#00182D] border-[#00E879] font-semibold'
-                    : 'border-transparent font-medium hover:text-[#00182D] hover:border-slate-300'
+                    ? 'text-[#00182D] border-[#00E879]'
+                    : 'border-transparent hover:text-[#00182D] hover:border-slate-300'
                 }`}
               >
                 {item.label}
