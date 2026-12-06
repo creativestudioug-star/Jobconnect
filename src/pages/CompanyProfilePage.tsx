@@ -93,12 +93,16 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
                       <h1 className="type-page-title text-[#00182D]">
                         {company.name}
                       </h1>
-                      {company.verificationStatus === 'verified' && (
+                      {company.verificationStatus === 'verified' ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
                           <ShieldCheck className="w-4 h-4" />
                           Verified
                         </span>
-                      )}
+                      ) : company.isSample ? (
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-medium">
+                          Sample Organization · Unverified
+                        </span>
+                      ) : null}
                     </div>
                     <p className="type-support text-slate-600 mt-0.5">
                       {company.industry} · {company.location}, Uganda · {company.size}

@@ -9,6 +9,8 @@ export const UGANDA_LOCATIONS = [
   'All Locations',
   'Kampala',
   'Entebbe',
+  'Wakiso',
+  'Mukono',
   'Jinja',
   'Mbarara',
   'Gulu',
@@ -16,17 +18,6 @@ export const UGANDA_LOCATIONS = [
   'Lira',
   'Fort Portal',
   'Remote Uganda',
-] as const;
-
-export const JOB_CATEGORIES = [
-  'Engineering & IT',
-  'Finance & Banking',
-  'Telecom & Mobile Money',
-  'Healthcare & NGOs',
-  'Agriculture & Agribusiness',
-  'Energy & Infrastructure',
-  'Sales & Marketing',
-  'Operations & Logistics',
 ] as const;
 
 export const POPULAR_SEARCHES = [

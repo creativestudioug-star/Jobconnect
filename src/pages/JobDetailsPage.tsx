@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   Calendar,
   CheckCircle2,
+  Eye,
   Flag,
   MapPin,
   ShieldCheck,
@@ -24,12 +25,15 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
   const {
     jobs,
     companies,
+    resolveSectorForJob,
     navigate,
     savedJobIds,
     toggleSaveJob,
     applications,
     seekerProfile,
     reportJob,
+    recordJobView,
+    authLoading,
   } = useApp();
 
   const [applyTarget, setApplyTarget] = useState<JobListing | null>(null);
@@ -40,17 +44,38 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
   const job = jobs.find((j) => j.id === jobId);
   const company = companies.find((c) => c.id === job?.companyId);
 
+  const triggeredViewJobRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (authLoading || !job || job.approvalStatus !== 'approved') return;
+    if (triggeredViewJobRef.current === job.id) return;
+    triggeredViewJobRef.current = job.id;
+    void recordJobView(job.id);
+  }, [authLoading, job, recordJobView]);
+
   const relatedJobs = useMemo(() => {
     if (!job) return [];
-    const sameCat = jobs.filter(
-      (j) => j.id !== job.id && j.approvalStatus === 'approved' && j.category === job.category
+    const targetSectorId = resolveSectorForJob(job)?.id;
+    const sameSub = jobs.filter(
+      (j) =>
+        j.id !== job.id &&
+        j.approvalStatus === 'approved' &&
+        ((job.subcategoryId && j.subcategoryId === job.subcategoryId) ||
+          (job.subcategoryName && j.subcategoryName === job.subcategoryName))
     );
-    if (sameCat.length >= 2) return sameCat.slice(0, 4);
+    const sameSubIds = new Set(sameSub.map((j) => j.id));
+    const sameCat = jobs.filter((j) => {
+      if (j.id === job.id || j.approvalStatus !== 'approved' || sameSubIds.has(j.id)) return false;
+      const secId = resolveSectorForJob(j)?.id;
+      return (targetSectorId && secId === targetSectorId) || j.category === job.category;
+    });
+    const combined = [...sameSub, ...sameCat];
+    if (combined.length >= 2) return combined.slice(0, 4);
+    const combinedIds = new Set(combined.map((j) => j.id));
     const others = jobs.filter(
-      (j) => j.id !== job.id && j.approvalStatus === 'approved' && j.category !== job.category
+      (j) => j.id !== job.id && j.approvalStatus === 'approved' && !combinedIds.has(j.id)
     );
-    return [...sameCat, ...others].slice(0, 4);
-  }, [job, jobs]);
+    return [...combined, ...others].slice(0, 4);
+  }, [job, jobs, resolveSectorForJob]);
 
   if (!job) {
     return (
@@ -103,8 +128,14 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
             <ArrowLeft className="w-4 h-4" />
             Back to Browse Jobs
           </button>
-          <div className="text-xs text-slate-300 flex items-center gap-2">
+          <div className="text-xs text-slate-300 flex flex-wrap items-center gap-2">
             <span>{job.category}</span>
+            {job.subcategoryName && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{job.subcategoryName}</span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>{job.location}</span>
           </div>
@@ -136,12 +167,16 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                         >
                           {company?.name || 'Verified Employer'}
                         </button>
-                        {company?.verificationStatus === 'verified' && (
+                        {company?.verificationStatus === 'verified' ? (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             Verified Employer
                           </span>
-                        )}
+                        ) : job.isSample || company?.isSample ? (
+                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-medium">
+                            Sample Listing · Pending Employer Verification
+                          </span>
+                        ) : null}
                       </div>
                       <h1 className="type-page-title text-[#00182D] mt-1 break-words">
                         {job.title}
@@ -155,6 +190,12 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                         <span>{job.employmentType}</span>
                         <span aria-hidden="true">·</span>
                         <span>{job.category}</span>
+                        {job.subcategoryName && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{job.subcategoryName}</span>
+                          </>
+                        )}
                         <span aria-hidden="true">·</span>
                         <span>{job.experienceLevel}</span>
                       </div>
@@ -184,6 +225,13 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                         {job.applicantsCount}
                       </strong>{' '}
                       applicants
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Eye className="w-4 h-4 text-slate-400" />
+                      <strong className="text-[#00182D] font-mono tabular-nums">
+                        {job.viewsCount.toLocaleString()}
+                      </strong>{' '}
+                      {job.viewsCount === 1 ? 'view' : 'views'}
                     </span>
                   </div>
 
@@ -262,6 +310,24 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                   </ul>
                 </section>
 
+                {job.skills && job.skills.length > 0 && (
+                  <section className="pt-5 border-t border-slate-100">
+                    <h2 className="type-card-title text-lg text-[#00182D] mb-2.5">
+                      Required Skills
+                    </h2>
+                    <div className="flex flex-wrap gap-2">
+                      {job.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-3 py-1.5 rounded-md bg-[#EAF0F4] text-[#032542] text-xs font-medium"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 <section className="pt-5 border-t border-slate-100">
                   <h2 className="type-card-title text-lg text-[#00182D] mb-3">
                     Benefits & Perks
@@ -307,6 +373,18 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                     <dt>Location</dt>
                     <dd className="font-medium text-white">{job.location}</dd>
                   </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Views</dt>
+                    <dd className="font-medium text-white tabular-nums">
+                      {job.viewsCount.toLocaleString()}
+                    </dd>
+                  </div>
+                  {job.applicationMethod && (
+                    <div className="pt-2 border-t border-white/10 space-y-1">
+                      <dt className="text-slate-400">Application Method</dt>
+                      <dd className="font-medium text-white">{job.applicationMethod}</dd>
+                    </div>
+                  )}
                 </dl>
                 {!existingApplication && (
                   <button

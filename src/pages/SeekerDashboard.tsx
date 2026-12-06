@@ -21,7 +21,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { JOB_CATEGORIES, UGANDA_LOCATIONS } from '../data/constants';
+import { UGANDA_LOCATIONS } from '../data/constants';
 import { useApp } from '../context/AppContext';
 import { ApplicationStatus, JobListing } from '../types/database';
 import { calculateProfileCompletion } from '../services/repository';
@@ -30,6 +30,8 @@ import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { JobCard } from '../components/JobCard';
 import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
+import { SearchableCombobox } from '../components/SearchableCombobox';
+import { NotificationsPanel } from '../components/NotificationsPanel';
 import {
   JobCategoryDropdown,
   parseCategoryList,
@@ -98,6 +100,20 @@ const SUGGESTED_SKILLS_BY_SECTOR: Record<string, string[]> = {
     'Leadership',
   ],
 };
+
+function getSuggestedSkillsForSectorName(name: string): string[] {
+  const lower = name.toLowerCase();
+  if (lower.includes('tech') || lower.includes('it') || lower.includes('engineering')) {
+    return SUGGESTED_SKILLS_BY_SECTOR['Engineering & IT'];
+  }
+  if (lower.includes('finance') || lower.includes('account') || lower.includes('bank')) {
+    return SUGGESTED_SKILLS_BY_SECTOR['Finance & Accounting'];
+  }
+  if (lower.includes('telecom') || lower.includes('network')) {
+    return SUGGESTED_SKILLS_BY_SECTOR['Telecoms & Networks'];
+  }
+  return SUGGESTED_SKILLS_BY_SECTOR.default;
+}
 
 const EMPLOYMENT_TYPE_OPTIONS = [
   'Full-time',
@@ -201,6 +217,12 @@ const STATUS_META: Record<
     textClass: 'text-red-700',
     bgClass: 'bg-red-50',
   },
+  withdrawn: {
+    label: 'Withdrawn',
+    step: 0,
+    textClass: 'text-slate-600',
+    bgClass: 'bg-slate-100',
+  },
 };
 
 interface SeekerDashboardProps {
@@ -223,20 +245,44 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
     completePasswordReset,
     jobs,
     companies,
+    sectors,
+    subcategories,
+    resolveSectorForJob,
     savedJobIds,
     applications,
+    withdrawApplication,
     jobAlerts,
     createJobAlert,
     toggleJobAlert,
     deleteJobAlert,
+    notifications,
     navigate,
     pushToast,
   } = useApp();
+
+  const unreadNotificationsCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications]
+  );
+
+  const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
+  const sectorNames = useMemo(() => activeSectors.map((s) => s.name), [activeSectors]);
+  const activeSubcategories = useMemo(
+    () => subcategories.filter((sub) => sub.isActive),
+    [subcategories]
+  );
+  const sectorNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const sec of activeSectors) map.set(sec.id, sec.name);
+    return map;
+  }, [activeSectors]);
 
   const [activeTab, setActiveTab] = useState(initialTab);
   const [profileSubTab, setProfileSubTab] = useState<ProfileStepId>('info');
   const [profileJustCompleted, setProfileJustCompleted] = useState(false);
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
+  const [confirmWithdrawId, setConfirmWithdrawId] = useState<string | null>(null);
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingCv, setUploadingCv] = useState(false);
   const [savingStep, setSavingStep] = useState(false);
@@ -252,7 +298,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
   const [phone, setPhone] = useState(seekerProfile.phone);
   const [location, setLocation] = useState(seekerProfile.location || 'Kampala');
   const [preferredCategory, setPreferredCategory] = useState(
-    seekerProfile.preferredCategory || JOB_CATEGORIES[0]
+    seekerProfile.preferredCategory || ''
   );
   const [headline, setHeadline] = useState(seekerProfile.headline);
   const [bio, setBio] = useState(seekerProfile.bio);
@@ -296,7 +342,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
       setPhone(savedDraft?.phone ?? seekerProfile.phone);
       setLocation(savedDraft?.location ?? (seekerProfile.location || 'Kampala'));
       setPreferredCategory(
-        savedDraft?.preferredCategory ?? (seekerProfile.preferredCategory || JOB_CATEGORIES[0])
+        savedDraft?.preferredCategory ?? (seekerProfile.preferredCategory || '')
       );
       setHeadline(savedDraft?.headline ?? seekerProfile.headline);
       setBio(savedDraft?.bio ?? seekerProfile.bio);
@@ -386,8 +432,36 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
   const [alertTitle, setAlertTitle] = useState('');
   const [alertKeyword, setAlertKeyword] = useState('');
   const [alertLocation, setAlertLocation] = useState('Kampala');
-  const [alertCategory, setAlertCategory] = useState<string>(JOB_CATEGORIES[0]);
+  const [alertCategory, setAlertCategory] = useState<string>('');
+  const [alertSubcategoryId, setAlertSubcategoryId] = useState<string>('');
   const [alertFrequency, setAlertFrequency] = useState<'Daily' | 'Weekly'>('Daily');
+
+  const alertSubcategoryOptions = useMemo(() => {
+    const selectedSectorNames = parseCategoryList(alertCategory);
+    const selectedSectorIds = new Set(
+      activeSectors
+        .filter((s) => selectedSectorNames.includes(s.name))
+        .map((s) => s.id)
+    );
+    const filtered =
+      selectedSectorIds.size > 0
+        ? activeSubcategories.filter((sub) => selectedSectorIds.has(sub.sectorId))
+        : activeSubcategories;
+    return filtered.map((sub) => ({
+      value: sub.id,
+      label: sub.name,
+      meta: selectedSectorIds.size === 1 ? undefined : sectorNameById.get(sub.sectorId),
+    }));
+  }, [activeSectors, activeSubcategories, alertCategory, sectorNameById]);
+
+  useEffect(() => {
+    if (
+      alertSubcategoryId &&
+      !alertSubcategoryOptions.some((opt) => opt.value === alertSubcategoryId)
+    ) {
+      setAlertSubcategoryId('');
+    }
+  }, [alertSubcategoryId, alertSubcategoryOptions]);
 
   // Password settings form
   const [newPassword, setNewPassword] = useState('');
@@ -402,7 +476,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
     if (selectedCats.length === 0) return SUGGESTED_SKILLS_BY_SECTOR.default;
     const merged = new Set<string>();
     for (const cat of selectedCats) {
-      for (const skill of SUGGESTED_SKILLS_BY_SECTOR[cat] || SUGGESTED_SKILLS_BY_SECTOR.default) {
+      for (const skill of getSuggestedSkillsForSectorName(cat)) {
         merged.add(skill);
       }
     }
@@ -423,8 +497,10 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
     const approved = jobs.filter((j) => j.approvalStatus === 'approved');
     const seekerCats = parseCategoryList(seekerProfile.preferredCategory);
     return approved
-      .filter(
-        (j) =>
+      .filter((j) => {
+        const resolvedSectorName = resolveSectorForJob(j)?.name || j.category;
+        return (
+          seekerCats.includes(resolvedSectorName) ||
           seekerCats.includes(j.category) ||
           j.location === seekerProfile.location ||
           seekerProfile.skills.some(
@@ -432,9 +508,10 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               j.title.toLowerCase().includes(s.toLowerCase()) ||
               j.summary.toLowerCase().includes(s.toLowerCase())
           )
-      )
+        );
+      })
       .slice(0, 4);
-  }, [jobs, seekerProfile]);
+  }, [jobs, resolveSectorForJob, seekerProfile]);
 
   const navItems: DashboardNavItem[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -455,8 +532,14 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
     {
       id: 'alerts',
       label: 'Job Alerts',
-      icon: Bell,
+      icon: Sparkles,
       badgeCount: jobAlerts.filter((a) => a.active).length,
+    },
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      icon: Bell,
+      badgeCount: unreadNotificationsCount,
     },
     { id: 'settings', label: 'Account Settings', icon: Settings },
   ];
@@ -838,16 +921,29 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
       pushToast('Missing fields', 'Provide an alert title and keyword.', 'error');
       return;
     }
+    const selectedSectorNames = parseCategoryList(alertCategory);
+    const chosenSub = alertSubcategoryId
+      ? activeSubcategories.find((sub) => sub.id === alertSubcategoryId)
+      : undefined;
+    const matchedSector =
+      selectedSectorNames.length === 1
+        ? activeSectors.find((s) => s.name === selectedSectorNames[0])
+        : chosenSub
+          ? activeSectors.find((s) => s.id === chosenSub.sectorId)
+          : undefined;
     await createJobAlert({
       title: alertTitle.trim(),
       keyword: alertKeyword.trim(),
       location: alertLocation,
-      category: alertCategory,
+      category: alertCategory || matchedSector?.name || '',
+      sectorId: matchedSector?.id,
+      subcategoryId: chosenSub?.id,
       frequency: alertFrequency,
       active: true,
     });
     setAlertTitle('');
     setAlertKeyword('');
+    setAlertSubcategoryId('');
   };
 
   const handlePasswordUpdate = async (e: React.FormEvent) => {
@@ -1396,9 +1492,10 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     </label>
                     <JobCategoryDropdown
                       id="seeker-sector"
-                      options={JOB_CATEGORIES}
+                      options={sectorNames}
                       selected={parseCategoryList(preferredCategory)}
                       onChange={(next) => setPreferredCategory(serializeCategoryList(next))}
+                      searchPlaceholder="Search sectors..."
                       ariaLabel="Preferred job categories"
                     />
                   </div>
@@ -2244,14 +2341,17 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               const company = companies.find((c) => c.id === job?.companyId);
               const meta = STATUS_META[app.status];
               const stages = ['Submitted', 'Under Review', 'Shortlisted', 'Interview'];
+              const canWithdraw =
+                app.status === 'submitted' || app.status === 'under_review';
+              const isConfirmingWithdraw = confirmWithdrawId === app.id;
 
               return (
                 <div
                   key={app.id}
-                  className="bg-white rounded-xl border border-slate-200 p-6 space-y-5"
+                  className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="flex items-start gap-3.5">
+                    <div className="flex items-start gap-3.5 min-w-0">
                       <CompanyLogo
                         logoKey={company?.logoKey || 'generic'}
                         logoUrl={company?.logoUrl}
@@ -2259,55 +2359,121 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         brandColor={company?.brandColor}
                         size="md"
                       />
-                      <div>
+                      <div className="min-w-0">
                         <button
                           type="button"
                           onClick={() => job && navigate(`/jobs/${job.id}`)}
-                          className="font-display text-lg font-bold text-[#102A43] hover:text-[#08A66A] text-left"
+                          className="font-display text-base sm:text-lg font-bold text-[#102A43] hover:text-[#08A66A] text-left break-words"
                         >
-                          {job?.title}
+                          {job?.title || 'Job Vacancy'}
                         </button>
-                        <p className="text-xs text-slate-600 mt-0.5">
+                        <p className="text-xs text-slate-600 mt-0.5 break-words">
                           {company?.name} · {job?.location} · Applied{' '}
-                          <span className="font-mono">{app.appliedAt}</span>
+                          <span className="font-mono tabular-nums">{app.appliedAt}</span>
                         </p>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <p className="text-xs text-slate-500 mt-1 break-words">
                           CV Submitted: <span className="font-medium">{app.cvFileName}</span>
+                          {app.applicationReference && (
+                            <>
+                              {' '}
+                              · Ref:{' '}
+                              <span className="font-mono text-[#102A43]">
+                                {app.applicationReference}
+                              </span>
+                            </>
+                          )}
                         </p>
+                        {app.applicantConfirmationSent && (
+                          <p className="text-[11px] text-[#08A66A] mt-1 font-medium">
+                            Confirmation email sent
+                          </p>
+                        )}
                       </div>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 ${meta.bgClass} ${meta.textClass}`}
-                    >
-                      <Clock className="w-3.5 h-3.5" />
-                      {meta.label}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${meta.bgClass} ${meta.textClass}`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {meta.label}
+                      </span>
+
+                      {canWithdraw && !isConfirmingWithdraw && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmWithdrawId(app.id)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50 min-h-[36px]"
+                        >
+                          Withdraw
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Application Status Tracking Bar */}
-                  {app.status !== 'rejected' && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-                      {stages.map((stage, idx) => {
-                        const active = meta.step >= idx + 1;
-                        return (
-                          <div key={stage} className="space-y-1.5">
-                            <div
-                              className={`h-1.5 rounded-full ${
-                                active ? 'bg-[#08A66A]' : 'bg-slate-200'
-                              }`}
-                            />
-                            <p
-                              className={`text-[11px] font-medium ${
-                                active ? 'text-[#102A43]' : 'text-slate-400'
-                              }`}
-                            >
-                              {stage}
-                            </p>
-                          </div>
-                        );
-                      })}
+                  {isConfirmingWithdraw && (
+                    <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <p className="text-xs text-red-800 font-medium">
+                        Withdraw your application for {job?.title}? The employer will be notified.
+                      </p>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          disabled={withdrawingId === app.id}
+                          onClick={() => setConfirmWithdrawId(null)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 min-h-[36px]"
+                        >
+                          Keep Application
+                        </button>
+                        <button
+                          type="button"
+                          disabled={withdrawingId === app.id}
+                          onClick={async () => {
+                            setWithdrawingId(app.id);
+                            try {
+                              const ok = await withdrawApplication(app.id);
+                              if (ok) setConfirmWithdrawId(null);
+                            } finally {
+                              setWithdrawingId(null);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold min-h-[36px] disabled:opacity-60"
+                        >
+                          {withdrawingId === app.id ? 'Withdrawing...' : 'Confirm Withdraw'}
+                        </button>
+                      </div>
                     </div>
+                  )}
+
+                  {/* Application Status Tracking Bar */}
+                  {app.status === 'withdrawn' ? (
+                    <p className="text-xs text-slate-500 pt-1">
+                      Application withdrawn{app.withdrawnAt ? ` on ${app.withdrawnAt}` : ''}.
+                    </p>
+                  ) : (
+                    app.status !== 'rejected' && (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+                        {stages.map((stage, idx) => {
+                          const active = meta.step >= idx + 1;
+                          return (
+                            <div key={stage} className="space-y-1.5">
+                              <div
+                                className={`h-1.5 rounded-full ${
+                                  active ? 'bg-[#08A66A]' : 'bg-slate-200'
+                                }`}
+                              />
+                              <p
+                                className={`text-[11px] font-medium ${
+                                  active ? 'text-[#102A43]' : 'text-slate-400'
+                                }`}
+                              >
+                                {stage}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )
                   )}
                 </div>
               );
@@ -2378,14 +2544,36 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 htmlFor="alert-categories"
                 className="block text-xs font-semibold text-slate-600 mb-1"
               >
-                Job Categories
+                Employment Sectors
               </label>
               <JobCategoryDropdown
                 id="alert-categories"
-                options={JOB_CATEGORIES}
+                options={sectorNames}
                 selected={parseCategoryList(alertCategory)}
                 onChange={(next) => setAlertCategory(serializeCategoryList(next))}
-                ariaLabel="Alert job categories"
+                placeholderEmpty="All Employment Sectors"
+                searchPlaceholder="Search sectors..."
+                ariaLabel="Alert employment sectors"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="alert-subcategory"
+                className="block text-xs font-semibold text-slate-600 mb-1"
+              >
+                Subcategory <span className="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <SearchableCombobox
+                id="alert-subcategory"
+                options={alertSubcategoryOptions}
+                value={alertSubcategoryId}
+                onChange={setAlertSubcategoryId}
+                allOptionLabel="All Subcategories"
+                placeholder="All Subcategories"
+                searchPlaceholder="Search subcategories..."
+                emptyMessage="No matching subcategories"
+                clearable
+                ariaLabel="Alert subcategory"
               />
             </div>
             <button
@@ -2402,19 +2590,25 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 No job alerts configured yet.
               </div>
             ) : (
-              jobAlerts.map((alert) => (
-                <div
-                  key={alert.id}
-                  className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-display text-base font-bold text-[#102A43] break-words">
-                      {alert.title}
-                    </p>
-                    <p className="text-xs text-slate-600 mt-0.5 break-words">
-                      {alert.keyword} · {alert.location} · {alert.frequency} digest
-                    </p>
-                  </div>
+              jobAlerts.map((alert) => {
+                const subName = alert.subcategoryId
+                  ? activeSubcategories.find((s) => s.id === alert.subcategoryId)?.name
+                  : undefined;
+                return (
+                  <div
+                    key={alert.id}
+                    className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-display text-base font-bold text-[#102A43] break-words">
+                        {alert.title}
+                      </p>
+                      <p className="text-xs text-slate-600 mt-0.5 break-words">
+                        {alert.keyword} · {alert.location}
+                        {alert.category ? ` · ${alert.category}` : ''}
+                        {subName ? ` (${subName})` : ''} · {alert.frequency} digest
+                      </p>
+                    </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
@@ -2437,7 +2631,8 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     </button>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -2535,6 +2730,8 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
           </form>
         </div>
       )}
+
+      {activeTab === 'notifications' && <NotificationsPanel />}
 
       <ApplyModal
         job={applyingJob}

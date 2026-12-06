@@ -45,6 +45,10 @@ export const SUPABASE_TABLES = {
   profiles: 'profiles',
   companies: 'companies',
   jobs: 'jobs',
+  sectors: 'sectors',
+  subcategories: 'subcategories',
+  jobTitles: 'job_titles',
+  sectorJobCounts: 'sector_job_counts',
   jobApplications: 'job_applications',
   savedJobs: 'saved_jobs',
   education: 'education',
@@ -58,6 +62,7 @@ export const SUPABASE_TABLES = {
   reportedJobs: 'reported_jobs',
   subscriptions: 'employer_subscriptions',
   invoices: 'billing_invoices',
+  applicationEmailLogs: 'application_email_logs',
 } as const;
 
 export function requireSupabase(): SupabaseClient {

@@ -23,7 +23,12 @@ export type ApplicationStatus =
   | 'under_review'
   | 'shortlisted'
   | 'interview'
-  | 'rejected';
+  | 'rejected'
+  | 'withdrawn';
+
+export type EmailDeliveryStatus = 'pending' | 'sent' | 'failed' | 'skipped';
+
+export type ApplicationDeliveryMode = 'email' | 'dashboard' | 'both';
 
 export interface UserProfile {
   id: string;
@@ -79,17 +84,54 @@ export interface SeekerProfile extends UserProfile {
   weeklyDigestEnabled: boolean;
 }
 
+export interface Sector {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Subcategory {
+  id: string;
+  sectorId: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface JobTitleOption {
+  id: string;
+  subcategoryId: string;
+  title: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface Company {
   id: string;
   ownerUserId: string;
   name: string;
   slug: string;
   industry: string;
+  sectorId?: string;
   location: string;
   size: string;
   foundedYear: number;
   website: string;
   email: string;
+  applicationEmail?: string;
+  applicationEmailVerified?: boolean;
+  applicationEmailVerifiedAt?: string;
+  applicationDeliveryMode?: ApplicationDeliveryMode;
   phone: string;
   ursbNumber: string;
   verificationStatus: VerificationStatus;
@@ -100,6 +142,7 @@ export interface Company {
   summary: string;
   mission: string;
   benefits: string[];
+  isSample?: boolean;
   createdAt: string;
 }
 
@@ -108,6 +151,11 @@ export interface JobListing {
   companyId: string;
   title: string;
   category: string;
+  sectorId?: string;
+  subcategoryId?: string;
+  jobTitleId?: string;
+  subcategoryName?: string;
+  isCustomTitle?: boolean;
   location: string;
   employmentType: EmploymentType;
   salaryMinUgx: number;
@@ -116,17 +164,23 @@ export interface JobListing {
   experienceLevel: string;
   deadline: string;
   postedAt: string;
+  postedDate: string;
   featured: boolean;
   approvalStatus: JobApprovalStatus;
   summary: string;
   responsibilities: string[];
   requirements: string[];
+  skills: string[];
   benefits: string[];
+  applicationMethod?: string;
   applicantsCount: number;
+  viewsCount: number;
+  isSample?: boolean;
 }
 
 export interface JobApplication {
   id: string;
+  applicationReference?: string;
   jobId: string;
   seekerId: string;
   seekerName: string;
@@ -139,8 +193,28 @@ export interface JobApplication {
   cvStoragePath?: string;
   coverNote: string;
   status: ApplicationStatus;
+  withdrawnAt?: string;
+  emailDeliveryStatus?: EmailDeliveryStatus;
+  emailDeliveryAttempts?: number;
+  emailDeliveryError?: string;
+  emailLastAttemptAt?: string;
+  emailSentAt?: string;
+  applicantConfirmationSent?: boolean;
   appliedAt: string;
   updatedAt: string;
+}
+
+export interface ApplicationEmailLog {
+  id: string;
+  applicationId: string;
+  recipientEmail: string;
+  recipientRole: 'employer' | 'applicant';
+  deliveryStatus: 'sent' | 'failed' | 'skipped';
+  provider: string;
+  providerMessageId?: string;
+  errorMessage?: string;
+  attemptNumber: number;
+  createdAt: string;
 }
 
 export interface JobAlert {
@@ -150,6 +224,8 @@ export interface JobAlert {
   keyword: string;
   location: string;
   category: string;
+  sectorId?: string;
+  subcategoryId?: string;
   frequency: 'Daily' | 'Weekly';
   active: boolean;
   createdAt: string;

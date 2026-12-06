@@ -124,6 +124,12 @@ export function getRouteSeoMeta(pathname: string): RouteSeoMeta {
       description: `Manage your CV profile, saved vacancies, and applications on ${BRAND.name}.`,
     };
   }
+  if (clean === '/notifications') {
+    return {
+      title: `Notifications | ${BRAND.name}`,
+      description: `Review application updates, employer alerts, and workspace notifications on ${BRAND.name}.`,
+    };
+  }
 
   return {
     title: BRAND.metaTitle,

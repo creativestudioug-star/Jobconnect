@@ -26,23 +26,7 @@ import { SeekerDashboard } from './pages/SeekerDashboard';
 import { EmployerDashboard } from './pages/EmployerDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { InterstitialAdManager } from './components/InterstitialAdManager';
-import { BrandMark, BrandWordmark } from './components/BrandMark';
 import { UserRole } from './types/database';
-
-const SessionCheckScreen: React.FC<{ label?: string }> = ({
-  label = 'Verifying your session...',
-}) => (
-  <div className="min-h-screen bg-[#F3F6F8] flex items-center justify-center p-6">
-    <div className="bg-white rounded-2xl border border-slate-200 px-8 py-7 text-center shadow-xs space-y-4">
-      <div className="inline-flex items-center justify-center gap-2.5">
-        <BrandMark className="w-8 h-8 shrink-0" />
-        <BrandWordmark variant="dark" className="text-lg" />
-      </div>
-      <div className="w-7 h-7 border-2 border-[#00E879] border-t-transparent rounded-full animate-spin mx-auto" />
-      <p className="text-sm font-medium text-[#00182D]">{label}</p>
-    </div>
-  </div>
-);
 
 const ProtectedWorkspace: React.FC<{
   allowedRole: UserRole;
@@ -91,19 +75,15 @@ const ProtectedWorkspace: React.FC<{
     redirectedRef.current = false;
   }, [adminVerified, authLoading, currentUser, isAuthorized, navigate, pushToast]);
 
-  if (authLoading) {
-    return <SessionCheckScreen />;
-  }
-
-  if (!currentUser || !isAuthorized) {
-    return <SessionCheckScreen label="Redirecting to your workspace..." />;
+  if (authLoading || !currentUser || !isAuthorized) {
+    return <div className="min-h-screen bg-[#F3F6F8]" aria-busy="true" />;
   }
 
   return <>{children}</>;
 };
 
 const AppRouter: React.FC = () => {
-  const { currentPath, authLoading, currentUser } = useApp();
+  const { currentPath, currentUser } = useApp();
   const cleanPath = currentPath.split('?')[0] || '/';
 
   // Protected Job Seeker workspace routes
@@ -182,6 +162,29 @@ const AppRouter: React.FC = () => {
     );
   }
 
+  // Unified Notifications route across authenticated roles
+  if (cleanPath === '/notifications') {
+    if (currentUser?.role === 'employer') {
+      return (
+        <ProtectedWorkspace allowedRole="employer">
+          <EmployerDashboard initialTab="notifications" />
+        </ProtectedWorkspace>
+      );
+    }
+    if (currentUser?.role === 'admin') {
+      return (
+        <ProtectedWorkspace allowedRole="admin">
+          <AdminDashboard initialTab="notifications" />
+        </ProtectedWorkspace>
+      );
+    }
+    return (
+      <ProtectedWorkspace allowedRole="job_seeker">
+        <SeekerDashboard initialTab="notifications" />
+      </ProtectedWorkspace>
+    );
+  }
+
   // Standalone SaaS Authentication Routes (no public Navbar/Footer or MobileBottomNav)
   if (cleanPath === '/login') return <LoginPage />;
   if (cleanPath === '/register') return <RegisterPage />;
@@ -191,7 +194,6 @@ const AppRouter: React.FC = () => {
   if (cleanPath === '/reset-password') return <ResetPasswordPage />;
 
   if (cleanPath === '/' || cleanPath === '') {
-    if (authLoading) return <SessionCheckScreen />;
     if (!currentUser) return <AuthLandingPage />;
   }
 

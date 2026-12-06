@@ -16,7 +16,6 @@ import {
   CAREER_ARTICLES,
   CAREER_BANNER_IMAGE_URL,
   HERO_IMAGE_URL,
-  JOB_CATEGORIES,
   POPULAR_SEARCHES,
   UGANDA_LOCATIONS,
 } from '../data/constants';
@@ -31,39 +30,52 @@ import { BannerAdSlot } from '../components/BannerAdSlot';
 import { BRAND } from '../config/brand';
 
 export const HomePage: React.FC = () => {
-  const { jobs, companies, dataLoading, dataError, navigate, setSearchIntent } = useApp();
+  const {
+    jobs,
+    companies,
+    sectors,
+    sectorJobCounts,
+    resolveSectorForJob,
+    dataLoading,
+    dataError,
+    navigate,
+    setSearchIntent,
+  } = useApp();
 
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState('All Locations');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedType, setSelectedType] = useState<string>('All');
+  const [sectorFilterQuery, setSectorFilterQuery] = useState('');
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
+
+  const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
+
+  const filteredDiscoverySectors = useMemo(() => {
+    const q = sectorFilterQuery.trim().toLowerCase();
+    if (!q) return activeSectors;
+    return activeSectors.filter((s) => s.name.toLowerCase().includes(q));
+  }, [activeSectors, sectorFilterQuery]);
 
   const approvedJobs = useMemo(
     () => jobs.filter((j) => j.approvalStatus === 'approved'),
     [jobs]
   );
 
-  const categoryCounts = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const cat of JOB_CATEGORIES) {
-      map[cat] = approvedJobs.filter((j) => j.category === cat).length;
-    }
-    return map;
-  }, [approvedJobs]);
-
   const displayedJobs = useMemo(() => {
     return approvedJobs
       .filter((job) => {
-        if (selectedCategories.length > 0 && !selectedCategories.includes(job.category)) {
-          return false;
+        if (selectedCategories.length > 0) {
+          const resolved = resolveSectorForJob(job);
+          const effectiveName = resolved?.name || job.category;
+          if (!selectedCategories.includes(effectiveName)) return false;
         }
         if (selectedType !== 'All' && job.employmentType !== selectedType) return false;
         return true;
       })
       .sort((a, b) => Number(b.featured) - Number(a.featured))
       .slice(0, 8);
-  }, [approvedJobs, selectedCategories, selectedType]);
+  }, [approvedJobs, resolveSectorForJob, selectedCategories, selectedType]);
 
   const featuredCompanies = useMemo(() => {
     return [...companies]
@@ -95,8 +107,8 @@ export const HomePage: React.FC = () => {
     navigate('/jobs');
   };
 
-  const handleSectorBrowse = (cat: string) => {
-    setSearchIntent({ category: cat });
+  const handleSectorBrowse = (sectorName: string, sectorId?: string) => {
+    setSearchIntent({ category: sectorName, sectorId });
     navigate('/jobs');
   };
 
@@ -224,7 +236,7 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="pt-3 lg:pt-0 lg:pl-8">
               <p className="text-2xl sm:text-[1.75rem] font-bold text-[#00E879] tracking-tight tabular-nums">
-                {JOB_CATEGORIES.length}
+                {activeSectors.length}
               </p>
               <p className="text-xs sm:text-sm text-slate-300 mt-0.5">Core hiring sectors</p>
             </div>
@@ -283,11 +295,14 @@ export const HomePage: React.FC = () => {
                 </div>
 
                 <JobCategoryDropdown
-                  options={JOB_CATEGORIES}
+                  options={activeSectors.map((s) => s.name)}
                   selected={selectedCategories}
                   onChange={setSelectedCategories}
-                  counts={categoryCounts}
-                  ariaLabel="Filter featured vacancies by job category"
+                  counts={sectorJobCounts}
+                  placeholderEmpty="Select sectors"
+                  placeholderMore="Select more sectors"
+                  searchPlaceholder="Search all sectors..."
+                  ariaLabel="Filter featured vacancies by employment sector"
                 />
 
                 <div className="mt-5 pt-4 border-t border-slate-100">
@@ -409,19 +424,19 @@ export const HomePage: React.FC = () => {
 
                   {/* Compact Sector Discovery Grid when listings are sparse */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {JOB_CATEGORIES.slice(0, 4).map((cat) => (
+                    {activeSectors.slice(0, 4).map((sector) => (
                       <button
-                        key={cat}
+                        key={sector.id}
                         type="button"
-                        onClick={() => handleSectorBrowse(cat)}
+                        onClick={() => handleSectorBrowse(sector.name, sector.id)}
                         className="bg-white rounded-xl border border-slate-200/90 hover:border-[#032542] p-4 text-left flex items-center justify-between gap-3 transition-colors group"
                       >
                         <div>
                           <p className="text-sm font-semibold text-[#00182D] group-hover:text-[#047857] transition-colors">
-                            {cat}
+                            {sector.name}
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                            {categoryCounts[cat] || 0} open roles
+                            {sectorJobCounts[sector.id] || 0} open roles
                           </p>
                         </div>
                         <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#00182D]" />
@@ -574,26 +589,54 @@ export const HomePage: React.FC = () => {
             </div>
           )}
 
-          {/* Sector Quick Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {JOB_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => handleSectorBrowse(cat)}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-[#00182D] px-4 py-3.5 text-left transition-colors group flex items-center justify-between gap-2"
-              >
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-semibold text-[#00182D] group-hover:text-[#047857] truncate">
-                    {cat}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                    {categoryCounts[cat] || 0} {categoryCounts[cat] === 1 ? 'vacancy' : 'vacancies'}
-                  </p>
-                </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#00182D] shrink-0" />
-              </button>
-            ))}
+          {/* Sector Quick Grid with Live Counts & Search */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                Explore {activeSectors.length} Employment Sectors
+              </p>
+              <div className="relative w-full sm:w-72">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={sectorFilterQuery}
+                  onChange={(e) => setSectorFilterQuery(e.target.value)}
+                  placeholder="Search sectors (e.g. Healthcare, IT)..."
+                  aria-label="Search employment sectors"
+                  className="w-full h-10 pl-8 pr-3 rounded-lg border border-slate-300/80 bg-white text-xs sm:text-sm text-[#00182D] placeholder:text-slate-400 focus:outline-none focus:border-[#00182D]"
+                />
+              </div>
+            </div>
+
+            {filteredDiscoverySectors.length === 0 ? (
+              <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs sm:text-sm text-slate-500">
+                No employment sectors matched “{sectorFilterQuery}”.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {filteredDiscoverySectors.map((sector) => {
+                  const count = sectorJobCounts[sector.id] || 0;
+                  return (
+                    <button
+                      key={sector.id}
+                      type="button"
+                      onClick={() => handleSectorBrowse(sector.name, sector.id)}
+                      className="bg-white rounded-xl border border-slate-200/80 hover:border-[#00182D] px-4 py-3.5 text-left transition-colors group flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-semibold text-[#00182D] group-hover:text-[#047857] truncate">
+                          {sector.name}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                          {count} {count === 1 ? 'vacancy' : 'vacancies'}
+                        </p>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#00182D] shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -7,10 +7,13 @@ import {
 import {
   AccountStatus,
   AppNotification,
+  ApplicationDeliveryMode,
+  ApplicationEmailLog,
   ApplicationStatus,
   BillingInvoice,
   Company,
   EducationItem,
+  EmailDeliveryStatus,
   EmployerSubscription,
   EmploymentType,
   ExperienceItem,
@@ -18,7 +21,10 @@ import {
   JobApplication,
   JobApprovalStatus,
   JobListing,
+  JobTitleOption,
   ReportedJob,
+  Sector,
+  Subcategory,
   SubscriptionPlanTier,
   UserProfile,
   VerificationStatus,
@@ -31,17 +37,54 @@ import {
 } from './fileValidation';
 import { formatSalaryRange } from './repository';
 
+interface SectorRow {
+  id: string;
+  name: string;
+  slug: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+interface SubcategoryRow {
+  id: string;
+  sector_id: string;
+  name: string;
+  slug: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+interface JobTitleRow {
+  id: string;
+  subcategory_id: string;
+  title: string;
+  slug: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 interface CompanyRow {
   id: string;
-  owner_user_id: string;
+  owner_user_id: string | null;
   name: string;
   slug: string;
   industry: string;
+  sector_id?: string | null;
   location: string;
   size: string;
   founded_year: number;
   website: string;
   email: string;
+  application_email?: string | null;
+  application_email_verified?: boolean | null;
+  application_email_verified_at?: string | null;
+  application_delivery_mode?: ApplicationDeliveryMode | null;
   phone: string;
   ursb_number: string;
   verification_status: VerificationStatus;
@@ -52,6 +95,7 @@ interface CompanyRow {
   summary: string;
   mission: string;
   benefits: string[];
+  is_sample?: boolean | null;
   created_at: string;
 }
 
@@ -60,6 +104,11 @@ interface JobRow {
   company_id: string;
   title: string;
   category: string;
+  sector_id?: string | null;
+  subcategory_id?: string | null;
+  job_title_id?: string | null;
+  subcategory_name?: string | null;
+  is_custom_title?: boolean | null;
   location: string;
   employment_type: EmploymentType;
   salary_min_ugx: number;
@@ -72,13 +121,18 @@ interface JobRow {
   summary: string;
   responsibilities: string[];
   requirements: string[];
+  skills?: string[] | null;
   benefits: string[];
+  application_method?: string | null;
   applicants_count: number;
+  views_count?: number | null;
+  is_sample?: boolean | null;
   created_at: string;
 }
 
 interface ApplicationRow {
   id: string;
+  application_reference?: string | null;
   job_id: string;
   seeker_id: string;
   seeker_name: string;
@@ -91,6 +145,13 @@ interface ApplicationRow {
   cv_storage_path: string | null;
   cover_note: string;
   status: ApplicationStatus;
+  withdrawn_at?: string | null;
+  email_delivery_status?: EmailDeliveryStatus | null;
+  email_delivery_attempts?: number | null;
+  email_delivery_error?: string | null;
+  email_last_attempt_at?: string | null;
+  email_sent_at?: string | null;
+  applicant_confirmation_sent?: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -125,6 +186,8 @@ interface JobAlertRow {
   keyword: string;
   location: string;
   category: string;
+  sector_id?: string | null;
+  subcategory_id?: string | null;
   frequency: 'Daily' | 'Weekly';
   active: boolean;
   created_at: string;
@@ -188,18 +251,81 @@ function formatPostedRelative(iso: string): string {
   return iso.slice(0, 10);
 }
 
+function toTaxonomySlug(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function isMissingTaxonomyRelation(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  const code = (error.code || '').toUpperCase();
+  const msg = (error.message || '').toLowerCase();
+  return (
+    code === '42P01' ||
+    code === 'PGRST205' ||
+    msg.includes('could not find the table') ||
+    msg.includes('does not exist')
+  );
+}
+
+function mapSector(row: SectorRow): Sector {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    sortOrder: Number(row.sort_order ?? 0),
+    isActive: Boolean(row.is_active),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapSubcategory(row: SubcategoryRow): Subcategory {
+  return {
+    id: row.id,
+    sectorId: row.sector_id,
+    name: row.name,
+    slug: row.slug,
+    sortOrder: Number(row.sort_order ?? 0),
+    isActive: Boolean(row.is_active),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapJobTitleOption(row: JobTitleRow): JobTitleOption {
+  return {
+    id: row.id,
+    subcategoryId: row.subcategory_id,
+    title: row.title,
+    slug: row.slug,
+    sortOrder: Number(row.sort_order ?? 0),
+    isActive: Boolean(row.is_active),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
 function mapCompany(row: CompanyRow): Company {
   return {
     id: row.id,
-    ownerUserId: row.owner_user_id,
+    ownerUserId: row.owner_user_id || '',
     name: row.name,
     slug: row.slug,
     industry: row.industry,
+    sectorId: row.sector_id ?? undefined,
     location: row.location,
     size: row.size,
     foundedYear: Number(row.founded_year ?? 2022),
     website: row.website || '',
     email: row.email,
+    applicationEmail: row.application_email ?? row.email,
+    applicationEmailVerified: Boolean(row.application_email_verified),
+    applicationEmailVerifiedAt: row.application_email_verified_at ?? undefined,
+    applicationDeliveryMode: row.application_delivery_mode ?? 'both',
     phone: row.phone || '',
     ursbNumber: row.ursb_number || 'URSB-PENDING',
     verificationStatus: row.verification_status,
@@ -210,6 +336,7 @@ function mapCompany(row: CompanyRow): Company {
     summary: row.summary || '',
     mission: row.mission || '',
     benefits: Array.isArray(row.benefits) ? row.benefits : [],
+    isSample: Boolean(row.is_sample),
     createdAt: row.created_at.slice(0, 10),
   };
 }
@@ -220,6 +347,11 @@ function mapJob(row: JobRow): JobListing {
     companyId: row.company_id,
     title: row.title,
     category: row.category,
+    sectorId: row.sector_id ?? undefined,
+    subcategoryId: row.subcategory_id ?? undefined,
+    jobTitleId: row.job_title_id ?? undefined,
+    subcategoryName: row.subcategory_name ?? undefined,
+    isCustomTitle: Boolean(row.is_custom_title),
     location: row.location,
     employmentType: row.employment_type,
     salaryMinUgx: Number(row.salary_min_ugx),
@@ -228,19 +360,27 @@ function mapJob(row: JobRow): JobListing {
     experienceLevel: row.experience_level,
     deadline: String(row.deadline).slice(0, 10),
     postedAt: formatPostedRelative(row.created_at),
+    postedDate: String(row.created_at).slice(0, 10),
     featured: Boolean(row.featured),
     approvalStatus: row.approval_status,
     summary: row.summary,
     responsibilities: Array.isArray(row.responsibilities) ? row.responsibilities : [],
     requirements: Array.isArray(row.requirements) ? row.requirements : [],
+    skills: Array.isArray(row.skills) ? row.skills : [],
     benefits: Array.isArray(row.benefits) ? row.benefits : [],
+    applicationMethod: row.application_method ?? undefined,
     applicantsCount: Number(row.applicants_count ?? 0),
+    viewsCount: Number(row.views_count ?? 0),
+    isSample: Boolean(row.is_sample),
   };
 }
 
 function mapApplication(row: ApplicationRow): JobApplication {
   return {
     id: row.id,
+    applicationReference:
+      row.application_reference ??
+      `JC256-${row.created_at.slice(0, 10).replace(/-/g, '')}-${row.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`,
     jobId: row.job_id,
     seekerId: row.seeker_id,
     seekerName: row.seeker_name,
@@ -251,8 +391,15 @@ function mapApplication(row: ApplicationRow): JobApplication {
     seekerSkills: Array.isArray(row.seeker_skills) ? row.seeker_skills : [],
     cvFileName: row.cv_file_name,
     cvStoragePath: row.cv_storage_path ?? undefined,
-    coverNote: row.cover_note,
+    coverNote: row.cover_note || '',
     status: row.status,
+    withdrawnAt: row.withdrawn_at ? row.withdrawn_at.slice(0, 10) : undefined,
+    emailDeliveryStatus: row.email_delivery_status ?? 'pending',
+    emailDeliveryAttempts: Number(row.email_delivery_attempts ?? 0),
+    emailDeliveryError: row.email_delivery_error ?? undefined,
+    emailLastAttemptAt: row.email_last_attempt_at ?? undefined,
+    emailSentAt: row.email_sent_at ?? undefined,
+    applicantConfirmationSent: Boolean(row.applicant_confirmation_sent),
     appliedAt: row.created_at.slice(0, 10),
     updatedAt: row.updated_at.slice(0, 10),
   };
@@ -296,6 +443,139 @@ export const supabaseDataService = {
     return {
       companies: ((companiesRes.data || []) as CompanyRow[]).map(mapCompany),
       jobs: ((jobsRes.data || []) as JobRow[]).map(mapJob),
+    };
+  },
+
+  async recordJobView(
+    jobId: string
+  ): Promise<{ viewsCount: number; counted: boolean; reason?: string } | null> {
+    if (!supabase || !jobId) return null;
+
+    const VISITOR_STORAGE_KEY = 'jc256_visitor_id';
+    const SESSION_VIEWED_PREFIX = 'jc256_viewed_job_';
+
+    let visitorToken = '';
+    try {
+      const existing = window.localStorage.getItem(VISITOR_STORAGE_KEY) || '';
+      if (/^[A-Za-z0-9_-]{16,128}$/.test(existing)) {
+        visitorToken = existing;
+      } else {
+        const raw =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID().replace(/-/g, '')
+            : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+        visitorToken = raw.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+        window.localStorage.setItem(VISITOR_STORAGE_KEY, visitorToken);
+      }
+    } catch {
+      visitorToken = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`.padEnd(20, '0');
+    }
+
+    try {
+      const alreadyTrackedInSession = window.sessionStorage.getItem(
+        `${SESSION_VIEWED_PREFIX}${jobId}`
+      );
+      if (alreadyTrackedInSession === '1') {
+        return null;
+      }
+    } catch {
+      // sessionStorage unavailable; server-side unique window still deduplicates
+    }
+
+    const { data, error } = await supabase.rpc('record_job_view', {
+      p_job_id: jobId,
+      p_visitor_token: visitorToken,
+    });
+
+    if (error || !data) {
+      return null;
+    }
+
+    const payload = data as { views_count?: number; counted?: boolean; reason?: string };
+
+    try {
+      if (payload.reason === 'recorded' || payload.reason === 'deduplicated') {
+        window.sessionStorage.setItem(`${SESSION_VIEWED_PREFIX}${jobId}`, '1');
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    return {
+      viewsCount: Number(payload.views_count ?? 0),
+      counted: Boolean(payload.counted),
+      reason: payload.reason,
+    };
+  },
+
+  async fetchTaxonomy(): Promise<{
+    sectors: Sector[];
+    subcategories: Subcategory[];
+    jobTitles: JobTitleOption[];
+    migrationPending: boolean;
+  }> {
+    if (!supabase) {
+      return { sectors: [], subcategories: [], jobTitles: [], migrationPending: false };
+    }
+
+    const [sectorsRes, subcategoriesRes] = await Promise.all([
+      supabase
+        .from(SUPABASE_TABLES.sectors)
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('name', { ascending: true }),
+      supabase
+        .from(SUPABASE_TABLES.subcategories)
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('name', { ascending: true }),
+    ]);
+
+    if (
+      isMissingTaxonomyRelation(sectorsRes.error) ||
+      isMissingTaxonomyRelation(subcategoriesRes.error)
+    ) {
+      return { sectors: [], subcategories: [], jobTitles: [], migrationPending: true };
+    }
+
+    if (sectorsRes.error) {
+      throw new Error(`Failed to load employment sectors: ${sectorsRes.error.message}`);
+    }
+    if (subcategoriesRes.error) {
+      throw new Error(`Failed to load sector subcategories: ${subcategoriesRes.error.message}`);
+    }
+
+    // Fetch all job titles in paginated batches to avoid Supabase's 1000-row default cap
+    const allTitleRows: JobTitleRow[] = [];
+    const batchSize = 1000;
+    let from = 0;
+
+    while (true) {
+      const { data: titleBatch, error: titleErr } = await supabase
+        .from(SUPABASE_TABLES.jobTitles)
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('title', { ascending: true })
+        .range(from, from + batchSize - 1);
+
+      if (isMissingTaxonomyRelation(titleErr)) {
+        return { sectors: [], subcategories: [], jobTitles: [], migrationPending: true };
+      }
+      if (titleErr) {
+        throw new Error(`Failed to load job titles: ${titleErr.message}`);
+      }
+
+      const rows = (titleBatch || []) as JobTitleRow[];
+      allTitleRows.push(...rows);
+      if (rows.length < batchSize) break;
+      from += batchSize;
+    }
+
+    return {
+      sectors: ((sectorsRes.data || []) as SectorRow[]).map(mapSector),
+      subcategories: ((subcategoriesRes.data || []) as SubcategoryRow[]).map(mapSubcategory),
+      jobTitles: allTitleRows.map(mapJobTitleOption),
+      migrationPending: false,
     };
   },
 
@@ -398,6 +678,8 @@ export const supabaseDataService = {
         keyword: r.keyword,
         location: r.location,
         category: r.category,
+        sectorId: r.sector_id ?? undefined,
+        subcategoryId: r.subcategory_id ?? undefined,
         frequency: r.frequency,
         active: r.active,
         createdAt: r.created_at.slice(0, 10),
@@ -745,6 +1027,56 @@ export const supabaseDataService = {
     }
   },
 
+  async sendApplicationEmail(
+    applicationId: string,
+    retry = false
+  ): Promise<{
+    ok: boolean;
+    applicationReference?: string;
+    emailDeliveryStatus: EmailDeliveryStatus;
+    emailDeliveryAttempts?: number;
+    emailDeliveryError?: string;
+    emailLastAttemptAt?: string;
+    emailSentAt?: string;
+    applicantConfirmationSent?: boolean;
+  }> {
+    const client = requireSupabase();
+    const { data, error } = await client.functions.invoke('send-application-email', {
+      body: { applicationId, retry },
+    });
+
+    if (error) {
+      return {
+        ok: false,
+        emailDeliveryStatus: 'failed',
+        emailDeliveryError: error.message || 'Email delivery service is unavailable.',
+      };
+    }
+
+    const res = (data || {}) as {
+      ok?: boolean;
+      applicationReference?: string;
+      emailDeliveryStatus?: EmailDeliveryStatus;
+      emailDeliveryAttempts?: number;
+      emailDeliveryError?: string;
+      emailLastAttemptAt?: string;
+      emailSentAt?: string;
+      applicantConfirmationSent?: boolean;
+      error?: string;
+    };
+
+    return {
+      ok: Boolean(res.ok),
+      applicationReference: res.applicationReference,
+      emailDeliveryStatus: res.emailDeliveryStatus ?? (res.ok ? 'sent' : 'failed'),
+      emailDeliveryAttempts: res.emailDeliveryAttempts,
+      emailDeliveryError: res.emailDeliveryError ?? res.error,
+      emailLastAttemptAt: res.emailLastAttemptAt,
+      emailSentAt: res.emailSentAt,
+      applicantConfirmationSent: res.applicantConfirmationSent,
+    };
+  },
+
   async submitApplication(payload: {
     jobId: string;
     seekerId: string;
@@ -756,7 +1088,7 @@ export const supabaseDataService = {
     seekerSkills: string[];
     cvFileName: string;
     cvStoragePath?: string;
-    coverNote: string;
+    coverNote?: string;
   }): Promise<JobApplication> {
     const client = requireSupabase();
     const { data, error } = await client
@@ -764,15 +1096,15 @@ export const supabaseDataService = {
       .insert({
         job_id: payload.jobId,
         seeker_id: payload.seekerId,
-        seeker_name: payload.seekerName,
-        seeker_email: payload.seekerEmail,
-        seeker_phone: payload.seekerPhone,
+        seeker_name: payload.seekerName.trim(),
+        seeker_email: payload.seekerEmail.trim().toLowerCase(),
+        seeker_phone: payload.seekerPhone.trim(),
         seeker_headline: payload.seekerHeadline,
         seeker_location: payload.seekerLocation,
         seeker_skills: payload.seekerSkills,
         cv_file_name: payload.cvFileName,
         cv_storage_path: payload.cvStoragePath ?? null,
-        cover_note: payload.coverNote.trim(),
+        cover_note: (payload.coverNote || '').trim(),
         status: 'submitted',
       })
       .select('*')
@@ -785,6 +1117,44 @@ export const supabaseDataService = {
       throw new Error(error?.message || 'Unable to submit application.');
     }
 
+    const created = mapApplication(data as ApplicationRow);
+
+    // Trigger Resend Edge Function without rolling back the persisted DB record if email fails
+    try {
+      const emailOutcome = await this.sendApplicationEmail(created.id, false);
+      return {
+        ...created,
+        applicationReference: emailOutcome.applicationReference || created.applicationReference,
+        emailDeliveryStatus: emailOutcome.emailDeliveryStatus,
+        emailDeliveryAttempts: emailOutcome.emailDeliveryAttempts ?? created.emailDeliveryAttempts,
+        emailDeliveryError: emailOutcome.emailDeliveryError,
+        emailLastAttemptAt: emailOutcome.emailLastAttemptAt,
+        emailSentAt: emailOutcome.emailSentAt,
+        applicantConfirmationSent: emailOutcome.applicantConfirmationSent ?? created.applicantConfirmationSent,
+      };
+    } catch (err) {
+      return {
+        ...created,
+        emailDeliveryStatus: 'failed',
+        emailDeliveryError:
+          err instanceof Error ? err.message : 'Unable to reach email delivery service.',
+      };
+    }
+  },
+
+  async withdrawApplication(applicationId: string, seekerId: string): Promise<JobApplication> {
+    const client = requireSupabase();
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.jobApplications)
+      .update({ status: 'withdrawn' })
+      .eq('id', applicationId)
+      .eq('seeker_id', seekerId)
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      throw new Error(error?.message || 'Unable to withdraw application.');
+    }
     return mapApplication(data as ApplicationRow);
   },
 
@@ -795,6 +1165,8 @@ export const supabaseDataService = {
       keyword: string;
       location: string;
       category: string;
+      sectorId?: string;
+      subcategoryId?: string;
       frequency: 'Daily' | 'Weekly';
     }
   ): Promise<JobAlert> {
@@ -807,6 +1179,8 @@ export const supabaseDataService = {
         keyword: payload.keyword.trim(),
         location: payload.location,
         category: payload.category,
+        ...(payload.sectorId ? { sector_id: payload.sectorId } : {}),
+        ...(payload.subcategoryId ? { subcategory_id: payload.subcategoryId } : {}),
         frequency: payload.frequency,
         active: true,
       })
@@ -822,6 +1196,8 @@ export const supabaseDataService = {
       keyword: row.keyword,
       location: row.location,
       category: row.category,
+      sectorId: row.sector_id ?? undefined,
+      subcategoryId: row.subcategory_id ?? undefined,
       frequency: row.frequency,
       active: row.active,
       createdAt: row.created_at.slice(0, 10),
@@ -921,6 +1297,7 @@ export const supabaseDataService = {
     payload: {
       name: string;
       industry: string;
+      sectorId?: string;
       location: string;
       size: string;
       foundedYear: number;
@@ -940,10 +1317,12 @@ export const supabaseDataService = {
         .update({
           name: payload.name.trim(),
           industry: payload.industry,
+          ...(payload.sectorId !== undefined ? { sector_id: payload.sectorId || null } : {}),
           location: payload.location,
           size: payload.size,
           founded_year: payload.foundedYear,
           website: payload.website.trim(),
+          email: payload.email.trim().toLowerCase(),
           phone: payload.phone.trim(),
           ursb_number: payload.ursbNumber.trim() || 'URSB-PENDING',
           summary: payload.summary.trim(),
@@ -967,11 +1346,14 @@ export const supabaseDataService = {
         name: payload.name.trim(),
         slug,
         industry: payload.industry,
+        ...(payload.sectorId ? { sector_id: payload.sectorId } : {}),
         location: payload.location,
         size: payload.size || '10–50 employees',
         founded_year: payload.foundedYear || 2022,
         website: payload.website.trim(),
         email: payload.email.trim().toLowerCase(),
+        application_email: payload.email.trim().toLowerCase(),
+        application_delivery_mode: 'both',
         phone: payload.phone.trim(),
         ursb_number: payload.ursbNumber.trim() || 'URSB-PENDING',
         verification_status: 'pending',
@@ -1059,6 +1441,11 @@ export const supabaseDataService = {
     payload: {
       title: string;
       category: string;
+      sectorId?: string;
+      subcategoryId?: string;
+      jobTitleId?: string;
+      subcategoryName?: string;
+      isCustomTitle?: boolean;
       location: string;
       employmentType: EmploymentType;
       salaryMinUgx: number;
@@ -1080,6 +1467,11 @@ export const supabaseDataService = {
         company_id: companyId,
         title: payload.title.trim(),
         category: payload.category,
+        sector_id: payload.sectorId ?? null,
+        subcategory_id: payload.subcategoryId ?? null,
+        job_title_id: payload.jobTitleId ?? null,
+        subcategory_name: payload.subcategoryName ?? null,
+        is_custom_title: Boolean(payload.isCustomTitle),
         location: payload.location,
         employment_type: payload.employmentType,
         salary_min_ugx: payload.salaryMinUgx,
@@ -1115,6 +1507,113 @@ export const supabaseDataService = {
       .update({ status })
       .eq('id', applicationId);
     if (error) throw new Error(error.message);
+  },
+
+  async updateEmployerEmailSettings(
+    companyId: string,
+    userId: string,
+    payload: {
+      applicationEmail: string;
+      applicationDeliveryMode: ApplicationDeliveryMode;
+    }
+  ): Promise<Company> {
+    const client = requireSupabase();
+    const cleanEmail = payload.applicationEmail.trim().toLowerCase();
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.companies)
+      .update({
+        application_email: cleanEmail,
+        application_delivery_mode: payload.applicationDeliveryMode,
+      })
+      .eq('id', companyId)
+      .eq('owner_user_id', userId)
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      throw new Error(error?.message || 'Unable to update application email settings.');
+    }
+    return mapCompany(data as CompanyRow);
+  },
+
+  async requestEmployerEmailVerification(
+    companyId: string,
+    email: string
+  ): Promise<{ ok: boolean; message?: string; error?: string }> {
+    const client = requireSupabase();
+    const { data, error } = await client.functions.invoke('verify-employer-email', {
+      body: { action: 'send_code', companyId, email: email.trim().toLowerCase() },
+    });
+    if (error) {
+      return { ok: false, error: error.message || 'Verification service unavailable.' };
+    }
+    const res = (data || {}) as { ok?: boolean; message?: string; error?: string };
+    return {
+      ok: Boolean(res.ok),
+      message: res.message,
+      error: res.error,
+    };
+  },
+
+  async confirmEmployerEmailVerification(
+    companyId: string,
+    email: string,
+    code: string
+  ): Promise<{ ok: boolean; verifiedAt?: string; error?: string }> {
+    const client = requireSupabase();
+    const { data, error } = await client.functions.invoke('verify-employer-email', {
+      body: {
+        action: 'confirm_code',
+        companyId,
+        email: email.trim().toLowerCase(),
+        code: code.trim(),
+      },
+    });
+    if (error) {
+      return { ok: false, error: error.message || 'Verification service unavailable.' };
+    }
+    const res = (data || {}) as { ok?: boolean; verifiedAt?: string; error?: string };
+    return {
+      ok: Boolean(res.ok),
+      verifiedAt: res.verifiedAt,
+      error: res.error,
+    };
+  },
+
+  async fetchApplicationEmailLogs(applicationIds: string[]): Promise<ApplicationEmailLog[]> {
+    if (applicationIds.length === 0) return [];
+    const client = requireSupabase();
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.applicationEmailLogs)
+      .select('*')
+      .in('application_id', applicationIds)
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    if (error || !data) return [];
+    return (data as Array<{
+      id: string;
+      application_id: string;
+      recipient_email: string;
+      recipient_role: 'employer' | 'applicant';
+      delivery_status: 'sent' | 'failed' | 'skipped';
+      provider: string;
+      provider_message_id: string | null;
+      error_message: string | null;
+      attempt_number: number;
+      created_at: string;
+    }>).map((r) => ({
+      id: r.id,
+      applicationId: r.application_id,
+      recipientEmail: r.recipient_email,
+      recipientRole: r.recipient_role,
+      deliveryStatus: r.delivery_status,
+      provider: r.provider,
+      providerMessageId: r.provider_message_id ?? undefined,
+      errorMessage: r.error_message ?? undefined,
+      attemptNumber: Number(r.attempt_number ?? 1),
+      createdAt: r.created_at,
+    }));
   },
 
   // =========================================================================
@@ -1289,6 +1788,171 @@ export const supabaseDataService = {
       .from(SUPABASE_TABLES.invoices)
       .update({ status: 'paid' })
       .eq('id', invoiceId);
+    if (error) throw new Error(error.message);
+  },
+
+  // =========================================================================
+  // ADMIN TAXONOMY MANAGEMENT (SECTORS, SUBCATEGORIES & JOB TITLES)
+  // =========================================================================
+  async createSector(payload: {
+    name: string;
+    sortOrder?: number;
+    isActive?: boolean;
+  }): Promise<Sector> {
+    const client = requireSupabase();
+    const cleanName = payload.name.trim();
+    const slug = toTaxonomySlug(cleanName);
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.sectors)
+      .insert({
+        name: cleanName,
+        slug,
+        sort_order: payload.sortOrder ?? 100,
+        is_active: payload.isActive ?? true,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Unable to create sector.');
+    return mapSector(data as SectorRow);
+  },
+
+  async updateSector(
+    id: string,
+    payload: { name?: string; sortOrder?: number; isActive?: boolean }
+  ): Promise<Sector> {
+    const client = requireSupabase();
+    const updates: Record<string, unknown> = {};
+    if (payload.name !== undefined) {
+      const cleanName = payload.name.trim();
+      updates.name = cleanName;
+      updates.slug = toTaxonomySlug(cleanName);
+    }
+    if (payload.sortOrder !== undefined) updates.sort_order = payload.sortOrder;
+    if (payload.isActive !== undefined) updates.is_active = payload.isActive;
+
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.sectors)
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Unable to update sector.');
+    return mapSector(data as SectorRow);
+  },
+
+  async deleteSector(id: string): Promise<void> {
+    const client = requireSupabase();
+    const { error } = await client.from(SUPABASE_TABLES.sectors).delete().eq('id', id);
+    if (error) throw new Error(error.message);
+  },
+
+  async createSubcategory(payload: {
+    sectorId: string;
+    name: string;
+    sortOrder?: number;
+    isActive?: boolean;
+  }): Promise<Subcategory> {
+    const client = requireSupabase();
+    const cleanName = payload.name.trim();
+    const slug = toTaxonomySlug(cleanName);
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.subcategories)
+      .insert({
+        sector_id: payload.sectorId,
+        name: cleanName,
+        slug,
+        sort_order: payload.sortOrder ?? 100,
+        is_active: payload.isActive ?? true,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Unable to create subcategory.');
+    return mapSubcategory(data as SubcategoryRow);
+  },
+
+  async updateSubcategory(
+    id: string,
+    payload: { name?: string; sectorId?: string; sortOrder?: number; isActive?: boolean }
+  ): Promise<Subcategory> {
+    const client = requireSupabase();
+    const updates: Record<string, unknown> = {};
+    if (payload.name !== undefined) {
+      const cleanName = payload.name.trim();
+      updates.name = cleanName;
+      updates.slug = toTaxonomySlug(cleanName);
+    }
+    if (payload.sectorId !== undefined) updates.sector_id = payload.sectorId;
+    if (payload.sortOrder !== undefined) updates.sort_order = payload.sortOrder;
+    if (payload.isActive !== undefined) updates.is_active = payload.isActive;
+
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.subcategories)
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Unable to update subcategory.');
+    return mapSubcategory(data as SubcategoryRow);
+  },
+
+  async deleteSubcategory(id: string): Promise<void> {
+    const client = requireSupabase();
+    const { error } = await client.from(SUPABASE_TABLES.subcategories).delete().eq('id', id);
+    if (error) throw new Error(error.message);
+  },
+
+  async createJobTitle(payload: {
+    subcategoryId: string;
+    title: string;
+    sortOrder?: number;
+    isActive?: boolean;
+  }): Promise<JobTitleOption> {
+    const client = requireSupabase();
+    const cleanTitle = payload.title.trim();
+    const slug = toTaxonomySlug(cleanTitle);
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.jobTitles)
+      .insert({
+        subcategory_id: payload.subcategoryId,
+        title: cleanTitle,
+        slug,
+        sort_order: payload.sortOrder ?? 100,
+        is_active: payload.isActive ?? true,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Unable to create job title.');
+    return mapJobTitleOption(data as JobTitleRow);
+  },
+
+  async updateJobTitle(
+    id: string,
+    payload: { title?: string; subcategoryId?: string; sortOrder?: number; isActive?: boolean }
+  ): Promise<JobTitleOption> {
+    const client = requireSupabase();
+    const updates: Record<string, unknown> = {};
+    if (payload.title !== undefined) {
+      const cleanTitle = payload.title.trim();
+      updates.title = cleanTitle;
+      updates.slug = toTaxonomySlug(cleanTitle);
+    }
+    if (payload.subcategoryId !== undefined) updates.subcategory_id = payload.subcategoryId;
+    if (payload.sortOrder !== undefined) updates.sort_order = payload.sortOrder;
+    if (payload.isActive !== undefined) updates.is_active = payload.isActive;
+
+    const { data, error } = await client
+      .from(SUPABASE_TABLES.jobTitles)
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Unable to update job title.');
+    return mapJobTitleOption(data as JobTitleRow);
+  },
+
+  async deleteJobTitle(id: string): Promise<void> {
+    const client = requireSupabase();
+    const { error } = await client.from(SUPABASE_TABLES.jobTitles).delete().eq('id', id);
     if (error) throw new Error(error.message);
   },
 };

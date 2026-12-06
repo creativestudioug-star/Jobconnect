@@ -1,7 +1,6 @@
-export const ALLOWED_CV_EXTENSIONS = ['.pdf', '.doc', '.docx'] as const;
+export const ALLOWED_CV_EXTENSIONS = ['.pdf', '.docx'] as const;
 export const ALLOWED_CV_MIME_TYPES = [
   'application/pdf',
-  'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ] as const;
 export const MAX_CV_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -13,7 +12,7 @@ export const MAX_PROFILE_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB
 export function validateCvFile(file: File): { valid: boolean; error?: string } {
   const lower = file.name.toLowerCase();
   const hasExt = ALLOWED_CV_EXTENSIONS.some((ext) => lower.endsWith(ext));
-  // Some browsers emit empty MIME type for .doc/.docx; require valid extension and reject non-document MIMEs
+  // Some browsers emit empty MIME type for .docx; require valid extension and reject non-document MIMEs
   const hasBadMime =
     file.type.trim().length > 0 &&
     !ALLOWED_CV_MIME_TYPES.includes(file.type as (typeof ALLOWED_CV_MIME_TYPES)[number]);
@@ -21,14 +20,14 @@ export function validateCvFile(file: File): { valid: boolean; error?: string } {
   if (!hasExt || hasBadMime) {
     return {
       valid: false,
-      error: 'Unsupported CV format. Upload a PDF, DOC, or DOCX file.',
+      error: 'Unsupported CV format. Please upload a PDF or DOCX file.',
     };
   }
   if (file.size <= 0) {
     return { valid: false, error: 'The selected CV file appears to be empty.' };
   }
   if (file.size > MAX_CV_BYTES) {
-    return { valid: false, error: 'CV file size must be under 5 MB.' };
+    return { valid: false, error: 'CV file size must be 5 MB or less.' };
   }
   return { valid: true };
 }

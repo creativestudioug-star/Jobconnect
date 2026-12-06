@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Bell, Check, LogOut, Menu, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BrandMark, BrandWordmark } from './BrandMark';
@@ -25,6 +25,19 @@ interface DashboardShellProps {
   children: React.ReactNode;
 }
 
+function formatShortTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const diffMins = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (diffMins < 1) return 'Now';
+  if (diffMins < 60) return `${diffMins}m`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 7) return `${diffDays}d`;
+  return d.toLocaleDateString('en-UG', { day: 'numeric', month: 'short' });
+}
+
 export const DashboardShell: React.FC<DashboardShellProps> = ({
   roleLabel,
   userName,
@@ -44,35 +57,72 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const activeNav = navItems.find((n) => n.id === activeTab);
+  const hasNotificationsTab = navItems.some((n) => n.id === 'notifications');
+
+  // Lock background page scroll while mobile sidebar drawer is open
+  useEffect(() => {
+    if (!sidebarOpen || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [sidebarOpen]);
+
+  // Close drawer or notification panel on Escape key
+  useEffect(() => {
+    if (!sidebarOpen && !notifOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSidebarOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen, notifOpen]);
 
   const handleNavClick = (id: string) => {
     onTabChange(id);
     setSidebarOpen(false);
   };
 
+  const handleViewAllNotifications = () => {
+    setNotifOpen(false);
+    setSidebarOpen(false);
+    if (hasNotificationsTab) {
+      onTabChange('notifications');
+    } else {
+      navigate('/notifications');
+    }
+  };
+
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#00182D] text-white">
-      <div className="px-5 h-16 flex items-center justify-between border-b border-[#032542]">
+    <div className="flex flex-col h-full min-h-0 overflow-hidden bg-[#00182D] text-white">
+      <div className="px-5 h-16 shrink-0 flex items-center justify-between border-b border-[#032542]">
         <button
           type="button"
-          onClick={() => navigate('/')}
-          className="flex items-center gap-2.5 text-left"
+          onClick={() => {
+            setSidebarOpen(false);
+            navigate('/');
+          }}
+          className="flex items-center gap-2.5 text-left min-w-0"
         >
-          <BrandMark className="w-7 h-7" />
+          <BrandMark className="w-7 h-7 shrink-0" />
           <BrandWordmark variant="light" className="text-lg" />
         </button>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close sidebar"
-          className="lg:hidden p-1.5 text-slate-300 hover:text-white"
+          className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-white/10 -mr-2"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
       {/* Role Context */}
-      <div className="px-5 py-4 border-b border-[#032542] flex items-center gap-3">
+      <div className="px-5 py-4 shrink-0 border-b border-[#032542] flex items-center gap-3">
         {avatarUrl ? (
           <ResilientImage
             src={avatarUrl}
@@ -91,8 +141,11 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         </div>
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label={`${roleLabel} navigation`}>
+      {/* Scrollable Navigation Links */}
+      <nav
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-4 pb-6 space-y-1"
+        aria-label={`${roleLabel} navigation`}
+      >
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = item.id === activeTab;
@@ -101,7 +154,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
               key={item.id}
               type="button"
               onClick={() => handleNavClick(item.id)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors ${
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors min-h-[44px] ${
                 isActive
                   ? 'bg-[#08A66A] text-white font-semibold'
                   : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
@@ -113,7 +166,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
               </span>
               {typeof item.badgeCount === 'number' && item.badgeCount > 0 && (
                 <span
-                  className={`font-mono text-xs tabular-nums px-1.5 py-0.5 rounded ${
+                  className={`font-mono text-xs tabular-nums px-1.5 py-0.5 rounded shrink-0 ${
                     isActive ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-200'
                   }`}
                 >
@@ -125,8 +178,8 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         })}
       </nav>
 
-      {/* Bottom Account & Navigation Actions */}
-      <div className="p-4 border-t border-[#032542] space-y-2.5">
+      {/* Pinned Bottom Account & Sign Out Footer */}
+      <div className="shrink-0 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-[#032542] space-y-2.5 bg-[#00182D]">
         {currentUser && (
           <p className="text-[11px] font-normal text-slate-400 truncate">
             Signed in as <span className="text-slate-200 font-medium">{currentUser.email}</span>
@@ -136,16 +189,22 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         <div className="flex items-center justify-between gap-2 pt-1">
           <button
             type="button"
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white"
+            onClick={() => {
+              setSidebarOpen(false);
+              navigate('/');
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white min-h-[36px]"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Public Site
           </button>
           <button
             type="button"
-            onClick={() => void logout()}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-red-300"
+            onClick={() => {
+              setSidebarOpen(false);
+              void logout();
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-red-300 min-h-[36px]"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -156,104 +215,155 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#F3F6F8] flex">
-      {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200">
-        <div className="sticky top-0 h-screen">{renderSidebarContent()}</div>
+    <div className="min-h-screen bg-[#F3F6F8] flex overflow-x-clip">
+      {/* Desktop Independent Scrollable Sidebar */}
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-[#00182D]">
+        <div className="sticky top-0 h-[100dvh] overflow-hidden">{renderSidebarContent()}</div>
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
+      {/* Mobile Sidebar Drawer (above MobileBottomNav z-50) */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-[55] lg:hidden flex" role="dialog" aria-modal="true" aria-label="Workspace navigation">
           <div
-            className="fixed inset-0 bg-[#00182D]/60"
+            className="fixed inset-0 bg-[#00182D]/60 backdrop-blur-[1px]"
             onClick={() => setSidebarOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] h-full z-10">{renderSidebarContent()}</div>
+          <div className="relative w-72 max-w-[85vw] h-[100dvh] z-10 shadow-2xl overflow-hidden">
+            {renderSidebarContent()}
+          </div>
         </div>
       )}
 
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-white border-b border-slate-200 h-14 md:h-16 px-4 sm:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 bg-white border-b border-slate-200 h-14 md:h-16 px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open workspace navigation"
-              className="lg:hidden p-2 rounded-lg text-[#00182D] hover:bg-slate-100"
+              className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-slate-100 -ml-1 shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-sm truncate">
-              <span className="text-slate-500 font-medium hidden sm:inline">{roleLabel}</span>
-              <span className="text-slate-300 hidden sm:inline">/</span>
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <span className="text-slate-500 font-medium hidden sm:inline shrink-0">
+                {roleLabel}
+              </span>
+              <span className="text-slate-300 hidden sm:inline shrink-0">/</span>
               <h1 className="font-display font-semibold text-[#00182D] tracking-[-0.01em] truncate">
-                {activeNav?.label || 'Overview'}
+                {activeNav?.label || (activeTab === 'notifications' ? 'Notifications' : 'Overview')}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((prev) => !prev)}
                 aria-label="Workspace notifications"
-                className="relative p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-[#00182D] hover:bg-slate-50 transition-colors"
+                aria-expanded={notifOpen}
+                className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:text-[#00182D] hover:bg-slate-50 transition-colors"
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#08A66A] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
-                    {unreadCount}
+                    {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-xl border border-slate-200 shadow-lg z-40 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#00182D]">Notifications</span>
-                    {unreadCount > 0 && (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setNotifOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+3.75rem)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-xl border border-slate-200 shadow-xl z-40 overflow-hidden">
+                    <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#00182D]">
+                        Notifications {unreadCount > 0 ? `(${unreadCount})` : ''}
+                      </span>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => void markAllNotificationsRead()}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#08A66A] hover:underline py-1"
+                        >
+                          <Check className="w-3 h-3" />
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-[60dvh] sm:max-h-80 overflow-y-auto overscroll-contain divide-y divide-slate-100">
+                      {notifications.length === 0 ? (
+                        <p className="p-6 text-xs text-slate-500 text-center">
+                          No notifications yet.
+                        </p>
+                      ) : (
+                        notifications.slice(0, 8).map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              void markNotificationRead(item.id);
+                              if (item.linkPath) {
+                                setNotifOpen(false);
+                                navigate(item.linkPath);
+                              }
+                            }}
+                            className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
+                              item.read ? 'bg-white text-slate-600' : 'bg-[#EAF8F2]/40'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2 min-w-0">
+                              <div className="flex items-start gap-2 min-w-0">
+                                {!item.read && (
+                                  <span className="w-2 h-2 rounded-full bg-[#08A66A] shrink-0 mt-1.5" />
+                                )}
+                                <p
+                                  className={`text-xs break-words ${
+                                    item.read
+                                      ? 'font-medium text-slate-700'
+                                      : 'font-semibold text-[#102A43]'
+                                  }`}
+                                >
+                                  {item.title}
+                                </p>
+                              </div>
+                              <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
+                                {formatShortTime(item.createdAt)}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-600 mt-1 leading-relaxed break-words">
+                              {item.message}
+                            </p>
+                          </button>
+                        ))
+                      )}
+                    </div>
+
+                    <div className="px-4 py-2.5 bg-[#F8FAFC] border-t border-slate-100 flex items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => void markAllNotificationsRead()}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#08A66A] hover:underline"
+                        onClick={handleViewAllNotifications}
+                        className="text-xs font-semibold text-[#08A66A] hover:underline py-1"
                       >
-                        <Check className="w-3 h-3" />
-                        Mark all read
+                        View all notifications →
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => setNotifOpen(false)}
+                        className="text-xs font-medium text-slate-500 hover:text-[#102A43] py-1"
+                      >
+                        Close
+                      </button>
+                    </div>
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                    {notifications.length === 0 ? (
-                      <p className="p-4 text-xs text-slate-500 text-center">
-                        No notifications yet.
-                      </p>
-                    ) : (
-                      notifications.slice(0, 8).map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => void markNotificationRead(item.id)}
-                          className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
-                            item.read ? 'opacity-70' : 'bg-[#EAF8F2]/30'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="text-xs font-semibold text-[#102A43]">{item.title}</p>
-                            {!item.read && (
-                              <span className="w-2 h-2 rounded-full bg-[#08A66A] shrink-0 mt-1" />
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                            {item.message}
-                          </p>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
+                </>
               )}
             </div>
 
@@ -261,7 +371,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 pb-[calc(80px+env(safe-area-inset-bottom))] md:pb-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-8 pb-[calc(80px+env(safe-area-inset-bottom))] md:pb-8 max-w-6xl w-full mx-auto min-w-0">
           {children}
         </main>
       </div>

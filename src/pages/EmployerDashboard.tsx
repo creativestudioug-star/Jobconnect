@@ -1,24 +1,31 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
+  Bell,
   Briefcase,
   Building2,
   CheckCircle2,
   Download,
+  Eye,
   FileText,
   ImagePlus,
   LayoutDashboard,
+  Mail,
   PauseCircle,
   PlayCircle,
   PlusCircle,
+  RefreshCw,
   ShieldCheck,
   Users,
   XCircle,
 } from 'lucide-react';
-import { JOB_CATEGORIES, UGANDA_LOCATIONS } from '../data/constants';
+import { UGANDA_LOCATIONS } from '../data/constants';
 import { useApp } from '../context/AppContext';
-import { EmploymentType, JobApplication, JobListing } from '../types/database';
+import { ApplicationDeliveryMode, EmploymentType, JobApplication, JobListing } from '../types/database';
 import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { CompanyLogo } from '../components/BrandMark';
+import { SearchableCombobox } from '../components/SearchableCombobox';
+import { NotificationsPanel } from '../components/NotificationsPanel';
 import { validateImageUploadFile } from '../services/fileValidation';
 import { BRAND } from '../config/brand';
 
@@ -31,6 +38,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
     activeCompany,
     jobs,
     applications,
+    sectors,
+    subcategories,
+    jobTitles,
     currentUser,
     dataLoading,
     saveCompanyProfile,
@@ -39,9 +49,22 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
     postJob,
     updateJobStatus,
     updateApplicationStatus,
+    retryApplicationEmail,
+    updateEmployerEmailSettings,
+    requestEmployerEmailVerification,
+    confirmEmployerEmailVerification,
     downloadApplicantCv,
+    notifications,
+    navigate,
     pushToast,
   } = useApp();
+
+  const unreadNotificationsCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications]
+  );
+
+  const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
 
   const [activeTab, setActiveTab] = useState(initialTab);
   useEffect(() => {
@@ -50,11 +73,14 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
   const [applicantFilterJob, setApplicantFilterJob] = useState('all');
   const [applicantFilterStatus, setApplicantFilterStatus] = useState('all');
-  const [selectedApplicant, setSelectedApplicant] = useState<JobApplication | null>(null);
+  const [selectedApplicantId, setSelectedApplicantId] = useState<string | null>(null);
+  const [retryingEmailId, setRetryingEmailId] = useState<string | null>(null);
+  const inspectorRef = useRef<HTMLDivElement | null>(null);
 
   // Company profile form
   const [compName, setCompName] = useState('');
-  const [compIndustry, setCompIndustry] = useState<string>(JOB_CATEGORIES[0]);
+  const [compSectorId, setCompSectorId] = useState('');
+  const [compIndustry, setCompIndustry] = useState('');
   const [compLocation, setCompLocation] = useState('Kampala');
   const [compSize, setCompSize] = useState('10–50 employees');
   const [compFoundedYear, setCompFoundedYear] = useState('2022');
@@ -68,29 +94,57 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [submittingVerify, setSubmittingVerify] = useState(false);
 
+  // Application Email Delivery & Verification settings
+  const [appEmailInput, setAppEmailInput] = useState('');
+  const [deliveryMode, setDeliveryMode] = useState<ApplicationDeliveryMode>('both');
+  const [savingEmailSettings, setSavingEmailSettings] = useState(false);
+  const [sendingVerifyCode, setSendingVerifyCode] = useState(false);
+  const [confirmingVerifyCode, setConfirmingVerifyCode] = useState(false);
+  const [verificationCodeSent, setVerificationCodeSent] = useState(false);
+  const [verificationCodeInput, setVerificationCodeInput] = useState('');
+
   useEffect(() => {
     if (activeCompany) {
       setCompName(activeCompany.name);
       setCompIndustry(activeCompany.industry);
+      const matched =
+        (activeCompany.sectorId && activeSectors.find((s) => s.id === activeCompany.sectorId)) ||
+        activeSectors.find(
+          (s) => s.name.toLowerCase() === (activeCompany.industry || '').trim().toLowerCase()
+        );
+      setCompSectorId(matched?.id || activeCompany.sectorId || '');
       setCompLocation(activeCompany.location);
       setCompSize(activeCompany.size);
       setCompFoundedYear(String(activeCompany.foundedYear));
       setCompWebsite(activeCompany.website);
       setCompEmail(activeCompany.email);
+      setAppEmailInput(activeCompany.applicationEmail || activeCompany.email || '');
+      setDeliveryMode(activeCompany.applicationDeliveryMode || 'both');
       setCompPhone(activeCompany.phone);
       setCompUrsb(activeCompany.ursbNumber);
       setCompSummary(activeCompany.summary);
       setCompMission(activeCompany.mission);
     } else if (currentUser) {
       setCompEmail(currentUser.email);
+      setAppEmailInput(currentUser.email);
       setCompPhone(currentUser.phone || '+256 ');
       setCompLocation(currentUser.location || 'Kampala');
     }
-  }, [activeCompany, currentUser]);
+  }, [activeCompany, activeSectors, currentUser]);
 
-  // Post a job form
-  const [jobTitle, setJobTitle] = useState('');
-  const [jobCategory, setJobCategory] = useState<string>(JOB_CATEGORIES[0]);
+  useEffect(() => {
+    if (!compSectorId && !compIndustry && activeSectors.length > 0) {
+      setCompSectorId(activeSectors[0].id);
+      setCompIndustry(activeSectors[0].name);
+    }
+  }, [activeSectors, compIndustry, compSectorId]);
+
+  // Post a job form (Cascading Sector -> Subcategory -> Job Title or Custom Title)
+  const [jobSectorId, setJobSectorId] = useState('');
+  const [jobSubcategoryId, setJobSubcategoryId] = useState('');
+  const [jobTitleId, setJobTitleId] = useState('');
+  const [isCustomTitle, setIsCustomTitle] = useState(false);
+  const [customJobTitle, setCustomJobTitle] = useState('');
   const [jobLocation, setJobLocation] = useState('Kampala');
   const [jobType, setJobType] = useState<EmploymentType>('Full-time');
   const [jobExp, setJobExp] = useState('2–4 years');
@@ -105,6 +159,54 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
   );
   const [postError, setPostError] = useState('');
   const [postingJob, setPostingJob] = useState(false);
+
+  const sectorSubcategories = useMemo(
+    () => subcategories.filter((sub) => sub.isActive && sub.sectorId === jobSectorId),
+    [subcategories, jobSectorId]
+  );
+
+  const subcategoryTitles = useMemo(
+    () => jobTitles.filter((t) => t.isActive && t.subcategoryId === jobSubcategoryId),
+    [jobTitles, jobSubcategoryId]
+  );
+
+  useEffect(() => {
+    if (!jobSectorId && activeSectors.length > 0) {
+      const preferred =
+        (activeCompany?.sectorId && activeSectors.find((s) => s.id === activeCompany.sectorId)) ||
+        (activeCompany?.industry &&
+          activeSectors.find(
+            (s) => s.name.toLowerCase() === activeCompany.industry.trim().toLowerCase()
+          )) ||
+        activeSectors[0];
+      if (preferred) {
+        setJobSectorId(preferred.id);
+      }
+    }
+  }, [activeCompany, activeSectors, jobSectorId]);
+
+  useEffect(() => {
+    if (!jobSectorId) {
+      setJobSubcategoryId('');
+      return;
+    }
+    const valid = sectorSubcategories.some((sub) => sub.id === jobSubcategoryId);
+    if (!valid) {
+      setJobSubcategoryId(sectorSubcategories[0]?.id || '');
+      setJobTitleId('');
+    }
+  }, [jobSectorId, jobSubcategoryId, sectorSubcategories]);
+
+  useEffect(() => {
+    if (!jobSubcategoryId) {
+      setJobTitleId('');
+      return;
+    }
+    const valid = subcategoryTitles.some((t) => t.id === jobTitleId);
+    if (!valid) {
+      setJobTitleId('');
+    }
+  }, [jobSubcategoryId, jobTitleId, subcategoryTitles]);
 
   const companyJobs = useMemo(
     () => (activeCompany ? jobs.filter((j) => j.companyId === activeCompany.id) : []),
@@ -124,18 +226,117 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
     });
   }, [companyApplications, applicantFilterJob, applicantFilterStatus]);
 
+  const selectedApplicant = useMemo(
+    () => companyApplications.find((a) => a.id === selectedApplicantId) || null,
+    [companyApplications, selectedApplicantId]
+  );
+
   const stats = useMemo(() => {
     const active = companyJobs.filter((j) => j.approvalStatus === 'approved').length;
     const totalApps = companyApplications.length;
+    const totalViews = companyJobs.reduce((sum, j) => sum + (j.viewsCount || 0), 0);
+    const mostViewedJob =
+      companyJobs.length > 0
+        ? [...companyJobs].sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0))[0]
+        : null;
+    const newApps = companyApplications.filter((a) => a.status === 'submitted').length;
+    const reviewed = companyApplications.filter((a) => a.status === 'under_review').length;
     const shortlisted = companyApplications.filter(
       (a) => a.status === 'shortlisted' || a.status === 'interview'
     ).length;
-    const pendingReview = companyApplications.filter(
-      (a) => a.status === 'submitted' || a.status === 'under_review'
-    ).length;
+    const pendingReview = newApps + reviewed;
     const declined = companyApplications.filter((a) => a.status === 'rejected').length;
-    return { active, totalApps, shortlisted, pendingReview, declined };
+    return {
+      active,
+      totalApps,
+      totalViews,
+      mostViewedJob,
+      newApps,
+      reviewed,
+      shortlisted,
+      pendingReview,
+      declined,
+    };
   }, [companyJobs, companyApplications]);
+
+  const handleSelectApplicant = (app: JobApplication) => {
+    setSelectedApplicantId(app.id);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.requestAnimationFrame(() => {
+        inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
+  const handleRetryEmail = async (applicationId: string) => {
+    setRetryingEmailId(applicationId);
+    try {
+      await retryApplicationEmail(applicationId);
+    } finally {
+      setRetryingEmailId(null);
+    }
+  };
+
+  const handleSaveEmailSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeCompany) return;
+    const clean = appEmailInput.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      pushToast('Valid email required', 'Enter a valid application receiving email address.', 'error');
+      return;
+    }
+    setSavingEmailSettings(true);
+    try {
+      await updateEmployerEmailSettings(activeCompany.id, {
+        applicationEmail: clean,
+        applicationDeliveryMode: deliveryMode,
+      });
+    } finally {
+      setSavingEmailSettings(false);
+    }
+  };
+
+  const handleSendEmailVerification = async () => {
+    if (!activeCompany) return;
+    const clean = appEmailInput.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      pushToast('Valid email required', 'Enter a valid email address to verify.', 'error');
+      return;
+    }
+    setSendingVerifyCode(true);
+    try {
+      const res = await requestEmployerEmailVerification(activeCompany.id, clean);
+      if (res.ok) {
+        setVerificationCodeSent(true);
+        setVerificationCodeInput('');
+      }
+    } finally {
+      setSendingVerifyCode(false);
+    }
+  };
+
+  const handleConfirmEmailVerification = async () => {
+    if (!activeCompany) return;
+    const clean = appEmailInput.trim().toLowerCase();
+    if (!/^\d{6}$/.test(verificationCodeInput.trim())) {
+      pushToast('Enter 6-digit code', 'Enter the 6-digit code sent to your email.', 'error');
+      return;
+    }
+    setConfirmingVerifyCode(true);
+    try {
+      const res = await confirmEmployerEmailVerification(
+        activeCompany.id,
+        clean,
+        verificationCodeInput.trim()
+      );
+      if (res.ok) {
+        setVerificationCodeSent(false);
+        setVerificationCodeInput('');
+      }
+    } finally {
+      setConfirmingVerifyCode(false);
+    }
+  };
 
   const navItems: DashboardNavItem[] = [
     { id: 'overview', label: 'Recruitment Stats', icon: LayoutDashboard },
@@ -147,6 +348,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
       icon: Users,
       badgeCount: companyApplications.length,
     },
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      icon: Bell,
+      badgeCount: unreadNotificationsCount,
+    },
     { id: 'company', label: 'Company Profile', icon: Building2 },
   ];
 
@@ -156,11 +363,18 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
       pushToast('Company name required', 'Enter your organization name.', 'error');
       return;
     }
+    const chosenSector = activeSectors.find((s) => s.id === compSectorId);
+    const industryName = chosenSector?.name || compIndustry.trim();
+    if (!industryName) {
+      pushToast('Industry required', 'Select your organization sector.', 'error');
+      return;
+    }
     setSavingCompany(true);
     try {
       await saveCompanyProfile(activeCompany?.id ?? null, {
         name: compName.trim(),
-        industry: compIndustry,
+        industry: industryName,
+        sectorId: chosenSector?.id || compSectorId || undefined,
         location: compLocation,
         size: compSize.trim() || '10–50 employees',
         foundedYear: Number(compFoundedYear) || new Date().getFullYear(),
@@ -208,12 +422,32 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
   const handlePostJob = async (e: React.FormEvent) => {
     e.preventDefault();
-    const min = Number(salaryMin);
-    const max = Number(salaryMax);
-    if (jobTitle.trim().length < 4) {
-      setPostError('Enter a clear job title (at least 4 characters).');
+    const selectedSector = activeSectors.find((s) => s.id === jobSectorId);
+    const selectedSub = sectorSubcategories.find((sub) => sub.id === jobSubcategoryId);
+    const selectedTitleOption = subcategoryTitles.find((t) => t.id === jobTitleId);
+    const resolvedTitle = isCustomTitle
+      ? customJobTitle.trim()
+      : selectedTitleOption?.title || '';
+
+    if (!selectedSector) {
+      setPostError('Select an employment sector for this vacancy.');
       return;
     }
+    if (!selectedSub) {
+      setPostError('Select a subcategory under the chosen sector.');
+      return;
+    }
+    if (resolvedTitle.length < 3) {
+      setPostError(
+        isCustomTitle
+          ? 'Enter a custom job title (at least 3 characters).'
+          : 'Select a job title or switch to custom job title entry.'
+      );
+      return;
+    }
+
+    const min = Number(salaryMin);
+    const max = Number(salaryMax);
     if (!Number.isFinite(min) || !Number.isFinite(max) || min <= 0 || max < min) {
       setPostError('Enter a valid UGX salary range where maximum >= minimum.');
       return;
@@ -227,8 +461,13 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
     setPostingJob(true);
     try {
       const created = await postJob({
-        title: jobTitle.trim(),
-        category: jobCategory,
+        title: resolvedTitle,
+        category: selectedSector.name,
+        sectorId: selectedSector.id,
+        subcategoryId: selectedSub.id,
+        subcategoryName: selectedSub.name,
+        jobTitleId: isCustomTitle ? undefined : selectedTitleOption?.id,
+        isCustomTitle,
         location: jobLocation,
         employmentType: jobType,
         salaryMinUgx: min,
@@ -251,7 +490,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
       });
 
       if (created) {
-        setJobTitle('');
+        setJobTitleId('');
+        setCustomJobTitle('');
+        setIsCustomTitle(false);
         setJobSummary('');
         setJobResponsibilities('');
         setJobRequirements('');
@@ -351,18 +592,25 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             />
           </div>
           <div>
-            <label className="block type-label text-slate-600 mb-1">Industry</label>
-            <select
-              value={compIndustry}
-              onChange={(e) => setCompIndustry(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white"
-            >
-              {JOB_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+            <label htmlFor="comp-sector" className="block type-label text-slate-600 mb-1">
+              Industry Sector
+            </label>
+            <SearchableCombobox
+              id="comp-sector"
+              options={activeSectors.map((s) => ({
+                value: s.id,
+                label: s.name,
+              }))}
+              value={compSectorId}
+              onChange={(nextId) => {
+                setCompSectorId(nextId);
+                const found = activeSectors.find((s) => s.id === nextId);
+                if (found) setCompIndustry(found.name);
+              }}
+              placeholder={compIndustry || 'Select industry sector'}
+              searchPlaceholder="Search sectors..."
+              emptyMessage="No matching sectors found"
+            />
           </div>
           <div>
             <label className="block type-label text-slate-600 mb-1">
@@ -475,6 +723,153 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           )}
         </div>
       </form>
+
+      {activeCompany && (
+        <form
+          onSubmit={handleSaveEmailSettings}
+          className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <h2 className="type-section-title text-xl text-[#102A43] flex items-center gap-2">
+                <Mail className="w-5 h-5 text-[#08A66A]" />
+                Application Email & Delivery Settings
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Configure where new candidate applications and CV download links are delivered.
+              </p>
+            </div>
+            {activeCompany.applicationEmailVerified &&
+            (activeCompany.applicationEmail || activeCompany.email).toLowerCase() ===
+              appEmailInput.trim().toLowerCase() ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#08A66A] bg-[#EAF8F2] px-2.5 py-1 rounded-md shrink-0">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Verified Email
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md shrink-0">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Verification Pending
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="employer-app-email" className="block type-label text-slate-600 mb-1">
+              Receiving Email for Applications
+            </label>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="employer-app-email"
+                type="email"
+                value={appEmailInput}
+                onChange={(e) => {
+                  setAppEmailInput(e.target.value);
+                  setVerificationCodeSent(false);
+                }}
+                placeholder="careers@company.co.ug"
+                className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm min-h-[44px]"
+              />
+              {(!activeCompany.applicationEmailVerified ||
+                (activeCompany.applicationEmail || activeCompany.email).toLowerCase() !==
+                  appEmailInput.trim().toLowerCase()) && (
+                <button
+                  type="button"
+                  disabled={sendingVerifyCode}
+                  onClick={() => void handleSendEmailVerification()}
+                  className="px-4 py-2.5 rounded-lg border border-[#102A43] text-[#102A43] hover:bg-slate-50 disabled:opacity-60 text-xs font-semibold shrink-0 min-h-[44px]"
+                >
+                  {sendingVerifyCode ? 'Sending Code...' : 'Verify Email'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {verificationCodeSent && (
+            <div className="p-4 rounded-xl bg-[#F4F7FA] border border-slate-200 space-y-2.5">
+              <p className="text-xs font-semibold text-[#102A43]">
+                Enter the 6-digit verification code sent to {appEmailInput.trim().toLowerCase()}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={verificationCodeInput}
+                  onChange={(e) => setVerificationCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="6-digit code"
+                  className="sm:w-44 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono tracking-widest bg-white min-h-[44px]"
+                />
+                <button
+                  type="button"
+                  disabled={confirmingVerifyCode}
+                  onClick={() => void handleConfirmEmailVerification()}
+                  className="px-4 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-xs font-semibold min-h-[44px]"
+                >
+                  {confirmingVerifyCode ? 'Verifying...' : 'Confirm Code'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div>
+            <p className="type-label text-slate-600 mb-2">Delivery Preference</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                {
+                  id: 'both' as ApplicationDeliveryMode,
+                  title: 'Email + Dashboard',
+                  desc: 'Recommended: instant Resend email plus full dashboard view.',
+                },
+                {
+                  id: 'email' as ApplicationDeliveryMode,
+                  title: 'Email Delivery',
+                  desc: 'Prioritize instant application alerts to your inbox.',
+                },
+                {
+                  id: 'dashboard' as ApplicationDeliveryMode,
+                  title: 'Dashboard Only',
+                  desc: 'Disable employer application emails and review in portal.',
+                },
+              ].map((opt) => {
+                const selected = deliveryMode === opt.id;
+                return (
+                  <label
+                    key={opt.id}
+                    className={`cursor-pointer p-3.5 rounded-xl border text-left transition-colors ${
+                      selected
+                        ? 'border-[#08A66A] bg-[#EAF8F2]/50'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="application-delivery-mode"
+                        checked={selected}
+                        onChange={() => setDeliveryMode(opt.id)}
+                        className="accent-[#08A66A]"
+                      />
+                      <span className="text-xs font-semibold text-[#102A43]">{opt.title}</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{opt.desc}</p>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="pt-1">
+            <button
+              type="submit"
+              disabled={savingEmailSettings}
+              className="px-5 py-2.5 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] disabled:opacity-60 text-white text-sm font-semibold min-h-[44px]"
+            >
+              {savingEmailSettings ? 'Saving Preferences...' : 'Save Delivery Settings'}
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 
@@ -599,6 +994,64 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
               </div>
 
+              {/* Job Performance Summary */}
+              <div className="bg-white rounded-xl border border-slate-200 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#102A43]">Job Performance Summary</h3>
+                    <p className="text-xs text-slate-500">
+                      Unique vacancy engagement across all posted listings
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('vacancies')}
+                    className="text-xs font-semibold text-[#08A66A] hover:underline"
+                  >
+                    View Vacancy Breakdown →
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="rounded-lg bg-[#F8FAFC] border border-slate-200/80 p-4">
+                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                      <Eye className="w-3.5 h-3.5 text-[#08A66A]" />
+                      <span>Total Views Across All Jobs</span>
+                    </div>
+                    <p className="text-xl font-semibold text-[#102A43] tabular-nums mt-1.5">
+                      {stats.totalViews.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-[#F8FAFC] border border-slate-200/80 p-4 min-w-0">
+                    <p className="text-xs text-slate-500">Most Viewed Job</p>
+                    {stats.mostViewedJob ? (
+                      <>
+                        <p className="text-sm font-semibold text-[#102A43] truncate mt-1.5">
+                          {stats.mostViewedJob.title}
+                        </p>
+                        <p className="text-xs text-slate-500 tabular-nums mt-0.5 inline-flex items-center gap-1">
+                          <Eye className="w-3.5 h-3.5 text-slate-400" />
+                          <span>
+                            {stats.mostViewedJob.viewsCount.toLocaleString()}{' '}
+                            {stats.mostViewedJob.viewsCount === 1 ? 'view' : 'views'}
+                          </span>
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-sm text-slate-500 mt-1.5">No vacancies yet</p>
+                    )}
+                  </div>
+                  <div className="rounded-lg bg-[#F8FAFC] border border-slate-200/80 p-4">
+                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                      <Users className="w-3.5 h-3.5 text-[#102A43]" />
+                      <span>Total Applications</span>
+                    </div>
+                    <p className="text-xl font-semibold text-[#102A43] tabular-nums mt-1.5">
+                      {stats.totalApps.toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               {/* Hiring Funnel & Recent Applicants */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-4">
@@ -679,7 +1132,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                             <button
                               type="button"
                               onClick={() => {
-                                setSelectedApplicant(app);
+                                setSelectedApplicantId(app.id);
                                 setActiveTab('applicants');
                               }}
                               className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#102A43] hover:bg-slate-50 shrink-0"
@@ -711,30 +1164,107 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block type-label text-slate-600 mb-1">Job Title</label>
-                  <input
-                    type="text"
-                    value={jobTitle}
-                    onChange={(e) => setJobTitle(e.target.value)}
-                    placeholder="e.g. Senior Mobile Payments Engineer"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                <div>
+                  <label htmlFor="post-sector" className="block type-label text-slate-600 mb-1">
+                    1. Employment Sector <span className="text-red-600">*</span>
+                  </label>
+                  <SearchableCombobox
+                    id="post-sector"
+                    options={activeSectors.map((s) => ({
+                      value: s.id,
+                      label: s.name,
+                    }))}
+                    value={jobSectorId}
+                    onChange={(nextSectorId) => {
+                      setJobSectorId(nextSectorId);
+                      setPostError('');
+                    }}
+                    placeholder="Select employment sector"
+                    searchPlaceholder="Search all sectors..."
+                    emptyMessage="No matching sectors found"
                   />
                 </div>
 
                 <div>
-                  <label className="block type-label text-slate-600 mb-1">Category</label>
-                  <select
-                    value={jobCategory}
-                    onChange={(e) => setJobCategory(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white"
-                  >
-                    {JOB_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                  <label htmlFor="post-subcategory" className="block type-label text-slate-600 mb-1">
+                    2. Subcategory <span className="text-red-600">*</span>
+                  </label>
+                  <SearchableCombobox
+                    id="post-subcategory"
+                    disabled={!jobSectorId || sectorSubcategories.length === 0}
+                    options={sectorSubcategories.map((sub) => ({
+                      value: sub.id,
+                      label: sub.name,
+                    }))}
+                    value={jobSubcategoryId}
+                    onChange={(nextSubId) => {
+                      setJobSubcategoryId(nextSubId);
+                      setPostError('');
+                    }}
+                    placeholder={
+                      jobSectorId ? 'Select subcategory' : 'Select a sector first'
+                    }
+                    searchPlaceholder="Search subcategories..."
+                    emptyMessage="No matching subcategories found"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <label htmlFor="post-job-title" className="block type-label text-slate-600">
+                      3. Job Title <span className="text-red-600">*</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomTitle((prev) => !prev);
+                        setPostError('');
+                      }}
+                      className="text-xs font-semibold text-[#08A66A] hover:underline"
+                    >
+                      {isCustomTitle ? 'Choose from standard job titles' : '+ Enter custom job title'}
+                    </button>
+                  </div>
+
+                  {isCustomTitle ? (
+                    <input
+                      id="post-job-title"
+                      type="text"
+                      value={customJobTitle}
+                      onChange={(e) => {
+                        setCustomJobTitle(e.target.value);
+                        setPostError('');
+                      }}
+                      placeholder="Enter custom role title (e.g. Regional Mobile Money Lead)"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm min-h-[44px] focus:border-[#08A66A] focus:outline-none"
+                    />
+                  ) : (
+                    <SearchableCombobox
+                      id="post-job-title"
+                      disabled={!jobSubcategoryId}
+                      options={subcategoryTitles.map((t) => ({
+                        value: t.id,
+                        label: t.title,
+                      }))}
+                      value={jobTitleId}
+                      onChange={(nextTitleId) => {
+                        setJobTitleId(nextTitleId);
+                        setPostError('');
+                      }}
+                      placeholder={
+                        jobSubcategoryId
+                          ? 'Search and select job title'
+                          : 'Select a subcategory first'
+                      }
+                      searchPlaceholder="Search job titles in subcategory..."
+                      emptyMessage="No standard title matched your search"
+                      customActionLabel="Use a custom job title"
+                      onCustomAction={(typed) => {
+                        setIsCustomTitle(true);
+                        if (typed) setCustomJobTitle(typed);
+                      }}
+                    />
+                  )}
                 </div>
 
                 <div>
@@ -894,250 +1424,388 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           )}
 
           {activeTab === 'vacancies' && (
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-[#102A43]">
-                  Company Vacancies ({companyJobs.length})
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('post-job')}
-                  className="text-xs font-semibold text-[#08A66A] hover:underline shrink-0"
-                >
-                  + Post Another Job
-                </button>
+            <div className="space-y-5">
+              {/* Job Performance Summary */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <Eye className="w-3.5 h-3.5 text-[#08A66A]" />
+                    <span>Total Views Across All Jobs</span>
+                  </div>
+                  <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
+                    {stats.totalViews.toLocaleString()}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-slate-200 p-4 min-w-0">
+                  <p className="text-xs text-slate-500">Most Viewed Job</p>
+                  {stats.mostViewedJob ? (
+                    <>
+                      <p className="text-sm font-semibold text-[#102A43] truncate mt-1.5">
+                        {stats.mostViewedJob.title}
+                      </p>
+                      <p className="text-xs text-slate-500 tabular-nums mt-0.5 inline-flex items-center gap-1">
+                        <Eye className="w-3.5 h-3.5 text-slate-400" />
+                        <span>
+                          {stats.mostViewedJob.viewsCount.toLocaleString()}{' '}
+                          {stats.mostViewedJob.viewsCount === 1 ? 'view' : 'views'}
+                        </span>
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-slate-500 mt-1.5">—</p>
+                  )}
+                </div>
+                <div className="bg-white rounded-xl border border-slate-200 p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <Users className="w-3.5 h-3.5 text-[#102A43]" />
+                    <span>Total Applications</span>
+                  </div>
+                  <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
+                    {stats.totalApps.toLocaleString()}
+                  </p>
+                </div>
               </div>
 
-              {companyJobs.length === 0 ? (
-                <div className="p-8 sm:p-10 text-center space-y-3">
-                  <p className="text-sm text-slate-600">You have not posted any vacancies yet.</p>
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold text-[#102A43]">
+                    Company Vacancies ({companyJobs.length})
+                  </h2>
                   <button
                     type="button"
                     onClick={() => setActiveTab('post-job')}
-                    className="px-5 py-2.5 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[44px]"
+                    className="text-xs font-semibold text-[#08A66A] hover:underline shrink-0"
                   >
-                    Post Your First Job
+                    + Post Another Job
                   </button>
                 </div>
-              ) : (
-                <>
-                  {/* Mobile Stacked Vacancy Cards */}
-                  <div className="md:hidden divide-y divide-slate-100">
-                    {companyJobs.map((job: JobListing) => {
-                      const appCount = companyApplications.filter((a) => a.jobId === job.id).length;
-                      return (
-                        <div key={job.id} className="p-4 space-y-3">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="font-semibold text-sm text-[#102A43] break-words">
-                                {job.title}
-                              </p>
-                              <p className="text-xs text-slate-500 mt-0.5">
-                                {job.location} · {job.employmentType}
-                              </p>
-                            </div>
-                            <span
-                              className={`text-xs font-semibold capitalize shrink-0 ${
-                                job.approvalStatus === 'approved'
-                                  ? 'text-[#08A66A]'
-                                  : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
-                                    ? 'text-amber-700'
-                                    : 'text-slate-600'
-                              }`}
-                            >
-                              {job.approvalStatus}
-                            </span>
-                          </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="font-mono text-[#102A43] tabular-nums">
-                              {job.salaryDisplay}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setApplicantFilterJob(job.id);
-                                setActiveTab('applicants');
-                              }}
-                              className="font-semibold text-[#08A66A] hover:underline"
-                            >
-                              {appCount} {appCount === 1 ? 'Applicant' : 'Applicants'}
-                            </button>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            {job.approvalStatus === 'approved' ? (
-                              <button
-                                type="button"
-                                onClick={() => void updateJobStatus(job.id, 'paused')}
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 min-h-[40px]"
-                              >
-                                <PauseCircle className="w-3.5 h-3.5" />
-                                Pause
-                              </button>
-                            ) : job.approvalStatus === 'paused' || job.approvalStatus === 'closed' ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void updateJobStatus(
-                                    job.id,
-                                    activeCompany.verificationStatus === 'verified'
-                                      ? 'approved'
-                                      : 'pending'
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2] min-h-[40px]"
-                              >
-                                <PlayCircle className="w-3.5 h-3.5" />
-                                Reopen
-                              </button>
-                            ) : null}
-                            {job.approvalStatus !== 'closed' && (
-                              <button
-                                type="button"
-                                onClick={() => void updateJobStatus(job.id, 'closed')}
-                                className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-red-600 hover:bg-red-50 min-h-[40px]"
-                              >
-                                Close
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
+                {companyJobs.length === 0 ? (
+                  <div className="p-8 sm:p-10 text-center space-y-3">
+                    <p className="text-sm text-slate-600">You have not posted any vacancies yet.</p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('post-job')}
+                      className="px-5 py-2.5 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[44px]"
+                    >
+                      Post Your First Job
+                    </button>
                   </div>
-
-                  {/* Desktop Table */}
-                  <div className="hidden md:block overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
-                        <tr>
-                          <th className="px-6 py-3">Vacancy</th>
-                          <th className="px-4 py-3">Location</th>
-                          <th className="px-4 py-3">Compensation</th>
-                          <th className="px-4 py-3 text-right">Applicants</th>
-                          <th className="px-4 py-3">Status</th>
-                          <th className="px-6 py-3 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {companyJobs.map((job: JobListing) => {
-                          const appCount = companyApplications.filter((a) => a.jobId === job.id).length;
-                          return (
-                            <tr key={job.id} className="hover:bg-slate-50/70">
-                              <td className="px-6 py-4">
-                                <p className="font-semibold text-[#102A43]">{job.title}</p>
-                                <p className="text-xs text-slate-500">
-                                  {job.employmentType} · Deadline{' '}
-                                  <span className="font-mono">{job.deadline}</span>
+                ) : (
+                  <>
+                    {/* Mobile Stacked Vacancy Cards */}
+                    <div className="md:hidden divide-y divide-slate-100">
+                      {companyJobs.map((job: JobListing) => {
+                        const appCount = companyApplications.filter((a) => a.jobId === job.id).length;
+                        return (
+                          <div key={job.id} className="p-4 space-y-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="font-semibold text-sm text-[#102A43] break-words">
+                                  {job.title}
                                 </p>
-                              </td>
-                              <td className="px-4 py-4 text-slate-600">{job.location}</td>
-                              <td className="px-4 py-4 font-mono text-xs text-[#102A43] tabular-nums">
-                                {job.salaryDisplay}
-                              </td>
-                              <td className="px-4 py-4 text-right font-mono font-semibold tabular-nums">
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                  {job.location} · {job.employmentType}
+                                </p>
+                                <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                                  Published {job.postedDate || job.postedAt} · Deadline {job.deadline}
+                                </p>
+                              </div>
+                              <span
+                                className={`text-xs font-semibold capitalize shrink-0 ${
+                                  job.approvalStatus === 'approved'
+                                    ? 'text-[#08A66A]'
+                                    : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
+                                      ? 'text-amber-700'
+                                      : 'text-slate-600'
+                                }`}
+                              >
+                                {job.approvalStatus}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="inline-flex items-center gap-1.5 text-slate-600 tabular-nums">
+                                <Eye className="w-3.5 h-3.5 text-slate-400" />
+                                <span>
+                                  {job.viewsCount.toLocaleString()}{' '}
+                                  {job.viewsCount === 1 ? 'view' : 'views'}
+                                </span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setApplicantFilterJob(job.id);
+                                  setActiveTab('applicants');
+                                }}
+                                className="font-semibold text-[#08A66A] hover:underline"
+                              >
+                                {appCount} {appCount === 1 ? 'Applicant' : 'Applicants'}
+                              </button>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/jobs/${job.id}`)}
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#102A43] hover:bg-slate-50 min-h-[40px]"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                Preview
+                              </button>
+                              {job.approvalStatus === 'approved' ? (
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    setApplicantFilterJob(job.id);
-                                    setActiveTab('applicants');
-                                  }}
-                                  className="text-[#08A66A] hover:underline"
+                                  onClick={() => void updateJobStatus(job.id, 'paused')}
+                                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 min-h-[40px]"
                                 >
-                                  {appCount}
+                                  <PauseCircle className="w-3.5 h-3.5" />
+                                  Pause
                                 </button>
-                              </td>
-                              <td className="px-4 py-4">
-                                <span
-                                  className={`inline-flex items-center gap-1 text-xs font-semibold capitalize ${
-                                    job.approvalStatus === 'approved'
-                                      ? 'text-[#08A66A]'
-                                      : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
-                                        ? 'text-amber-700'
-                                        : 'text-slate-600'
-                                  }`}
+                              ) : job.approvalStatus === 'paused' || job.approvalStatus === 'closed' ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void updateJobStatus(
+                                      job.id,
+                                      activeCompany.verificationStatus === 'verified'
+                                        ? 'approved'
+                                        : 'pending'
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2] min-h-[40px]"
                                 >
-                                  {job.approvalStatus}
-                                </span>
-                              </td>
-                              <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
-                                {job.approvalStatus === 'approved' ? (
+                                  <PlayCircle className="w-3.5 h-3.5" />
+                                  Reopen
+                                </button>
+                              ) : null}
+                              {job.approvalStatus !== 'closed' && (
+                                <button
+                                  type="button"
+                                  onClick={() => void updateJobStatus(job.id, 'closed')}
+                                  className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-red-600 hover:bg-red-50 min-h-[40px]"
+                                >
+                                  Close
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead className="bg-[#F4F7FA] text-xs font-semibold text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th className="px-6 py-3">Job Title</th>
+                            <th className="px-4 py-3">Published</th>
+                            <th className="px-4 py-3">Deadline</th>
+                            <th className="px-4 py-3 text-right">Total Views</th>
+                            <th className="px-4 py-3 text-right">Applications</th>
+                            <th className="px-4 py-3">Status</th>
+                            <th className="px-6 py-3 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {companyJobs.map((job: JobListing) => {
+                            const appCount = companyApplications.filter((a) => a.jobId === job.id).length;
+                            return (
+                              <tr key={job.id} className="hover:bg-slate-50/70">
+                                <td className="px-6 py-4">
+                                  <p className="font-semibold text-[#102A43]">{job.title}</p>
+                                  <p className="text-xs text-slate-500">
+                                    {job.location} · {job.employmentType} ·{' '}
+                                    <span className="font-mono tabular-nums">{job.salaryDisplay}</span>
+                                  </p>
+                                </td>
+                                <td className="px-4 py-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                                  {job.postedDate || job.postedAt}
+                                </td>
+                                <td className="px-4 py-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                                  {job.deadline}
+                                </td>
+                                <td className="px-4 py-4 text-right font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">
+                                  <span className="inline-flex items-center justify-end gap-1.5">
+                                    <Eye className="w-3.5 h-3.5 text-slate-400" />
+                                    {job.viewsCount.toLocaleString()}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-4 text-right font-mono font-semibold tabular-nums">
                                   <button
                                     type="button"
-                                    onClick={() => void updateJobStatus(job.id, 'paused')}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                    onClick={() => {
+                                      setApplicantFilterJob(job.id);
+                                      setActiveTab('applicants');
+                                    }}
+                                    className="text-[#08A66A] hover:underline"
                                   >
-                                    <PauseCircle className="w-3.5 h-3.5" />
-                                    Pause
+                                    {appCount}
                                   </button>
-                                ) : job.approvalStatus === 'paused' || job.approvalStatus === 'closed' ? (
+                                </td>
+                                <td className="px-4 py-4">
+                                  <span
+                                    className={`inline-flex items-center gap-1 text-xs font-semibold capitalize ${
+                                      job.approvalStatus === 'approved'
+                                        ? 'text-[#08A66A]'
+                                        : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
+                                          ? 'text-amber-700'
+                                          : 'text-slate-600'
+                                    }`}
+                                  >
+                                    {job.approvalStatus}
+                                  </span>
+                                </td>
+                                <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      void updateJobStatus(
-                                        job.id,
-                                        activeCompany.verificationStatus === 'verified'
-                                          ? 'approved'
-                                          : 'pending'
-                                      )
-                                    }
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2]"
+                                    onClick={() => navigate(`/jobs/${job.id}`)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-[#102A43] hover:bg-slate-50"
                                   >
-                                    <PlayCircle className="w-3.5 h-3.5" />
-                                    Reopen
+                                    <Eye className="w-3.5 h-3.5" />
+                                    Preview
                                   </button>
-                                ) : null}
-                                {job.approvalStatus !== 'closed' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => void updateJobStatus(job.id, 'closed')}
-                                    className="px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-red-600 hover:bg-red-50"
-                                  >
-                                    Close
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
+                                  {job.approvalStatus === 'approved' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => void updateJobStatus(job.id, 'paused')}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                    >
+                                      <PauseCircle className="w-3.5 h-3.5" />
+                                      Pause
+                                    </button>
+                                  ) : job.approvalStatus === 'paused' || job.approvalStatus === 'closed' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void updateJobStatus(
+                                          job.id,
+                                          activeCompany.verificationStatus === 'verified'
+                                            ? 'approved'
+                                            : 'pending'
+                                        )
+                                      }
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2]"
+                                    >
+                                      <PlayCircle className="w-3.5 h-3.5" />
+                                      Reopen
+                                    </button>
+                                  ) : null}
+                                  {job.approvalStatus !== 'closed' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => void updateJobStatus(job.id, 'closed')}
+                                      className="px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-red-600 hover:bg-red-50"
+                                    >
+                                      Close
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           )}
 
           {activeTab === 'applicants' && (
             <div className="space-y-5">
-              {/* Filter Toolbar */}
-              <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
-                <select
-                  value={applicantFilterJob}
-                  onChange={(e) => setApplicantFilterJob(e.target.value)}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-[#102A43] bg-white flex-1"
-                >
-                  <option value="all">All Company Vacancies ({companyApplications.length})</option>
-                  {companyJobs.map((j) => (
-                    <option key={j.id} value={j.id}>
-                      {j.title}
-                    </option>
-                  ))}
-                </select>
+              {/* Applicant Statistics */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-4">
+                  <p className="text-xs text-slate-500">Total Applications</p>
+                  <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
+                    {stats.totalApps}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-slate-200 p-4">
+                  <p className="text-xs text-slate-500">New Applications</p>
+                  <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
+                    {stats.newApps}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-slate-200 p-4">
+                  <p className="text-xs text-slate-500">Reviewed</p>
+                  <p className="text-2xl font-semibold text-sky-700 tabular-nums mt-1">
+                    {stats.reviewed}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-slate-200 p-4">
+                  <p className="text-xs text-slate-500">Shortlisted</p>
+                  <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
+                    {stats.shortlisted}
+                  </p>
+                </div>
+              </div>
 
-                <select
-                  value={applicantFilterStatus}
-                  onChange={(e) => setApplicantFilterStatus(e.target.value)}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-[#102A43] bg-white sm:w-52"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="submitted">Submitted</option>
-                  <option value="under_review">Under Review</option>
-                  <option value="shortlisted">Shortlisted</option>
-                  <option value="interview">Interview</option>
-                  <option value="rejected">Declined</option>
-                </select>
+              {/* Delivery Email Banner + Filter Toolbar */}
+              <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 text-xs">
+                  <div className="flex flex-wrap items-center gap-2 text-slate-600 min-w-0">
+                    <Mail className="w-4 h-4 text-[#08A66A] shrink-0" />
+                    <span>
+                      Receiving email:{' '}
+                      <strong className="text-[#102A43] break-all">
+                        {activeCompany.applicationEmail || activeCompany.email}
+                      </strong>
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        activeCompany.applicationEmailVerified ? 'text-[#08A66A]' : 'text-amber-700'
+                      }`}
+                    >
+                      ·{' '}
+                      {activeCompany.applicationEmailVerified ? 'Verified' : 'Unverified'} · Mode:{' '}
+                      {activeCompany.applicationDeliveryMode === 'dashboard'
+                        ? 'Dashboard Only'
+                        : activeCompany.applicationDeliveryMode === 'email'
+                          ? 'Email'
+                          : 'Email & Dashboard'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('company')}
+                    className="text-xs font-semibold text-[#08A66A] hover:underline self-start sm:self-auto shrink-0"
+                  >
+                    Email Delivery Settings →
+                  </button>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <select
+                    value={applicantFilterJob}
+                    onChange={(e) => setApplicantFilterJob(e.target.value)}
+                    className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-[#102A43] bg-white flex-1 min-h-[42px]"
+                  >
+                    <option value="all">All Company Vacancies ({companyApplications.length})</option>
+                    {companyJobs.map((j) => (
+                      <option key={j.id} value={j.id}>
+                        {j.title}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={applicantFilterStatus}
+                    onChange={(e) => setApplicantFilterStatus(e.target.value)}
+                    className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-[#102A43] bg-white sm:w-52 min-h-[42px]"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="submitted">New / Submitted</option>
+                    <option value="under_review">Reviewed</option>
+                    <option value="shortlisted">Shortlisted</option>
+                    <option value="interview">Interview</option>
+                    <option value="rejected">Declined</option>
+                    <option value="withdrawn">Withdrawn</option>
+                  </select>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1151,26 +1819,86 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     filteredApplications.map((app) => {
                       const job = companyJobs.find((j) => j.id === app.jobId);
                       const isSelected = selectedApplicant?.id === app.id;
+                      const isWithdrawn = app.status === 'withdrawn';
+                      const canRetryEmail =
+                        !isWithdrawn &&
+                        activeCompany.applicationDeliveryMode !== 'dashboard' &&
+                        (app.emailDeliveryStatus === 'failed' ||
+                          app.emailDeliveryStatus === 'pending');
+
                       return (
                         <div
                           key={app.id}
-                          onClick={() => setSelectedApplicant(app)}
-                          className={`bg-white rounded-xl border p-5 cursor-pointer transition-all ${
+                          onClick={() => handleSelectApplicant(app)}
+                          className={`bg-white rounded-xl border p-4 sm:p-5 cursor-pointer transition-all ${
                             isSelected
                               ? 'border-[#08A66A] ring-1 ring-[#08A66A]'
                               : 'border-slate-200 hover:border-slate-300'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
-                            <div>
-                              <h3 className="text-base font-semibold text-[#102A43]">
+                            <div className="min-w-0">
+                              <h3 className="text-base font-semibold text-[#102A43] break-words">
                                 {app.seekerName}
                               </h3>
-                              <p className="text-xs text-slate-600 mt-0.5">{app.seekerHeadline}</p>
-                              <p className="text-xs text-slate-500 mt-1">
-                                Applied for <span className="font-medium text-[#102A43]">{job?.title}</span> ·{' '}
-                                {app.seekerLocation} · <span className="tabular-nums">{app.appliedAt}</span>
+                              {app.seekerHeadline && (
+                                <p className="text-xs text-slate-600 mt-0.5 break-words">
+                                  {app.seekerHeadline}
+                                </p>
+                              )}
+                              <p className="text-xs text-slate-500 mt-1 break-words">
+                                Applied for{' '}
+                                <span className="font-medium text-[#102A43]">{job?.title}</span> ·{' '}
+                                <span className="tabular-nums">{app.appliedAt}</span>
+                                {app.applicationReference && (
+                                  <>
+                                    {' '}
+                                    ·{' '}
+                                    <span className="font-mono text-[11px] text-slate-600">
+                                      {app.applicationReference}
+                                    </span>
+                                  </>
+                                )}
                               </p>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                                <span
+                                  className={`font-medium ${
+                                    app.emailDeliveryStatus === 'sent'
+                                      ? 'text-[#08A66A]'
+                                      : app.emailDeliveryStatus === 'failed'
+                                        ? 'text-red-600'
+                                        : app.emailDeliveryStatus === 'skipped'
+                                          ? 'text-slate-500'
+                                          : 'text-amber-700'
+                                  }`}
+                                >
+                                  {app.emailDeliveryStatus === 'sent'
+                                    ? 'Email Delivered'
+                                    : app.emailDeliveryStatus === 'failed'
+                                      ? 'Email Delivery Failed'
+                                      : app.emailDeliveryStatus === 'skipped'
+                                        ? 'Dashboard Delivery'
+                                        : 'Email Pending'}
+                                </span>
+                                {canRetryEmail && (
+                                  <button
+                                    type="button"
+                                    disabled={retryingEmailId === app.id}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      void handleRetryEmail(app.id);
+                                    }}
+                                    className="inline-flex items-center gap-1 text-[#102A43] font-semibold hover:text-[#08A66A] underline disabled:opacity-50"
+                                  >
+                                    <RefreshCw
+                                      className={`w-3 h-3 ${
+                                        retryingEmailId === app.id ? 'animate-spin' : ''
+                                      }`}
+                                    />
+                                    {retryingEmailId === app.id ? 'Retrying...' : 'Retry Email'}
+                                  </button>
+                                )}
+                              </div>
                             </div>
                             <span
                               className={`px-2.5 py-1 rounded-md text-xs font-semibold capitalize shrink-0 ${
@@ -1178,50 +1906,71 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                   ? 'bg-[#EAF8F2] text-[#08A66A]'
                                   : app.status === 'rejected'
                                     ? 'bg-red-50 text-red-700'
-                                    : 'bg-slate-100 text-slate-700'
+                                    : app.status === 'under_review'
+                                      ? 'bg-sky-50 text-sky-700'
+                                      : 'bg-slate-100 text-slate-700'
                               }`}
                             >
-                              {app.status.replace('_', ' ')}
+                              {app.status === 'under_review'
+                                ? 'Reviewed'
+                                : app.status.replace('_', ' ')}
                             </span>
                           </div>
 
-                          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 void downloadApplicantCv(app);
                               }}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102A43] hover:text-[#08A66A]"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102A43] hover:text-[#08A66A] min-h-[36px]"
                             >
-                              <Download className="w-3.5 h-3.5" />
-                              Download CV ({app.cvFileName})
+                              <Download className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate max-w-[200px]">
+                                Download CV ({app.cvFileName})
+                              </span>
                             </button>
 
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  void updateApplicationStatus(app.id, 'shortlisted');
-                                }}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF8F2] text-[#08A66A] hover:bg-[#08A66A] hover:text-white text-xs font-semibold transition-colors"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                Shortlist
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  void updateApplicationStatus(app.id, 'rejected');
-                                }}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-600 hover:text-white text-xs font-semibold transition-colors"
-                              >
-                                <XCircle className="w-3.5 h-3.5" />
-                                Reject
-                              </button>
-                            </div>
+                            {!isWithdrawn && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {app.status === 'submitted' && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      void updateApplicationStatus(app.id, 'under_review');
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white text-xs font-semibold transition-colors min-h-[36px]"
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                    Mark Reviewed
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void updateApplicationStatus(app.id, 'shortlisted');
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EAF8F2] text-[#08A66A] hover:bg-[#08A66A] hover:text-white text-xs font-semibold transition-colors min-h-[36px]"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  Shortlist
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void updateApplicationStatus(app.id, 'rejected');
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-600 hover:text-white text-xs font-semibold transition-colors min-h-[36px]"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  Reject
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </div>
                       );
@@ -1230,18 +1979,31 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
 
                 {/* Candidate CV & Detail Inspector */}
-                <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 sticky top-24">
+                <div
+                  ref={inspectorRef}
+                  className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 lg:sticky lg:top-24"
+                >
                   {selectedApplicant ? (
                     <div className="space-y-4">
                       <div>
-                        <p className="type-eyebrow text-[#08A66A]">
-                          Candidate Profile
-                        </p>
-                        <h3 className="type-section-title text-xl text-[#102A43] mt-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="type-eyebrow text-[#08A66A]">Candidate Profile</p>
+                          {selectedApplicant.applicationReference && (
+                            <span className="font-mono text-[11px] text-slate-500">
+                              {selectedApplicant.applicationReference}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="type-section-title text-xl text-[#102A43] mt-1 break-words">
                           {selectedApplicant.seekerName}
                         </h3>
-                        <p className="text-xs text-slate-600 mt-0.5">
-                          {selectedApplicant.seekerEmail} · {selectedApplicant.seekerPhone}
+                        <p className="text-xs text-slate-600 mt-0.5 break-all">
+                          {selectedApplicant.seekerEmail}
+                          {selectedApplicant.seekerPhone ? ` · ${selectedApplicant.seekerPhone}` : ''}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                          Submitted {selectedApplicant.appliedAt} · Last updated{' '}
+                          {selectedApplicant.updatedAt}
                         </p>
                       </div>
 
@@ -1255,11 +2017,34 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         <button
                           type="button"
                           onClick={() => void downloadApplicantCv(selectedApplicant)}
-                          className="px-3 py-1.5 rounded-lg bg-[#102A43] text-white text-xs font-semibold shrink-0"
+                          className="px-3 py-2 rounded-lg bg-[#102A43] text-white text-xs font-semibold shrink-0 min-h-[36px]"
                         >
                           Download CV
                         </button>
                       </div>
+
+                      {selectedApplicant.emailDeliveryStatus === 'failed' &&
+                        activeCompany.applicationDeliveryMode !== 'dashboard' && (
+                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-amber-900">
+                                Email Notification Failed
+                              </p>
+                              <p className="text-[11px] text-amber-800 mt-0.5 break-words">
+                                {selectedApplicant.emailDeliveryError ||
+                                  'The application was saved safely, though Resend delivery failed.'}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={retryingEmailId === selectedApplicant.id}
+                              onClick={() => void handleRetryEmail(selectedApplicant.id)}
+                              className="px-3 py-1.5 rounded-lg bg-[#102A43] text-white text-xs font-semibold shrink-0 disabled:opacity-60"
+                            >
+                              {retryingEmailId === selectedApplicant.id ? 'Sending...' : 'Retry Email'}
+                            </button>
+                          </div>
+                        )}
 
                       <div>
                         <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
@@ -1274,47 +2059,64 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
                       <div>
                         <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                          Cover Note
+                          Cover Letter
                         </h4>
-                        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                          {selectedApplicant.coverNote}
+                        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">
+                          {selectedApplicant.coverNote.trim()
+                            ? selectedApplicant.coverNote
+                            : 'No cover letter provided.'}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void updateApplicationStatus(selectedApplicant.id, 'shortlisted')
-                          }
-                          className="flex-1 min-w-[120px] py-2.5 px-3 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold min-h-[44px]"
-                        >
-                          Shortlist Candidate
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void updateApplicationStatus(selectedApplicant.id, 'interview')
-                          }
-                          className="flex-1 min-w-[120px] py-2.5 px-3 rounded-lg bg-[#102A43] text-white text-xs font-semibold min-h-[44px]"
-                        >
-                          Move to Interview
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void updateApplicationStatus(selectedApplicant.id, 'rejected')
-                          }
-                          className="px-3.5 py-2.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 min-h-[44px]"
-                        >
-                          Reject
-                        </button>
-                      </div>
+                      {selectedApplicant.status === 'withdrawn' ? (
+                        <div className="p-3 rounded-lg bg-slate-100 text-xs text-slate-600 font-medium">
+                          Candidate withdrew this application on {selectedApplicant.withdrawnAt || selectedApplicant.updatedAt}.
+                        </div>
+                      ) : (
+                        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void updateApplicationStatus(selectedApplicant.id, 'under_review')
+                            }
+                            className="flex-1 min-w-[115px] py-2.5 px-3 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 text-xs font-semibold min-h-[44px]"
+                          >
+                            Mark Reviewed
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void updateApplicationStatus(selectedApplicant.id, 'shortlisted')
+                            }
+                            className="flex-1 min-w-[115px] py-2.5 px-3 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold min-h-[44px]"
+                          >
+                            Shortlist
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void updateApplicationStatus(selectedApplicant.id, 'interview')
+                            }
+                            className="flex-1 min-w-[115px] py-2.5 px-3 rounded-lg bg-[#102A43] text-white text-xs font-semibold min-h-[44px]"
+                          >
+                            Interview
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void updateApplicationStatus(selectedApplicant.id, 'rejected')
+                            }
+                            className="px-3.5 py-2.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 min-h-[44px]"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="text-center py-10 text-sm text-slate-500">
-                      Select an applicant from the list to preview their cover note, skills, and
-                      downloadable CV.
+                      Select an applicant from the list to inspect details, read their cover letter,
+                      and download their CV.
                     </div>
                   )}
                 </div>
@@ -1323,6 +2125,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           )}
 
           {activeTab === 'company' && renderCompanyProfileForm()}
+
+          {activeTab === 'notifications' && <NotificationsPanel />}
         </>
       )}
     </DashboardShell>

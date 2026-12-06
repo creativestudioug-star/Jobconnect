@@ -10,6 +10,7 @@ import React, {
 import {
   AccountStatus,
   AppNotification,
+  ApplicationDeliveryMode,
   ApplicationStatus,
   BillingInvoice,
   Company,
@@ -21,8 +22,11 @@ import {
   JobApplication,
   JobApprovalStatus,
   JobListing,
+  JobTitleOption,
   ReportedJob,
+  Sector,
   SeekerProfile,
+  Subcategory,
   SubscriptionPlanTier,
   UserProfile,
   VerificationStatus,
@@ -52,7 +56,21 @@ export interface SearchQueryParams {
   keyword?: string;
   location?: string;
   category?: string;
+  sectorId?: string;
+  subcategoryId?: string;
+  jobTitle?: string;
 }
+
+const LEGACY_CATEGORY_ALIASES: Record<string, string> = {
+  'engineering & it': 'technology & it',
+  'finance & banking': 'finance & accounting',
+  'telecom & mobile money': 'technology & it',
+  'healthcare & ngos': 'healthcare & medicine',
+  'agriculture & agribusiness': 'agriculture & farming',
+  'energy & infrastructure': 'energy & environment',
+  'sales & marketing': 'retail & e-commerce',
+  'operations & logistics': 'transport & logistics',
+};
 
 const EMPTY_SEEKER_PROFILE: SeekerProfile = {
   id: '',
@@ -65,7 +83,7 @@ const EMPTY_SEEKER_PROFILE: SeekerProfile = {
   createdAt: '',
   headline: '',
   bio: '',
-  preferredCategory: 'Engineering & IT',
+  preferredCategory: '',
   skills: [],
   yearsExperience: 0,
   openToRecruiters: true,
@@ -121,6 +139,14 @@ interface AppContextValue {
   // Domain State
   companies: Company[];
   jobs: JobListing[];
+  sectors: Sector[];
+  subcategories: Subcategory[];
+  jobTitles: JobTitleOption[];
+  taxonomyLoading: boolean;
+  taxonomyMigrationPending: boolean;
+  sectorJobCounts: Record<string, number>;
+  subcategoryJobCounts: Record<string, number>;
+  resolveSectorForJob: (job: JobListing) => Sector | undefined;
   users: UserProfile[];
   seekerProfile: SeekerProfile;
   applications: JobApplication[];
@@ -133,12 +159,16 @@ interface AppContextValue {
 
   // Seeker Actions
   toggleSaveJob: (jobId: string) => Promise<void>;
-  submitApplication: (
-    jobId: string,
-    coverNote: string,
-    cvFileName?: string,
-    replacementCvFile?: File
-  ) => Promise<boolean>;
+  submitApplication: (payload: {
+    jobId: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    coverNote?: string;
+    cvFileName?: string;
+    replacementCvFile?: File;
+  }) => Promise<JobApplication | null>;
+  withdrawApplication: (applicationId: string) => Promise<boolean>;
   updateSeekerProfile: (
     updates: Partial<SeekerProfile>,
     options?: { silentToast?: boolean }
@@ -162,6 +192,7 @@ interface AppContextValue {
   toggleJobAlert: (alertId: string) => Promise<void>;
   deleteJobAlert: (alertId: string) => Promise<void>;
   reportJob: (jobId: string, reason: string, details: string) => Promise<boolean>;
+  recordJobView: (jobId: string) => Promise<void>;
 
   // Employer Actions
   saveCompanyProfile: (
@@ -169,6 +200,7 @@ interface AppContextValue {
     payload: {
       name: string;
       industry: string;
+      sectorId?: string;
       location: string;
       size: string;
       foundedYear: number;
@@ -185,6 +217,11 @@ interface AppContextValue {
   postJob: (payload: {
     title: string;
     category: string;
+    sectorId?: string;
+    subcategoryId?: string;
+    jobTitleId?: string;
+    subcategoryName?: string;
+    isCustomTitle?: boolean;
     location: string;
     employmentType: EmploymentType;
     salaryMinUgx: number;
@@ -198,6 +235,23 @@ interface AppContextValue {
   }) => Promise<JobListing | null>;
   updateJobStatus: (jobId: string, status: JobApprovalStatus) => Promise<void>;
   updateApplicationStatus: (applicationId: string, status: ApplicationStatus) => Promise<void>;
+  retryApplicationEmail: (applicationId: string) => Promise<boolean>;
+  updateEmployerEmailSettings: (
+    companyId: string,
+    payload: {
+      applicationEmail: string;
+      applicationDeliveryMode: ApplicationDeliveryMode;
+    }
+  ) => Promise<boolean>;
+  requestEmployerEmailVerification: (
+    companyId: string,
+    email: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  confirmEmployerEmailVerification: (
+    companyId: string,
+    email: string,
+    code: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   downloadApplicantCv: (app: JobApplication) => Promise<void>;
 
   // Admin Actions
@@ -207,6 +261,36 @@ interface AppContextValue {
   resolveReport: (reportId: string, action: 'dismiss' | 'remove_job') => Promise<void>;
   updateSubscriptionPlan: (subscriptionId: string, plan: SubscriptionPlanTier) => Promise<void>;
   markInvoicePaid: (invoiceId: string) => Promise<void>;
+
+  // Admin Taxonomy Management
+  createSector: (payload: { name: string; sortOrder?: number; isActive?: boolean }) => Promise<Sector | null>;
+  updateSector: (
+    id: string,
+    payload: { name?: string; sortOrder?: number; isActive?: boolean }
+  ) => Promise<Sector | null>;
+  deleteSector: (id: string) => Promise<boolean>;
+  createSubcategory: (payload: {
+    sectorId: string;
+    name: string;
+    sortOrder?: number;
+    isActive?: boolean;
+  }) => Promise<Subcategory | null>;
+  updateSubcategory: (
+    id: string,
+    payload: { name?: string; sectorId?: string; sortOrder?: number; isActive?: boolean }
+  ) => Promise<Subcategory | null>;
+  deleteSubcategory: (id: string) => Promise<boolean>;
+  createJobTitle: (payload: {
+    subcategoryId: string;
+    title: string;
+    sortOrder?: number;
+    isActive?: boolean;
+  }) => Promise<JobTitleOption | null>;
+  updateJobTitle: (
+    id: string,
+    payload: { title?: string; subcategoryId?: string; sortOrder?: number; isActive?: boolean }
+  ) => Promise<JobTitleOption | null>;
+  deleteJobTitle: (id: string) => Promise<boolean>;
 
   // Notifications & Toasts
   markNotificationRead: (id: string) => Promise<void>;
@@ -253,6 +337,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [profileRow, setProfileRow] = useState<SupabaseProfileRow | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [jobs, setJobs] = useState<JobListing[]>([]);
+  const [sectors, setSectors] = useState<Sector[]>([]);
+  const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
+  const [jobTitles, setJobTitles] = useState<JobTitleOption[]>([]);
+  const [taxonomyLoading, setTaxonomyLoading] = useState<boolean>(true);
+  const [taxonomyMigrationPending, setTaxonomyMigrationPending] = useState<boolean>(false);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [education, setEducation] = useState<EducationItem[]>([]);
   const [experience, setExperience] = useState<ExperienceItem[]>([]);
@@ -413,52 +502,76 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications([]);
   }, []);
 
-  const loadWorkspaceForProfile = useCallback(async (row: SupabaseProfileRow) => {
+  const loadTaxonomySafe = useCallback(async () => {
     try {
-      setDataLoading(true);
-      setDataError(null);
-
-      const catalog = await supabaseDataService.fetchPublicCatalog();
-      setCompanies(catalog.companies);
-      setJobs(catalog.jobs);
-
-      if (row.role === 'job_seeker') {
-        const seekerData = await supabaseDataService.fetchSeekerWorkspace(row.id);
-        setEducation(seekerData.education);
-        setExperience(seekerData.experience);
-        setSkills(seekerData.skills);
-        setSavedJobIds(seekerData.savedJobIds);
-        setApplications(seekerData.applications);
-        setJobAlerts(seekerData.jobAlerts);
-        setNotifications(seekerData.notifications);
-      } else if (row.role === 'employer') {
-        const empData = await supabaseDataService.fetchEmployerWorkspace(row.id);
-        setOwnedCompany(empData.company);
-        setApplications(empData.applications);
-        setNotifications(empData.notifications);
-      } else if (row.role === 'admin') {
-        const adminData = await supabaseDataService.fetchAdminWorkspace(row.id);
-        setUsers(adminData.users);
-        setCompanies(adminData.companies);
-        setJobs(adminData.jobs);
-        setApplications(adminData.applications);
-        setReportedJobs(adminData.reportedJobs);
-        setSubscriptions(adminData.subscriptions);
-        setInvoices(adminData.invoices);
-        setNotifications(adminData.notifications);
-      }
-    } catch (err) {
-      setDataError(err instanceof Error ? err.message : 'Unable to load workspace data.');
+      setTaxonomyLoading(true);
+      const taxonomy = await supabaseDataService.fetchTaxonomy();
+      setSectors(taxonomy.sectors);
+      setSubcategories(taxonomy.subcategories);
+      setJobTitles(taxonomy.jobTitles);
+      setTaxonomyMigrationPending(taxonomy.migrationPending);
+    } catch {
+      // Non-fatal: keep existing state if taxonomy fails temporarily
     } finally {
-      setDataLoading(false);
+      setTaxonomyLoading(false);
     }
   }, []);
+
+  const loadWorkspaceForProfile = useCallback(
+    async (row: SupabaseProfileRow) => {
+      try {
+        setDataLoading(true);
+        setDataError(null);
+
+        const [catalog] = await Promise.all([
+          supabaseDataService.fetchPublicCatalog(),
+          loadTaxonomySafe(),
+        ]);
+        setCompanies(catalog.companies);
+        setJobs(catalog.jobs);
+
+        if (row.role === 'job_seeker') {
+          const seekerData = await supabaseDataService.fetchSeekerWorkspace(row.id);
+          setEducation(seekerData.education);
+          setExperience(seekerData.experience);
+          setSkills(seekerData.skills);
+          setSavedJobIds(seekerData.savedJobIds);
+          setApplications(seekerData.applications);
+          setJobAlerts(seekerData.jobAlerts);
+          setNotifications(seekerData.notifications);
+        } else if (row.role === 'employer') {
+          const empData = await supabaseDataService.fetchEmployerWorkspace(row.id);
+          setOwnedCompany(empData.company);
+          setApplications(empData.applications);
+          setNotifications(empData.notifications);
+        } else if (row.role === 'admin') {
+          const adminData = await supabaseDataService.fetchAdminWorkspace(row.id);
+          setUsers(adminData.users);
+          setCompanies(adminData.companies);
+          setJobs(adminData.jobs);
+          setApplications(adminData.applications);
+          setReportedJobs(adminData.reportedJobs);
+          setSubscriptions(adminData.subscriptions);
+          setInvoices(adminData.invoices);
+          setNotifications(adminData.notifications);
+        }
+      } catch (err) {
+        setDataError(err instanceof Error ? err.message : 'Unable to load workspace data.');
+      } finally {
+        setDataLoading(false);
+      }
+    },
+    [loadTaxonomySafe]
+  );
 
   const loadPublicOnly = useCallback(async () => {
     try {
       setDataLoading(true);
       setDataError(null);
-      const catalog = await supabaseDataService.fetchPublicCatalog();
+      const [catalog] = await Promise.all([
+        supabaseDataService.fetchPublicCatalog(),
+        loadTaxonomySafe(),
+      ]);
       setCompanies(catalog.companies);
       setJobs(catalog.jobs);
     } catch (err) {
@@ -466,7 +579,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } finally {
       setDataLoading(false);
     }
-  }, []);
+  }, [loadTaxonomySafe]);
 
   const hydrateSessionUser = useCallback(
     async (userId: string | undefined) => {
@@ -529,7 +642,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           await supabase.auth.signOut();
           if (mounted) {
             clearPrivateWorkspace();
-            await loadPublicOnly();
+            setAuthLoading(false);
+            void loadPublicOnly();
           }
         } else if (data.session?.user) {
           hadSessionRef.current = true;
@@ -537,7 +651,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             await hydrateSessionUser(data.session.user.id);
           }
         } else if (mounted) {
-          await loadPublicOnly();
+          setAuthLoading(false);
+          void loadPublicOnly();
         }
       } finally {
         if (mounted) setAuthLoading(false);
@@ -609,6 +724,82 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (ownedCompany) return ownedCompany;
     return companies.find((c) => c.ownerUserId === profileRow.id) || null;
   }, [profileRow, ownedCompany, companies]);
+
+  const sectorById = useMemo(() => {
+    const map = new Map<string, Sector>();
+    for (const s of sectors) map.set(s.id, s);
+    return map;
+  }, [sectors]);
+
+  const sectorByNameLower = useMemo(() => {
+    const map = new Map<string, Sector>();
+    for (const s of sectors) map.set(s.name.trim().toLowerCase(), s);
+    return map;
+  }, [sectors]);
+
+  const resolveSectorForJob = useCallback(
+    (job: JobListing): Sector | undefined => {
+      if (job.sectorId) {
+        const byId = sectorById.get(job.sectorId);
+        if (byId) return byId;
+      }
+      const raw = job.category.trim().toLowerCase();
+      const exact = sectorByNameLower.get(raw);
+      if (exact) return exact;
+      const aliasTarget = LEGACY_CATEGORY_ALIASES[raw];
+      if (aliasTarget) {
+        return sectorByNameLower.get(aliasTarget);
+      }
+      return undefined;
+    },
+    [sectorById, sectorByNameLower]
+  );
+
+  const sectorJobCounts = useMemo<Record<string, number>>(() => {
+    const counts: Record<string, number> = {};
+    for (const s of sectors) {
+      counts[s.id] = 0;
+      counts[s.name] = 0;
+    }
+    for (const job of jobs) {
+      if (job.approvalStatus !== 'approved') continue;
+      const resolved = resolveSectorForJob(job);
+      if (resolved) {
+        counts[resolved.id] = (counts[resolved.id] || 0) + 1;
+        counts[resolved.name] = (counts[resolved.name] || 0) + 1;
+      } else if (job.category) {
+        counts[job.category] = (counts[job.category] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [jobs, resolveSectorForJob, sectors]);
+
+  const subcategoryJobCounts = useMemo<Record<string, number>>(() => {
+    const counts: Record<string, number> = {};
+    const subById = new Map<string, Subcategory>();
+    const subByNameLower = new Map<string, Subcategory>();
+    for (const sub of subcategories) {
+      counts[sub.id] = 0;
+      counts[sub.name] = 0;
+      subById.set(sub.id, sub);
+      subByNameLower.set(sub.name.trim().toLowerCase(), sub);
+    }
+    for (const job of jobs) {
+      if (job.approvalStatus !== 'approved') continue;
+      let resolved: Subcategory | undefined;
+      if (job.subcategoryId) {
+        resolved = subById.get(job.subcategoryId);
+      }
+      if (!resolved && job.subcategoryName) {
+        resolved = subByNameLower.get(job.subcategoryName.trim().toLowerCase());
+      }
+      if (resolved) {
+        counts[resolved.id] = (counts[resolved.id] || 0) + 1;
+        counts[resolved.name] = (counts[resolved.name] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [jobs, subcategories]);
 
   const refreshData = useCallback(async () => {
     if (profileRow) {
@@ -796,29 +987,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const submitApplication = useCallback(
-    async (
-      jobId: string,
-      coverNote: string,
-      cvFileName?: string,
-      replacementCvFile?: File
-    ): Promise<boolean> => {
+    async (payload: {
+      jobId: string;
+      fullName: string;
+      email: string;
+      phone: string;
+      coverNote?: string;
+      cvFileName?: string;
+      replacementCvFile?: File;
+    }): Promise<JobApplication | null> => {
       if (!profileRow) {
         setIntendedAuthRole('job_seeker');
         pushToast('Sign in required', 'Sign in as a Job Seeker to apply for vacancies.', 'info');
         navigate('/login?role=job_seeker');
-        return false;
+        return null;
       }
       if (profileRow.role !== 'job_seeker') {
         pushToast('Job Seeker account required', 'Switch to a Job Seeker account to apply.', 'error');
-        return false;
+        return null;
       }
 
       try {
-        let finalCvName = cvFileName || profileRow.cv_file_name || '';
+        let finalCvName = payload.cvFileName || profileRow.cv_file_name || '';
         let finalCvPath = profileRow.cv_storage_path || undefined;
 
-        if (replacementCvFile) {
-          const uploaded = await supabaseDataService.uploadCvDocument(profileRow.id, replacementCvFile);
+        if (payload.replacementCvFile) {
+          const uploaded = await supabaseDataService.uploadCvDocument(
+            profileRow.id,
+            payload.replacementCvFile
+          );
           finalCvName = uploaded.cvFileName;
           finalCvPath = uploaded.cvStoragePath;
           setProfileRow((prev) =>
@@ -834,41 +1031,91 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           );
         }
 
-        if (!finalCvName) {
+        if (!finalCvName || !finalCvPath) {
           pushToast('CV required', 'Please upload a PDF or DOCX CV before submitting.', 'error');
-          return false;
+          return null;
         }
 
         const created = await supabaseDataService.submitApplication({
-          jobId,
+          jobId: payload.jobId,
           seekerId: profileRow.id,
-          seekerName: profileRow.full_name,
-          seekerEmail: profileRow.email,
-          seekerPhone: profileRow.phone,
+          seekerName: payload.fullName.trim() || profileRow.full_name,
+          seekerEmail: payload.email.trim().toLowerCase() || profileRow.email,
+          seekerPhone: payload.phone.trim() || profileRow.phone,
           seekerHeadline: profileRow.headline,
           seekerLocation: profileRow.location,
           seekerSkills: skills,
           cvFileName: finalCvName,
           cvStoragePath: finalCvPath,
-          coverNote,
+          coverNote: payload.coverNote || '',
         });
 
         setApplications((prev) => [created, ...prev]);
         setJobs((prev) =>
-          prev.map((j) => (j.id === jobId ? { ...j, applicantsCount: j.applicantsCount + 1 } : j))
+          prev.map((j) =>
+            j.id === payload.jobId ? { ...j, applicantsCount: j.applicantsCount + 1 } : j
+          )
         );
-        pushToast('Application submitted', 'Track status updates inside My Applications.');
-        return true;
+
+        const refLabel = created.applicationReference ? `Ref ${created.applicationReference}. ` : '';
+        if (created.emailDeliveryStatus === 'sent') {
+          pushToast(
+            'Application submitted',
+            `${refLabel}The employer has been notified by email.`,
+            'success'
+          );
+        } else if (created.emailDeliveryStatus === 'skipped') {
+          pushToast(
+            'Application submitted',
+            `${refLabel}Delivered directly to the employer dashboard.`,
+            'success'
+          );
+        } else {
+          pushToast(
+            'Application saved',
+            `${refLabel}Saved in the employer dashboard, though automated email notification could not be sent yet.`,
+            'warning'
+          );
+        }
+
+        return created;
       } catch (err) {
         pushToast(
           'Application failed',
           err instanceof Error ? err.message : 'Unable to submit application.',
           'error'
         );
-        return false;
+        return null;
       }
     },
     [navigate, profileRow, pushToast, skills]
+  );
+
+  const withdrawApplication = useCallback(
+    async (applicationId: string): Promise<boolean> => {
+      if (!profileRow) return false;
+      try {
+        const updated = await supabaseDataService.withdrawApplication(applicationId, profileRow.id);
+        setApplications((prev) => prev.map((a) => (a.id === applicationId ? updated : a)));
+        setJobs((prev) =>
+          prev.map((j) =>
+            j.id === updated.jobId
+              ? { ...j, applicantsCount: Math.max(0, j.applicantsCount - 1) }
+              : j
+          )
+        );
+        pushToast('Application withdrawn', 'Your application has been withdrawn cleanly.', 'info');
+        return true;
+      } catch (err) {
+        pushToast(
+          'Withdraw failed',
+          err instanceof Error ? err.message : 'Unable to withdraw application.',
+          'error'
+        );
+        return false;
+      }
+    },
+    [profileRow, pushToast]
   );
 
   const updateSeekerProfile = useCallback(
@@ -1202,6 +1449,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       payload: {
         name: string;
         industry: string;
+        sectorId?: string;
         location: string;
         size: string;
         foundedYear: number;
@@ -1293,6 +1541,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (payload: {
       title: string;
       category: string;
+      sectorId?: string;
+      subcategoryId?: string;
+      jobTitleId?: string;
+      subcategoryName?: string;
+      isCustomTitle?: boolean;
       location: string;
       employmentType: EmploymentType;
       salaryMinUgx: number;
@@ -1360,6 +1613,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           shortlisted: 'Shortlisted',
           interview: 'Interview Scheduled',
           rejected: 'Declined',
+          withdrawn: 'Withdrawn',
         };
         pushToast('Candidate updated', `Application moved to ${labels[status]}.`);
       } catch (err) {
@@ -1369,6 +1623,164 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           'error'
         );
       }
+    },
+    [pushToast]
+  );
+
+  const retryApplicationEmail = useCallback(
+    async (applicationId: string): Promise<boolean> => {
+      try {
+        const res = await supabaseDataService.sendApplicationEmail(applicationId, true);
+        setApplications((prev) =>
+          prev.map((a) =>
+            a.id === applicationId
+              ? {
+                  ...a,
+                  applicationReference: res.applicationReference || a.applicationReference,
+                  emailDeliveryStatus: res.emailDeliveryStatus,
+                  emailDeliveryAttempts: res.emailDeliveryAttempts ?? (a.emailDeliveryAttempts || 0) + 1,
+                  emailDeliveryError: res.emailDeliveryError,
+                  emailLastAttemptAt: res.emailLastAttemptAt,
+                  emailSentAt: res.emailSentAt ?? a.emailSentAt,
+                  applicantConfirmationSent:
+                    res.applicantConfirmationSent ?? a.applicantConfirmationSent,
+                }
+              : a
+          )
+        );
+        if (res.ok && res.emailDeliveryStatus === 'sent') {
+          pushToast('Application email sent', 'The candidate application email was delivered.');
+          return true;
+        }
+        if (res.ok && res.emailDeliveryStatus === 'skipped') {
+          pushToast('Email skipped', 'Delivery preference is currently set to Dashboard Only.', 'info');
+          return true;
+        }
+        pushToast(
+          'Email delivery failed',
+          res.emailDeliveryError || 'Unable to send application email.',
+          'error'
+        );
+        return false;
+      } catch (err) {
+        pushToast(
+          'Email delivery failed',
+          err instanceof Error ? err.message : 'Unable to send application email.',
+          'error'
+        );
+        return false;
+      }
+    },
+    [pushToast]
+  );
+
+  const updateEmployerEmailSettings = useCallback(
+    async (
+      companyId: string,
+      payload: {
+        applicationEmail: string;
+        applicationDeliveryMode: ApplicationDeliveryMode;
+      }
+    ): Promise<boolean> => {
+      if (!profileRow) return false;
+      try {
+        const updated = await supabaseDataService.updateEmployerEmailSettings(
+          companyId,
+          profileRow.id,
+          payload
+        );
+        setOwnedCompany(updated);
+        setCompanies((prev) => prev.map((c) => (c.id === companyId ? updated : c)));
+        pushToast('Application email settings saved', 'Delivery preferences updated.');
+        return true;
+      } catch (err) {
+        pushToast(
+          'Save failed',
+          err instanceof Error ? err.message : 'Unable to save application email settings.',
+          'error'
+        );
+        return false;
+      }
+    },
+    [profileRow, pushToast]
+  );
+
+  const requestEmployerEmailVerification = useCallback(
+    async (companyId: string, email: string): Promise<{ ok: boolean; error?: string }> => {
+      const normalized = email.trim().toLowerCase();
+      const res = await supabaseDataService.requestEmployerEmailVerification(companyId, normalized);
+      if (res.ok) {
+        setOwnedCompany((prev) =>
+          prev && prev.id === companyId
+            ? {
+                ...prev,
+                applicationEmail: normalized,
+                applicationEmailVerified: false,
+                applicationEmailVerifiedAt: undefined,
+              }
+            : prev
+        );
+        setCompanies((prev) =>
+          prev.map((c) =>
+            c.id === companyId
+              ? {
+                  ...c,
+                  applicationEmail: normalized,
+                  applicationEmailVerified: false,
+                  applicationEmailVerifiedAt: undefined,
+                }
+              : c
+          )
+        );
+        pushToast('Verification code sent', res.message || `Check ${normalized} for your 6-digit code.`);
+      } else {
+        pushToast('Verification failed', res.error || 'Unable to send verification code.', 'error');
+      }
+      return res;
+    },
+    [pushToast]
+  );
+
+  const confirmEmployerEmailVerification = useCallback(
+    async (
+      companyId: string,
+      email: string,
+      code: string
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const normalized = email.trim().toLowerCase();
+      const res = await supabaseDataService.confirmEmployerEmailVerification(
+        companyId,
+        normalized,
+        code
+      );
+      if (res.ok) {
+        setOwnedCompany((prev) =>
+          prev && prev.id === companyId
+            ? {
+                ...prev,
+                applicationEmail: normalized,
+                applicationEmailVerified: true,
+                applicationEmailVerifiedAt: res.verifiedAt,
+              }
+            : prev
+        );
+        setCompanies((prev) =>
+          prev.map((c) =>
+            c.id === companyId
+              ? {
+                  ...c,
+                  applicationEmail: normalized,
+                  applicationEmailVerified: true,
+                  applicationEmailVerifiedAt: res.verifiedAt,
+                }
+              : c
+          )
+        );
+        pushToast('Application email verified', `${normalized} is now verified for candidate emails.`);
+      } else {
+        pushToast('Verification failed', res.error || 'Invalid or expired code.', 'error');
+      }
+      return res;
     },
     [pushToast]
   );
@@ -1529,12 +1941,232 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [pushToast]
   );
 
+  // =========================================================================
+  // ADMIN TAXONOMY MANAGEMENT
+  // =========================================================================
+  const createSector = useCallback(
+    async (payload: { name: string; sortOrder?: number; isActive?: boolean }) => {
+      try {
+        const created = await supabaseDataService.createSector(payload);
+        setSectors((prev) =>
+          [...prev, created].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+        );
+        pushToast('Sector created', `${created.name} is now available across JobConnect256.`);
+        return created;
+      } catch (err) {
+        pushToast('Create failed', err instanceof Error ? err.message : 'Unable to create sector.', 'error');
+        return null;
+      }
+    },
+    [pushToast]
+  );
+
+  const updateSector = useCallback(
+    async (id: string, payload: { name?: string; sortOrder?: number; isActive?: boolean }) => {
+      try {
+        const updated = await supabaseDataService.updateSector(id, payload);
+        setSectors((prev) =>
+          prev
+            .map((s) => (s.id === id ? updated : s))
+            .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+        );
+        pushToast('Sector updated', `${updated.name} saved successfully.`);
+        return updated;
+      } catch (err) {
+        pushToast('Update failed', err instanceof Error ? err.message : 'Unable to update sector.', 'error');
+        return null;
+      }
+    },
+    [pushToast]
+  );
+
+  const deleteSector = useCallback(
+    async (id: string) => {
+      try {
+        await supabaseDataService.deleteSector(id);
+        const removedSubIds = new Set(
+          subcategories.filter((s) => s.sectorId === id).map((s) => s.id)
+        );
+        setSectors((prev) => prev.filter((s) => s.id !== id));
+        setSubcategories((prev) => prev.filter((s) => s.sectorId !== id));
+        setJobTitles((prev) => prev.filter((t) => !removedSubIds.has(t.subcategoryId)));
+        pushToast('Sector removed', undefined, 'info');
+        return true;
+      } catch (err) {
+        pushToast('Delete failed', err instanceof Error ? err.message : 'Unable to delete sector.', 'error');
+        return false;
+      }
+    },
+    [pushToast, subcategories]
+  );
+
+  const createSubcategory = useCallback(
+    async (payload: { sectorId: string; name: string; sortOrder?: number; isActive?: boolean }) => {
+      try {
+        const created = await supabaseDataService.createSubcategory(payload);
+        setSubcategories((prev) =>
+          [...prev, created].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+        );
+        pushToast('Subcategory created', `${created.name} added to sector.`);
+        return created;
+      } catch (err) {
+        pushToast(
+          'Create failed',
+          err instanceof Error ? err.message : 'Unable to create subcategory.',
+          'error'
+        );
+        return null;
+      }
+    },
+    [pushToast]
+  );
+
+  const updateSubcategory = useCallback(
+    async (
+      id: string,
+      payload: { name?: string; sectorId?: string; sortOrder?: number; isActive?: boolean }
+    ) => {
+      try {
+        const updated = await supabaseDataService.updateSubcategory(id, payload);
+        setSubcategories((prev) =>
+          prev
+            .map((s) => (s.id === id ? updated : s))
+            .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+        );
+        pushToast('Subcategory updated', `${updated.name} saved.`);
+        return updated;
+      } catch (err) {
+        pushToast(
+          'Update failed',
+          err instanceof Error ? err.message : 'Unable to update subcategory.',
+          'error'
+        );
+        return null;
+      }
+    },
+    [pushToast]
+  );
+
+  const deleteSubcategory = useCallback(
+    async (id: string) => {
+      try {
+        await supabaseDataService.deleteSubcategory(id);
+        setSubcategories((prev) => prev.filter((s) => s.id !== id));
+        setJobTitles((prev) => prev.filter((t) => t.subcategoryId !== id));
+        pushToast('Subcategory removed', undefined, 'info');
+        return true;
+      } catch (err) {
+        pushToast(
+          'Delete failed',
+          err instanceof Error ? err.message : 'Unable to delete subcategory.',
+          'error'
+        );
+        return false;
+      }
+    },
+    [pushToast]
+  );
+
+  const createJobTitle = useCallback(
+    async (payload: {
+      subcategoryId: string;
+      title: string;
+      sortOrder?: number;
+      isActive?: boolean;
+    }) => {
+      try {
+        const created = await supabaseDataService.createJobTitle(payload);
+        setJobTitles((prev) =>
+          [...prev, created].sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title))
+        );
+        pushToast('Job title created', `${created.title} added to subcategory.`);
+        return created;
+      } catch (err) {
+        pushToast(
+          'Create failed',
+          err instanceof Error ? err.message : 'Unable to create job title.',
+          'error'
+        );
+        return null;
+      }
+    },
+    [pushToast]
+  );
+
+  const updateJobTitle = useCallback(
+    async (
+      id: string,
+      payload: { title?: string; subcategoryId?: string; sortOrder?: number; isActive?: boolean }
+    ) => {
+      try {
+        const updated = await supabaseDataService.updateJobTitle(id, payload);
+        setJobTitles((prev) =>
+          prev
+            .map((t) => (t.id === id ? updated : t))
+            .sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title))
+        );
+        pushToast('Job title updated', `${updated.title} saved.`);
+        return updated;
+      } catch (err) {
+        pushToast(
+          'Update failed',
+          err instanceof Error ? err.message : 'Unable to update job title.',
+          'error'
+        );
+        return null;
+      }
+    },
+    [pushToast]
+  );
+
+  const deleteJobTitle = useCallback(
+    async (id: string) => {
+      try {
+        await supabaseDataService.deleteJobTitle(id);
+        setJobTitles((prev) => prev.filter((t) => t.id !== id));
+        pushToast('Job title removed', undefined, 'info');
+        return true;
+      } catch (err) {
+        pushToast(
+          'Delete failed',
+          err instanceof Error ? err.message : 'Unable to delete job title.',
+          'error'
+        );
+        return false;
+      }
+    },
+    [pushToast]
+  );
+
   const markNotificationRead = useCallback(async (id: string) => {
     try {
       await supabaseDataService.markNotificationRead(id);
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     } catch {
       // Ignore transient error
+    }
+  }, []);
+
+  const jobsRef = useRef(jobs);
+  jobsRef.current = jobs;
+  const activeCompanyRef = useRef(activeCompany);
+  activeCompanyRef.current = activeCompany;
+
+  const recordJobView = useCallback(async (jobId: string) => {
+    const target = jobsRef.current.find((j) => j.id === jobId);
+    if (!target || target.approvalStatus !== 'approved') return;
+    if (activeCompanyRef.current && target.companyId === activeCompanyRef.current.id) {
+      return;
+    }
+    try {
+      const outcome = await supabaseDataService.recordJobView(jobId);
+      if (outcome && typeof outcome.viewsCount === 'number') {
+        setJobs((prev) =>
+          prev.map((j) => (j.id === jobId ? { ...j, viewsCount: outcome.viewsCount } : j))
+        );
+      }
+    } catch {
+      // Non-fatal: never interrupt job details viewing
     }
   }, []);
 
@@ -1573,6 +2205,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     refreshData,
     companies,
     jobs,
+    sectors,
+    subcategories,
+    jobTitles,
+    taxonomyLoading,
+    taxonomyMigrationPending,
+    sectorJobCounts,
+    subcategoryJobCounts,
+    resolveSectorForJob,
     users,
     seekerProfile,
     applications,
@@ -1584,6 +2224,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     notifications,
     toggleSaveJob,
     submitApplication,
+    withdrawApplication,
     updateSeekerProfile,
     uploadSeekerAvatar,
     uploadSeekerCv,
@@ -1598,12 +2239,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleJobAlert,
     deleteJobAlert,
     reportJob,
+    recordJobView,
     saveCompanyProfile,
     uploadCompanyLogo,
     submitCompanyForVerification,
     postJob,
     updateJobStatus,
     updateApplicationStatus,
+    retryApplicationEmail,
+    updateEmployerEmailSettings,
+    requestEmployerEmailVerification,
+    confirmEmployerEmailVerification,
     downloadApplicantCv,
     verifyEmployer,
     approveJob,
@@ -1611,6 +2257,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     resolveReport,
     updateSubscriptionPlan,
     markInvoicePaid,
+    createSector,
+    updateSector,
+    deleteSector,
+    createSubcategory,
+    updateSubcategory,
+    deleteSubcategory,
+    createJobTitle,
+    updateJobTitle,
+    deleteJobTitle,
     markNotificationRead,
     markAllNotificationsRead,
     toasts,

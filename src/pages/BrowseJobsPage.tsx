@@ -13,13 +13,14 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { JOB_CATEGORIES, POPULAR_SEARCHES, UGANDA_LOCATIONS } from '../data/constants';
+import { POPULAR_SEARCHES, UGANDA_LOCATIONS } from '../data/constants';
 import { useApp } from '../context/AppContext';
 import { EmploymentType, JobListing } from '../types/database';
 import { JobCard } from '../components/JobCard';
 import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
 import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
+import { SearchableCombobox } from '../components/SearchableCombobox';
 import { BannerAdSlot } from '../components/BannerAdSlot';
 
 const EMPLOYMENT_TYPES: Array<'All' | EmploymentType> = [
@@ -31,17 +32,45 @@ const EMPLOYMENT_TYPES: Array<'All' | EmploymentType> = [
   'Remote',
 ];
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 16;
 
 export const BrowseJobsPage: React.FC = () => {
-  const { jobs, companies, dataLoading, dataError, searchIntent, setSearchIntent, navigate } =
-    useApp();
+  const {
+    jobs,
+    companies,
+    sectors,
+    subcategories,
+    jobTitles,
+    sectorJobCounts,
+    subcategoryJobCounts,
+    resolveSectorForJob,
+    dataLoading,
+    dataError,
+    searchIntent,
+    setSearchIntent,
+    navigate,
+  } = useApp();
+
+  const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
+  const activeSubcategories = useMemo(
+    () => subcategories.filter((sub) => sub.isActive),
+    [subcategories]
+  );
+  const activeJobTitles = useMemo(() => jobTitles.filter((t) => t.isActive), [jobTitles]);
 
   const [keyword, setKeyword] = useState(searchIntent.keyword || '');
   const [location, setLocation] = useState(searchIntent.location || 'All Locations');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    searchIntent.category && searchIntent.category !== 'All' ? [searchIntent.category] : []
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
+    if (searchIntent.sectorId) {
+      const found = sectors.find((s) => s.id === searchIntent.sectorId);
+      if (found) return [found.name];
+    }
+    return searchIntent.category && searchIntent.category !== 'All' ? [searchIntent.category] : [];
+  });
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState(
+    searchIntent.subcategoryId || ''
   );
+  const [selectedJobTitle, setSelectedJobTitle] = useState(searchIntent.jobTitle || '');
   const [employmentType, setEmploymentType] = useState<'All' | EmploymentType>('All');
   const [minSalary, setMinSalary] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'recent' | 'salary'>('recent');
@@ -51,16 +80,36 @@ export const BrowseJobsPage: React.FC = () => {
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
 
   useEffect(() => {
-    if (searchIntent.keyword || searchIntent.location || searchIntent.category) {
+    if (
+      searchIntent.keyword !== undefined ||
+      searchIntent.location ||
+      searchIntent.category ||
+      searchIntent.sectorId ||
+      searchIntent.subcategoryId ||
+      searchIntent.jobTitle
+    ) {
       if (searchIntent.keyword !== undefined) setKeyword(searchIntent.keyword);
       if (searchIntent.location) setLocation(searchIntent.location);
-      if (searchIntent.category && searchIntent.category !== 'All') {
+      if (searchIntent.sectorId) {
+        const found = sectors.find((s) => s.id === searchIntent.sectorId);
+        if (found) {
+          setSelectedCategories([found.name]);
+        } else if (searchIntent.category && searchIntent.category !== 'All') {
+          setSelectedCategories([searchIntent.category]);
+        }
+      } else if (searchIntent.category && searchIntent.category !== 'All') {
         setSelectedCategories([searchIntent.category]);
+      }
+      if (searchIntent.subcategoryId !== undefined) {
+        setSelectedSubcategoryId(searchIntent.subcategoryId);
+      }
+      if (searchIntent.jobTitle !== undefined) {
+        setSelectedJobTitle(searchIntent.jobTitle);
       }
       setVisibleCount(PAGE_SIZE);
       setSearchIntent({});
     }
-  }, [searchIntent, setSearchIntent]);
+  }, [searchIntent, sectors, setSearchIntent]);
 
   const triggerBriefLoad = () => {
     setVisibleCount(PAGE_SIZE);
@@ -73,26 +122,128 @@ export const BrowseJobsPage: React.FC = () => {
     [jobs]
   );
 
-  const categoryCounts = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const cat of JOB_CATEGORIES) {
-      map[cat] = approvedJobs.filter((j) => j.category === cat).length;
-    }
+  const sectorNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of sectors) map.set(s.id, s.name);
     return map;
-  }, [approvedJobs]);
+  }, [sectors]);
+
+  const selectedSectorIds = useMemo(() => {
+    const nameSet = new Set(selectedCategories.map((c) => c.trim().toLowerCase()));
+    return new Set(
+      activeSectors.filter((s) => nameSet.has(s.name.trim().toLowerCase())).map((s) => s.id)
+    );
+  }, [activeSectors, selectedCategories]);
+
+  const scopedSubcategories = useMemo(() => {
+    if (selectedSectorIds.size === 0) return activeSubcategories;
+    return activeSubcategories.filter((sub) => selectedSectorIds.has(sub.sectorId));
+  }, [activeSubcategories, selectedSectorIds]);
+
+  const selectedSubcategoryObj = useMemo(
+    () => activeSubcategories.find((sub) => sub.id === selectedSubcategoryId) || null,
+    [activeSubcategories, selectedSubcategoryId]
+  );
+
+  useEffect(() => {
+    if (!selectedSubcategoryId || selectedSectorIds.size === 0) return;
+    const sub = activeSubcategories.find((s) => s.id === selectedSubcategoryId);
+    if (sub && !selectedSectorIds.has(sub.sectorId)) {
+      setSelectedSubcategoryId('');
+      setSelectedJobTitle('');
+    }
+  }, [activeSubcategories, selectedSectorIds, selectedSubcategoryId]);
+
+  const scopedJobTitleOptions = useMemo(() => {
+    const subcategoryNameById = new Map<string, string>();
+    for (const sub of activeSubcategories) subcategoryNameById.set(sub.id, sub.name);
+
+    let list = activeJobTitles;
+    if (selectedSubcategoryId) {
+      list = list.filter((t) => t.subcategoryId === selectedSubcategoryId);
+    } else if (selectedSectorIds.size > 0) {
+      const subIdSet = new Set(scopedSubcategories.map((sub) => sub.id));
+      list = list.filter((t) => subIdSet.has(t.subcategoryId));
+    }
+
+    const seenTitles = new Set<string>();
+    const options: Array<{ value: string; label: string; meta?: string }> = [];
+    for (const item of list) {
+      const key = item.title.trim().toLowerCase();
+      if (seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      options.push({
+        value: item.title,
+        label: item.title,
+        meta: selectedSubcategoryId ? undefined : subcategoryNameById.get(item.subcategoryId),
+      });
+    }
+
+    // Include custom titles from active approved vacancies matching the current scope
+    for (const job of approvedJobs) {
+      const resolvedSec = resolveSectorForJob(job);
+      if (selectedCategories.length > 0) {
+        const effSecName = resolvedSec?.name || job.category;
+        if (!selectedCategories.includes(effSecName)) continue;
+      }
+      if (
+        selectedSubcategoryObj &&
+        job.subcategoryId !== selectedSubcategoryObj.id &&
+        job.subcategoryName?.trim().toLowerCase() !== selectedSubcategoryObj.name.trim().toLowerCase()
+      ) {
+        continue;
+      }
+      const key = job.title.trim().toLowerCase();
+      if (!seenTitles.has(key)) {
+        seenTitles.add(key);
+        options.push({
+          value: job.title,
+          label: job.title,
+          meta: job.subcategoryName || resolvedSec?.name || job.category,
+        });
+      }
+    }
+
+    return options.sort((a, b) => a.label.localeCompare(b.label));
+  }, [
+    activeJobTitles,
+    activeSubcategories,
+    approvedJobs,
+    resolveSectorForJob,
+    scopedSubcategories,
+    selectedCategories,
+    selectedSectorIds,
+    selectedSubcategoryId,
+    selectedSubcategoryObj,
+  ]);
 
   const filteredJobs = useMemo(() => {
     const q = keyword.trim().toLowerCase();
     return approvedJobs
       .filter((job) => {
         const company = companies.find((c) => c.id === job.companyId);
+        const resolvedSector = resolveSectorForJob(job);
+        const effectiveSectorName = resolvedSector?.name || job.category;
+
         if (q) {
-          const haystack =
-            `${job.title} ${job.category} ${job.summary} ${company?.name || ''}`.toLowerCase();
+          const haystack = `${job.title} ${effectiveSectorName} ${job.subcategoryName || ''} ${job.summary} ${company?.name || ''}`.toLowerCase();
           if (!haystack.includes(q)) return false;
         }
         if (location !== 'All Locations' && job.location !== location) return false;
-        if (selectedCategories.length > 0 && !selectedCategories.includes(job.category)) {
+        if (selectedCategories.length > 0 && !selectedCategories.includes(effectiveSectorName)) {
+          return false;
+        }
+        if (selectedSubcategoryObj) {
+          const matchesSubId = job.subcategoryId === selectedSubcategoryObj.id;
+          const matchesSubName =
+            job.subcategoryName?.trim().toLowerCase() ===
+            selectedSubcategoryObj.name.trim().toLowerCase();
+          if (!matchesSubId && !matchesSubName) return false;
+        }
+        if (
+          selectedJobTitle &&
+          job.title.trim().toLowerCase() !== selectedJobTitle.trim().toLowerCase()
+        ) {
           return false;
         }
         if (employmentType !== 'All' && job.employmentType !== employmentType) return false;
@@ -108,7 +259,10 @@ export const BrowseJobsPage: React.FC = () => {
     companies,
     keyword,
     location,
+    resolveSectorForJob,
     selectedCategories,
+    selectedSubcategoryObj,
+    selectedJobTitle,
     employmentType,
     minSalary,
     sortBy,
@@ -127,6 +281,8 @@ export const BrowseJobsPage: React.FC = () => {
     Boolean(keyword.trim()) ||
     location !== 'All Locations' ||
     selectedCategories.length > 0 ||
+    Boolean(selectedSubcategoryId) ||
+    Boolean(selectedJobTitle) ||
     employmentType !== 'All' ||
     minSalary > 0;
 
@@ -134,6 +290,8 @@ export const BrowseJobsPage: React.FC = () => {
     setKeyword('');
     setLocation('All Locations');
     setSelectedCategories([]);
+    setSelectedSubcategoryId('');
+    setSelectedJobTitle('');
     setEmploymentType('All');
     setMinSalary(0);
     triggerBriefLoad();
@@ -290,18 +448,74 @@ export const BrowseJobsPage: React.FC = () => {
                     htmlFor="filter-category"
                     className="block type-label text-slate-500 uppercase tracking-wider mb-2"
                   >
-                    Sector / Category
+                    Employment Sector
                   </label>
                   <JobCategoryDropdown
                     id="filter-category"
-                    options={JOB_CATEGORIES}
+                    options={activeSectors.map((s) => s.name)}
                     selected={selectedCategories}
                     onChange={(next) => {
                       setSelectedCategories(next);
                       triggerBriefLoad();
                     }}
-                    counts={categoryCounts}
-                    ariaLabel="Filter jobs by category"
+                    counts={sectorJobCounts}
+                    placeholderEmpty="All Sectors"
+                    placeholderMore="Add more sectors"
+                    searchPlaceholder="Search all sectors..."
+                    ariaLabel="Filter jobs by employment sector"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="filter-subcategory"
+                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
+                  >
+                    Subcategory
+                  </label>
+                  <SearchableCombobox
+                    id="filter-subcategory"
+                    options={scopedSubcategories.map((sub) => ({
+                      value: sub.id,
+                      label: sub.name,
+                      meta:
+                        selectedSectorIds.size === 0 ? sectorNameById.get(sub.sectorId) : undefined,
+                      count: subcategoryJobCounts[sub.id] ?? 0,
+                    }))}
+                    value={selectedSubcategoryId}
+                    onChange={(nextSubId) => {
+                      setSelectedSubcategoryId(nextSubId);
+                      setSelectedJobTitle('');
+                      triggerBriefLoad();
+                    }}
+                    allOptionLabel="All Subcategories"
+                    placeholder="All Subcategories"
+                    searchPlaceholder="Search subcategories..."
+                    emptyMessage="No subcategories match your search"
+                    clearable
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="filter-job-title"
+                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
+                  >
+                    Job Title
+                  </label>
+                  <SearchableCombobox
+                    id="filter-job-title"
+                    options={scopedJobTitleOptions}
+                    value={selectedJobTitle}
+                    onChange={(nextTitle) => {
+                      setSelectedJobTitle(nextTitle);
+                      triggerBriefLoad();
+                    }}
+                    allOptionLabel="All Job Titles"
+                    placeholder="All Job Titles"
+                    searchPlaceholder="Search job titles..."
+                    emptyMessage="No job titles match your search"
+                    clearable
                   />
                 </div>
 
@@ -482,6 +696,30 @@ export const BrowseJobsPage: React.FC = () => {
                         {cat} <X className="w-3 h-3" />
                       </button>
                     ))}
+                    {selectedSubcategoryObj && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSubcategoryId('');
+                          triggerBriefLoad();
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-medium"
+                      >
+                        {selectedSubcategoryObj.name} <X className="w-3 h-3" />
+                      </button>
+                    )}
+                    {selectedJobTitle && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedJobTitle('');
+                          triggerBriefLoad();
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#00182D] font-medium"
+                      >
+                        {selectedJobTitle} <X className="w-3 h-3" />
+                      </button>
+                    )}
                     {employmentType !== 'All' && (
                       <button
                         type="button"
@@ -568,22 +806,24 @@ export const BrowseJobsPage: React.FC = () => {
 
                   {/* Top Hiring Sectors fallback grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {JOB_CATEGORIES.slice(0, 6).map((cat) => (
+                    {activeSectors.slice(0, 6).map((sector) => (
                       <button
-                        key={cat}
+                        key={sector.id}
                         type="button"
                         onClick={() => {
-                          setSelectedCategories([cat]);
+                          setSelectedCategories([sector.name]);
+                          setSelectedSubcategoryId('');
+                          setSelectedJobTitle('');
                           triggerBriefLoad();
                         }}
                         className="bg-white rounded-xl border border-slate-200/90 hover:border-[#00182D] p-4 text-left flex items-center justify-between gap-3 transition-colors group"
                       >
                         <div>
                           <p className="text-sm font-semibold text-[#00182D] group-hover:text-[#047857]">
-                            {cat}
+                            {sector.name}
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                            {categoryCounts[cat] || 0} active vacancies
+                            {sectorJobCounts[sector.id] || 0} active vacancies
                           </p>
                         </div>
                         <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#00182D]" />

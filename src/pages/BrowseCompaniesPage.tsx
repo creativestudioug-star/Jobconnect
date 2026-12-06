@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Building2, MapPin, Search, ShieldCheck, Users } from 'lucide-react';
-import { JOB_CATEGORIES } from '../data/constants';
 import { useApp } from '../context/AppContext';
 import { CompanyLogo } from '../components/BrandMark';
+import { SearchableCombobox } from '../components/SearchableCombobox';
 
 export const BrowseCompaniesPage: React.FC = () => {
-  const { companies, jobs, navigate, setSearchIntent } = useApp();
+  const { companies, jobs, sectors, sectorJobCounts, navigate, setSearchIntent } = useApp();
   const [query, setQuery] = useState('');
-  const [industry, setIndustry] = useState('All');
+  const [selectedSectorId, setSelectedSectorId] = useState('');
+
+  const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
 
   const approvedJobs = useMemo(
     () => jobs.filter((j) => j.approvalStatus === 'approved'),
@@ -19,14 +21,24 @@ export const BrowseCompaniesPage: React.FC = () => {
     [companies]
   );
 
+  const selectedSector = useMemo(
+    () => activeSectors.find((s) => s.id === selectedSectorId) || null,
+    [activeSectors, selectedSectorId]
+  );
+
   const filteredCompanies = useMemo(() => {
     const q = query.trim().toLowerCase();
     return companies.filter((c) => {
       if (q && !`${c.name} ${c.industry} ${c.location}`.toLowerCase().includes(q)) return false;
-      if (industry !== 'All' && c.industry !== industry) return false;
+      if (selectedSector) {
+        const matchesId = c.sectorId === selectedSector.id;
+        const matchesName =
+          c.industry.trim().toLowerCase() === selectedSector.name.trim().toLowerCase();
+        if (!matchesId && !matchesName) return false;
+      }
       return true;
     });
-  }, [companies, query, industry]);
+  }, [companies, query, selectedSector]);
 
   return (
     <div>
@@ -83,19 +95,22 @@ export const BrowseCompaniesPage: React.FC = () => {
                 className="w-full text-sm text-[#00182D] placeholder:text-slate-400 focus:outline-none"
               />
             </div>
-            <select
-              value={industry}
-              onChange={(e) => setIndustry(e.target.value)}
-              aria-label="Filter by industry"
-              className="bg-white rounded-xl px-4 py-2.5 text-sm text-[#00182D] font-medium focus:outline-none sm:w-64"
-            >
-              <option value="All">All Industries</option>
-              {JOB_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+            <div className="sm:w-72">
+              <SearchableCombobox
+                ariaLabel="Filter by industry sector"
+                options={activeSectors.map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                  count: sectorJobCounts[s.id] || 0,
+                }))}
+                value={selectedSectorId}
+                onChange={setSelectedSectorId}
+                allOptionLabel="All Industries"
+                placeholder="All Industries"
+                searchPlaceholder="Search sectors..."
+                clearable
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -122,12 +137,12 @@ export const BrowseCompaniesPage: React.FC = () => {
                   </p>
                 </div>
               </div>
-              {query || industry !== 'All' ? (
+              {query || selectedSectorId ? (
                 <button
                   type="button"
                   onClick={() => {
                     setQuery('');
-                    setIndustry('All');
+                    setSelectedSectorId('');
                   }}
                   className="px-5 py-2.5 rounded-lg bg-[#00182D] text-white type-btn whitespace-nowrap shrink-0"
                 >
@@ -167,6 +182,10 @@ export const BrowseCompaniesPage: React.FC = () => {
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
                             <ShieldCheck className="w-4 h-4" />
                             Verified
+                          </span>
+                        ) : company.isSample ? (
+                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium">
+                            Sample Organization
                           </span>
                         ) : (
                           <span className="text-xs font-medium text-amber-700">
@@ -232,22 +251,30 @@ export const BrowseCompaniesPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {JOB_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  setSearchIntent({ category: cat });
-                  navigate('/jobs');
-                }}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-[#00182D] px-4 py-3 text-left flex items-center justify-between gap-2 transition-colors group"
-              >
-                <span className="text-xs sm:text-sm font-semibold text-[#00182D] group-hover:text-[#047857] truncate">
-                  {cat}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#00182D] shrink-0" />
-              </button>
-            ))}
+            {activeSectors.map((sector) => {
+              const count = sectorJobCounts[sector.id] || 0;
+              return (
+                <button
+                  key={sector.id}
+                  type="button"
+                  onClick={() => {
+                    setSearchIntent({ category: sector.name, sectorId: sector.id });
+                    navigate('/jobs');
+                  }}
+                  className="bg-white rounded-xl border border-slate-200/80 hover:border-[#00182D] px-4 py-3 text-left flex items-center justify-between gap-2 transition-colors group"
+                >
+                  <div className="min-w-0">
+                    <span className="block text-xs sm:text-sm font-semibold text-[#00182D] group-hover:text-[#047857] truncate">
+                      {sector.name}
+                    </span>
+                    <span className="block text-[11px] text-slate-500 tabular-nums mt-0.5">
+                      {count} {count === 1 ? 'vacancy' : 'vacancies'}
+                    </span>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#00182D] shrink-0" />
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

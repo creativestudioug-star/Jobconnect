@@ -52,7 +52,7 @@ export function mapProfileRowToSeeker(
     role: 'job_seeker',
     headline: row.headline || '',
     bio: row.bio || '',
-    preferredCategory: row.preferred_category || 'Engineering & IT',
+    preferredCategory: row.preferred_category || '',
     skills,
     yearsExperience: Number(row.years_experience ?? 0),
     openToRecruiters: Boolean(row.open_to_recruiters),

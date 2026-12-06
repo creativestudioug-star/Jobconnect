@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
+  Bell,
   Briefcase,
   Building2,
   CheckCircle2,
   CreditCard,
   Flag,
+  FolderTree,
   Layers,
   LayoutDashboard,
   Megaphone,
@@ -14,21 +16,28 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { JOB_CATEGORIES } from '../data/constants';
 import { useApp } from '../context/AppContext';
 import { formatUgx } from '../services/repository';
 import { SubscriptionPlanTier } from '../types/database';
 import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { AdminAdsManager } from '../components/AdminAdsManager';
+import { AdminTaxonomyManager } from '../components/AdminTaxonomyManager';
+import { NotificationsPanel } from '../components/NotificationsPanel';
 import { BRAND } from '../config/brand';
 
-export const AdminDashboard: React.FC = () => {
+interface AdminDashboardProps {
+  initialTab?: string;
+}
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'overview' }) => {
   const {
     currentUser,
     dataLoading,
     users,
     companies,
     jobs,
+    sectors,
+    resolveSectorForJob,
     applications,
     reportedJobs,
     subscriptions,
@@ -39,10 +48,18 @@ export const AdminDashboard: React.FC = () => {
     resolveReport,
     updateSubscriptionPlan,
     markInvoicePaid,
+    notifications,
     refreshData,
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(initialTab);
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+  const unreadNotificationsCount = useMemo(
+    () => notifications.filter((n) => !n.read).length,
+    [notifications]
+  );
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('all');
 
@@ -68,6 +85,24 @@ export const AdminDashboard: React.FC = () => {
     }));
   }, [jobs]);
 
+  const topSectors = useMemo(() => {
+    const countsBySectorId = new Map<string, number>();
+    for (const job of jobs) {
+      const resolved = resolveSectorForJob(job);
+      if (resolved) {
+        countsBySectorId.set(resolved.id, (countsBySectorId.get(resolved.id) || 0) + 1);
+      }
+    }
+    return sectors
+      .map((sec) => ({
+        id: sec.id,
+        name: sec.name,
+        count: countsBySectorId.get(sec.id) || 0,
+      }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+      .slice(0, 6);
+  }, [jobs, resolveSectorForJob, sectors]);
+
   const navItems: DashboardNavItem[] = [
     { id: 'overview', label: 'Analytics & KPIs', icon: LayoutDashboard },
     {
@@ -77,11 +112,18 @@ export const AdminDashboard: React.FC = () => {
       badgeCount: pendingEmployers,
     },
     { id: 'jobs', label: 'Job Approvals', icon: Briefcase, badgeCount: pendingJobs },
+    { id: 'taxonomy', label: 'Sectors & Titles', icon: FolderTree },
     { id: 'users', label: 'User Management', icon: Users },
     { id: 'reports', label: 'Reported Jobs', icon: Flag, badgeCount: openReports },
     { id: 'advertising', label: 'Advertising', icon: Megaphone },
     { id: 'subscriptions', label: 'Subscriptions', icon: Layers },
     { id: 'payments', label: 'Payment Ledger', icon: CreditCard },
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      icon: Bell,
+      badgeCount: unreadNotificationsCount,
+    },
   ];
 
   return (
@@ -206,17 +248,20 @@ export const AdminDashboard: React.FC = () => {
                 </div>
               </div>
               <div className="space-y-2.5">
-                {JOB_CATEGORIES.slice(0, 5).map((cat) => {
-                  const cnt = jobs.filter((j) => j.category === cat).length;
-                  return (
-                    <div key={cat} className="flex items-center justify-between text-xs">
-                      <span className="text-slate-700">{cat}</span>
-                      <span className="font-semibold text-[#102A43] tabular-nums">
-                        {cnt} listings
+                {topSectors.length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    No sector data loaded yet. Manage sectors under Sectors &amp; Titles.
+                  </p>
+                ) : (
+                  topSectors.map((sec) => (
+                    <div key={sec.id} className="flex items-center justify-between text-xs">
+                      <span className="text-slate-700 truncate pr-2">{sec.name}</span>
+                      <span className="font-semibold text-[#102A43] tabular-nums shrink-0">
+                        {sec.count} listings
                       </span>
                     </div>
-                  );
-                })}
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -859,7 +904,11 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
+      {activeTab === 'taxonomy' && <AdminTaxonomyManager />}
+
       {activeTab === 'advertising' && <AdminAdsManager />}
+
+      {activeTab === 'notifications' && <NotificationsPanel />}
     </DashboardShell>
   );
 };

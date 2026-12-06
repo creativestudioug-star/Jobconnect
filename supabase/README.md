@@ -18,6 +18,23 @@ Open your **Supabase Dashboard -> SQL Editor**, create a new query, and execute 
 3. **`supabase/migrations/003_rls_and_storage.sql`** — Enables Row Level Security on every table, creates role-based policies (`job_seeker`, `employer`, `admin`), and provisions the 4 Storage buckets (`cv-documents`, `profile-images`, `company-logos`, `advertisements`).
 4. **`supabase/migrations/004_promote_admin.sql`** — Promotes `creativestudioug@gmail.com` to `role = 'admin'` and `status = 'active'` (and auto-promotes once email is verified if registered later).
 5. **`supabase/migrations/005_interstitial_ads.sql`** — Extends advertisements for timed interstitial pop-ups (image & video creatives, priority, page targeting, daily user frequency caps), adds `ad_settings` for admin-configurable intervals, and expands the `advertisements` bucket for MP4/WebM videos.
+6. **`supabase/migrations/006_strict_role_and_admin_security.sql`** — Hardens server-side admin verification and allowlist.
+7. **`supabase/migrations/007_video_ad_metadata.sql`** — Adds video poster and duration metadata to advertisements.
+8. **`supabase/migrations/008_sectors_subcategories_titles.sql`** — Creates relational `sectors`, `subcategories`, and `job_titles` tables with RLS policies, extends `jobs`/`companies`/`job_alerts`, seeds all 20 sectors, 177 subcategories, and job titles, and safely backfills legacy sector links.
+9. **`supabase/migrations/009_applications_email_delivery.sql`** — Adds optional cover letters, application withdrawal, `application_reference`, employer `application_email` + verification + `application_delivery_mode` (`email` / `dashboard` / `both`), submission rate-limiting, and `application_email_logs`.
+10. **`supabase/migrations/010_demo_jobs_and_view_counter.sql`** — Adds privacy-safe `job_views` tracking table, concurrency-safe deduplicated `record_job_view` RPC, client counter protection triggers, and idempotently seeds 15 realistic Ugandan sample job listings across fictional sample employers.
+
+## 2B. Deploy Edge Functions & Configure Resend Secrets
+Automated application emails, CV download links, and employer email verification codes run securely inside Supabase Edge Functions using your server-side Resend API key (never expose `RESEND_API_KEY` in frontend environment variables):
+
+```bash
+supabase secrets set RESEND_API_KEY=re_xxxxxxxxxxxxx
+supabase secrets set RESEND_FROM_EMAIL="JobConnect256 <applications@your-verified-domain.com>"
+supabase functions deploy send-application-email
+supabase functions deploy verify-employer-email
+```
+
+Note: Replace `RESEND_FROM_EMAIL` with a domain verified in your Resend dashboard for production delivery to any employer address.
 
 ## 3. Configure Supabase Authentication URLs & Email Branding
 In **Supabase Dashboard -> Authentication -> URL Configuration**:

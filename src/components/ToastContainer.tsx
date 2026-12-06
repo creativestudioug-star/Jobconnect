@@ -62,7 +62,7 @@ export const ToastContainer: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-x-0 md:left-auto md:right-5 ${topPositionClass} z-[60] flex flex-col gap-2 px-3 sm:px-4 md:px-0 w-full md:w-[380px] md:max-w-[calc(100vw-2.5rem)] pointer-events-none`}
+      className={`fixed inset-x-0 md:left-auto md:right-5 ${topPositionClass} z-[70] flex flex-col gap-2 px-3 sm:px-4 md:px-0 w-full md:w-[380px] md:max-w-[calc(100vw-2.5rem)] pointer-events-none`}
       aria-live="polite"
       aria-label="Application notifications"
       data-toast-region="top"

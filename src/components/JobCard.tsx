@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bookmark, Briefcase, CheckCircle2, Clock, MapPin, ShieldCheck } from 'lucide-react';
+import { Bookmark, Briefcase, CheckCircle2, Clock, Eye, MapPin, ShieldCheck } from 'lucide-react';
 import { Company, JobListing } from '../types/database';
 import { useApp } from '../context/AppContext';
 import { CompanyLogo } from './BrandMark';
@@ -21,6 +21,9 @@ export const JobCard: React.FC<JobCardProps> = ({
   const isSaved = savedJobIds.includes(job.id);
   const hasApplied = applications.some(
     (app) => app.jobId === job.id && app.seekerId === seekerProfile.id
+  );
+  const isSampleListing = Boolean(
+    (job.isSample || company?.isSample) && company?.verificationStatus !== 'verified'
   );
 
   if (variant === 'row') {
@@ -44,7 +47,7 @@ export const JobCard: React.FC<JobCardProps> = ({
                 <span className="font-semibold text-[#00182D] truncate">
                   {company?.name || 'Verified Employer'}
                 </span>
-                {company?.verificationStatus === 'verified' && (
+                {company?.verificationStatus === 'verified' ? (
                   <span
                     className="inline-flex items-center gap-1 text-[#047857] font-semibold shrink-0"
                     title="Verified Ugandan Employer"
@@ -52,7 +55,14 @@ export const JobCard: React.FC<JobCardProps> = ({
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Verified</span>
                   </span>
-                )}
+                ) : isSampleListing ? (
+                  <span
+                    className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0"
+                    title="Sample listing awaiting employer verification"
+                  >
+                    Sample Listing
+                  </span>
+                ) : null}
                 <span aria-hidden="true">·</span>
                 <span className="shrink-0">{job.postedAt}</span>
               </div>
@@ -63,22 +73,31 @@ export const JobCard: React.FC<JobCardProps> = ({
 
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   {job.location}
                 </span>
                 <span aria-hidden="true" className="text-slate-300">
                   ·
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                  <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   {job.employmentType}
                 </span>
                 <span aria-hidden="true" className="text-slate-300">
                   ·
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   Due {job.deadline}
+                </span>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1 text-slate-500 tabular-nums shrink-0">
+                  <Eye className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                  <span>
+                    {job.viewsCount.toLocaleString()} {job.viewsCount === 1 ? 'view' : 'views'}
+                  </span>
                 </span>
               </div>
 
@@ -89,6 +108,7 @@ export const JobCard: React.FC<JobCardProps> = ({
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <span className="px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#032542] text-xs font-medium">
                   {job.category}
+                  {job.subcategoryName ? ` · ${job.subcategoryName}` : ''}
                 </span>
                 <span className="px-2.5 py-1 rounded-md bg-[#F3F6F8] text-slate-700 text-xs font-medium">
                   {job.experienceLevel}
@@ -171,7 +191,7 @@ export const JobCard: React.FC<JobCardProps> = ({
                 <span className="font-semibold text-[#00182D] truncate">
                   {company?.name || 'Verified Employer'}
                 </span>
-                {company?.verificationStatus === 'verified' && (
+                {company?.verificationStatus === 'verified' ? (
                   <span
                     className="inline-flex items-center gap-0.5 text-[#047857] font-semibold shrink-0"
                     title="Verified Ugandan Employer"
@@ -179,7 +199,14 @@ export const JobCard: React.FC<JobCardProps> = ({
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Verified</span>
                   </span>
-                )}
+                ) : isSampleListing ? (
+                  <span
+                    className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium shrink-0"
+                    title="Sample listing awaiting employer verification"
+                  >
+                    Sample
+                  </span>
+                ) : null}
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 truncate">
                 Posted {job.postedAt} · Due {job.deadline}
@@ -212,16 +239,23 @@ export const JobCard: React.FC<JobCardProps> = ({
           </h3>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 min-w-0">
               <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              {job.location}
+              <span className="truncate">{job.location}</span>
             </span>
             <span aria-hidden="true" className="text-slate-300">
               ·
             </span>
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 shrink-0">
               <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               {job.employmentType}
+            </span>
+          </div>
+
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500 tabular-nums">
+            <Eye className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+            <span>
+              {job.viewsCount.toLocaleString()} {job.viewsCount === 1 ? 'view' : 'views'}
             </span>
           </div>
 
@@ -234,6 +268,7 @@ export const JobCard: React.FC<JobCardProps> = ({
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
           <span className="px-2.5 py-1 rounded-md bg-[#EAF0F4] text-[#032542] text-xs font-medium">
             {job.category}
+            {job.subcategoryName ? ` · ${job.subcategoryName}` : ''}
           </span>
           <span className="px-2.5 py-1 rounded-md bg-[#F3F6F8] text-slate-700 text-xs font-medium">
             {job.experienceLevel}

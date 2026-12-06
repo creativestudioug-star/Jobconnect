@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,8 +10,9 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
-import { JOB_CATEGORIES, UGANDA_LOCATIONS } from '../data/constants';
+import { UGANDA_LOCATIONS } from '../data/constants';
 import { useApp } from '../context/AppContext';
+import { SearchableCombobox } from '../components/SearchableCombobox';
 import { BRAND } from '../config/brand';
 import { BrandMark, BrandWordmark } from '../components/BrandMark';
 
@@ -358,7 +359,14 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
     navigate,
     intendedAuthRole,
     setIntendedAuthRole,
+    sectors,
   } = useApp();
+
+  const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
+  const sectorOptions = useMemo(
+    () => activeSectors.map((s) => ({ value: s.name, label: s.name })),
+    [activeSectors]
+  );
 
   const [accountType, setAccountType] = useState<AuthAccountRole>(
     () => defaultRole || readRoleFromQuery() || intendedAuthRole || 'job_seeker'
@@ -374,12 +382,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
 
   // Job Seeker specific fields
   const [fullName, setFullName] = useState('');
-  const [preferredCategory, setPreferredCategory] = useState<string>(JOB_CATEGORIES[0]);
+  const [preferredCategory, setPreferredCategory] = useState<string>('');
 
   // Employer specific fields
   const [companyName, setCompanyName] = useState('');
   const [contactName, setContactName] = useState('');
-  const [industry, setIndustry] = useState<string>(JOB_CATEGORIES[0]);
+  const [industry, setIndustry] = useState<string>('');
   const [ursbNumber, setUrsbNumber] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -394,6 +402,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
       setIntendedAuthRole(defaultRole);
     }
   }, [defaultRole, setIntendedAuthRole]);
+
+  useEffect(() => {
+    if (activeSectors.length === 0) return;
+    setPreferredCategory((prev) => prev || activeSectors[0].name);
+    setIndustry((prev) => prev || activeSectors[0].name);
+  }, [activeSectors]);
 
   const handleSwitchType = (nextType: AuthAccountRole) => {
     setAccountType(nextType);
@@ -690,42 +704,38 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                   </select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label htmlFor="r-cat" className="block type-label text-[#00182D] mb-1.5">
                     Primary Field
                   </label>
-                  <select
+                  <SearchableCombobox
                     id="r-cat"
+                    options={sectorOptions}
                     value={preferredCategory}
-                    onChange={(e) => setPreferredCategory(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#00182D] focus:outline-none min-h-[44px]"
-                  >
-                    {JOB_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setPreferredCategory}
+                    placeholder="Select primary sector"
+                    searchPlaceholder="Search sectors..."
+                    emptyMessage="No matching sectors"
+                    ariaLabel="Primary Field"
+                  />
                 </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
+                <div className="min-w-0">
                   <label htmlFor="r-ind" className="block type-label text-[#00182D] mb-1.5">
                     Primary Industry
                   </label>
-                  <select
+                  <SearchableCombobox
                     id="r-ind"
+                    options={sectorOptions}
                     value={industry}
-                    onChange={(e) => setIndustry(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#00182D] focus:outline-none min-h-[44px]"
-                  >
-                    {JOB_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setIndustry}
+                    placeholder="Select industry sector"
+                    searchPlaceholder="Search sectors..."
+                    emptyMessage="No matching sectors"
+                    ariaLabel="Primary Industry"
+                  />
                 </div>
 
                 <div>

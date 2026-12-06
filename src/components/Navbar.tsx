@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Bell, Menu, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BrandMark, BrandWordmark } from './BrandMark';
 
 export const Navbar: React.FC = () => {
-  const { currentPath, navigate, currentUser, adminVerified } = useApp();
+  const { currentPath, navigate, currentUser, adminVerified, notifications } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const navLinks = [
     { label: 'Find Jobs', path: '/jobs' },
@@ -79,16 +80,33 @@ export const Navbar: React.FC = () => {
           </button>
         </div>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileMenuOpen}
-          className="md:hidden p-2.5 rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* Mobile quick notifications + menu trigger */}
+        <div className="md:hidden flex items-center gap-1.5">
+          {currentUser && (
+            <button
+              type="button"
+              onClick={() => handleLinkClick('/notifications')}
+              aria-label="View notifications"
+              className="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
+            >
+              <Bell className="w-5 h-5" />
+              {unreadCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#08A66A] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Navigation Drawer */}
