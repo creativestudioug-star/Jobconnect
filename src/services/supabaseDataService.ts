@@ -1388,31 +1388,47 @@ export const supabaseDataService = {
     if (!check.valid) throw new Error(check.error || 'Invalid company logo.');
 
     const client = requireSupabase();
+    const { data: authData, error: authErr } = await client.auth.getUser();
+    if (authErr || !authData?.user) {
+      throw new Error('Your session has expired. Please sign in again to upload your company logo.');
+    }
+
     const storagePath = `${companyId}/${sanitizeStorageFileName(file.name, 'logo.png')}`;
 
     const { error: uploadErr } = await client.storage
       .from(STORAGE_BUCKETS.companyLogos)
       .upload(storagePath, file, {
         cacheControl: '3600',
-        contentType: file.type,
-        upsert: true,
+        contentType: file.type || 'image/png',
+        upsert: false,
       });
 
-    if (uploadErr) throw new Error(`Logo upload failed: ${uploadErr.message}`);
+    if (uploadErr) {
+      if (/row-level security/i.test(uploadErr.message)) {
+        throw new Error(
+          'Storage permission blocked this upload. Run Supabase migration 012_fix_company_logo_storage_rls.sql in your SQL Editor and try again.'
+        );
+      }
+      throw new Error(`Logo upload failed: ${uploadErr.message}`);
+    }
 
     const { data: urlData } = client.storage
       .from(STORAGE_BUCKETS.companyLogos)
       .getPublicUrl(storagePath);
 
-    const { error: updateErr } = await client
+    const { data: updatedCompany, error: updateErr } = await client
       .from(SUPABASE_TABLES.companies)
       .update({
         logo_url: urlData.publicUrl,
         logo_storage_path: storagePath,
       })
-      .eq('id', companyId);
+      .eq('id', companyId)
+      .select('id')
+      .single();
 
-    if (updateErr) throw new Error(updateErr.message);
+    if (updateErr || !updatedCompany) {
+      throw new Error(updateErr?.message || 'Unable to save logo to your company profile.');
+    }
 
     return {
       logoUrl: urlData.publicUrl,

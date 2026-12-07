@@ -428,7 +428,7 @@ create policy "Company owners manage own company logos"
       public.is_jobconnect_admin()
       or exists (
         select 1 from public.companies c
-        where c.id::text = (storage.foldername(name))[1]
+        where c.id::text = (storage.foldername(storage.objects.name))[1]
           and c.owner_user_id = auth.uid()
       )
     )
@@ -439,7 +439,7 @@ create policy "Company owners manage own company logos"
       public.is_jobconnect_admin()
       or exists (
         select 1 from public.companies c
-        where c.id::text = (storage.foldername(name))[1]
+        where c.id::text = (storage.foldername(storage.objects.name))[1]
           and c.owner_user_id = auth.uid()
       )
     )

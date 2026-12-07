@@ -3,14 +3,12 @@ import {
   ArrowRight,
   Bell,
   Briefcase,
-  Building2,
   ChevronDown,
   Clock,
   LayoutGrid,
   List,
   MapPin,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -19,7 +17,6 @@ import { useApp } from '../context/AppContext';
 import { EmploymentType, JobListing, ChannelBannersSettings } from '../types/database';
 import { JobCard } from '../components/JobCard';
 import { ApplyModal } from '../components/ApplyModal';
-import { CompanyLogo } from '../components/BrandMark';
 import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
 import { SearchableCombobox } from '../components/SearchableCombobox';
 import { BannerAdSlot } from '../components/BannerAdSlot';
@@ -300,8 +297,6 @@ export const BrowseJobsPage: React.FC = () => {
   );
 
   const recentlyAddedJobs = useMemo(() => approvedJobs.slice(0, 4), [approvedJobs]);
-
-  const featuredCompanies = useMemo(() => companies.slice(0, 3), [companies]);
 
   const sidebarFilterCount =
     selectedCategories.length +
@@ -986,94 +981,6 @@ export const BrowseJobsPage: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Popular Employers Band */}
-      <section className="bg-[#EAF0F4] py-8 lg:py-10 border-y border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-            <div>
-              <h2 className="type-section-title text-[#00182D]">
-                Popular Employers Hiring Across Uganda
-              </h2>
-              <p className="type-support text-slate-600 mt-0.5">
-                Inspect company profiles, mission statements, and open departmental vacancies.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/companies')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#047857] hover:text-[#00182D] whitespace-nowrap shrink-0"
-            >
-              <span>Browse all companies</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {featuredCompanies.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {featuredCompanies.map((company) => {
-                const openCount = approvedJobs.filter((j) => j.companyId === company.id).length;
-                return (
-                  <article
-                    key={company.id}
-                    onClick={() => navigate(`/companies/${company.id}`)}
-                    className="bg-white rounded-xl border border-slate-200/90 hover:border-[#00182D] p-5 cursor-pointer transition-all flex items-center justify-between gap-4"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <CompanyLogo
-                        logoKey={company.logoKey}
-                        logoUrl={company.logoUrl}
-                        name={company.name}
-                        brandColor={company.brandColor}
-                        size="md"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1">
-                          <h3 className="text-sm font-semibold text-[#00182D] truncate">
-                            {company.name}
-                          </h3>
-                          {company.verificationStatus === 'verified' && (
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#047857] shrink-0" />
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 truncate">
-                          {company.industry} · {company.location}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-semibold text-[#047857] whitespace-nowrap shrink-0 tabular-nums">
-                      {openCount} open
-                    </span>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#00182D] text-[#00E879] flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#00182D]">
-                    Are you hiring in Kampala or upcountry towns?
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    Create your verified company profile to showcase roles directly to candidates.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/register/employer')}
-                className="px-4 py-2 rounded-lg bg-[#00182D] text-white text-xs font-semibold whitespace-nowrap shrink-0"
-              >
-                Register Organization
-              </button>
-            </div>
-          )}
         </div>
       </section>
 
