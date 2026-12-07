@@ -138,7 +138,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[#111827] border-t border-slate-800 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[#111827] border-t border-slate-800 pb-[env(safe-area-inset-bottom)] [transform:translateZ(0)]"
     >
       <div
         className={`grid ${items.length === 4 ? 'grid-cols-4' : 'grid-cols-5'} h-[64px] max-w-lg mx-auto`}

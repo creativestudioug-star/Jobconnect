@@ -76,7 +76,7 @@ const ProtectedWorkspace: React.FC<{
   }, [adminVerified, authLoading, currentUser, isAuthorized, navigate, pushToast]);
 
   if (authLoading || !currentUser || !isAuthorized) {
-    return <div className="min-h-screen bg-[#F3F6F8]" aria-busy="true" />;
+    return <div className="min-h-dvh bg-[#F3F6F8]" aria-busy="true" />;
   }
 
   return <>{children}</>;
@@ -222,12 +222,14 @@ const AppRouter: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F6F8] pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0">
-      <Navbar />
-      <main className="flex-1">{resolvedPublicPage}</main>
-      <Footer />
+    <>
+      <div className="min-h-dvh flex flex-col bg-[#F3F6F8] pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0">
+        <Navbar />
+        <main className="flex-1">{resolvedPublicPage}</main>
+        <Footer />
+      </div>
       <MobileBottomNav />
-    </div>
+    </>
   );
 };
 

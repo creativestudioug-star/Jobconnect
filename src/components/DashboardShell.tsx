@@ -215,11 +215,12 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#F3F6F8] flex overflow-x-clip">
-      {/* Desktop Independent Scrollable Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-[#00182D]">
-        <div className="sticky top-0 h-[100dvh] overflow-hidden">{renderSidebarContent()}</div>
-      </aside>
+    <>
+      <div className="min-h-dvh bg-[#F3F6F8] flex flex-col lg:flex-row">
+        {/* Desktop Independent Scrollable Sidebar */}
+        <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-[#00182D]">
+          <div className="sticky top-0 h-[100dvh] overflow-hidden">{renderSidebarContent()}</div>
+        </aside>
 
       {/* Mobile Sidebar Drawer (above MobileBottomNav z-50) */}
       {sidebarOpen && (
@@ -374,9 +375,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         <main className="flex-1 p-4 sm:p-8 pb-[calc(80px+env(safe-area-inset-bottom))] md:pb-8 max-w-6xl w-full mx-auto min-w-0">
           {children}
         </main>
+        </div>
       </div>
 
       <MobileBottomNav overrideActive={mobileNavActive} />
-    </div>
+    </>
   );
 };

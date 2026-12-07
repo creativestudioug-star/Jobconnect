@@ -522,7 +522,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               </p>
             </div>
           </div>
-          <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-xs font-semibold shrink-0">
+          <label className="relative overflow-hidden cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-xs font-semibold shrink-0">
             <ImagePlus className="w-4 h-4" />
             {uploadingLogo ? 'Uploading...' : activeCompany.logoUrl ? 'Replace Logo' : 'Upload Logo'}
             <input
@@ -932,7 +932,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     size="md"
                   />
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h2 className="type-card-title text-lg text-[#102A43]">
                         {activeCompany.name}
                       </h2>
