@@ -67,7 +67,7 @@ export const HomePage: React.FC = () => {
         return true;
       })
       .sort((a, b) => Number(b.featured) - Number(a.featured))
-      .slice(0, 8);
+      .slice(0, 6);
   }, [approvedJobs, resolveSectorForJob, selectedCategories, selectedType]);
 
   const featuredCompanies = useMemo(() => {
@@ -123,7 +123,7 @@ export const HomePage: React.FC = () => {
                 Build Your Future.
               </h1>
 
-              <p className="mt-4 text-[15px] sm:text-base leading-[1.65] font-normal text-slate-300 max-w-[34rem]">
+              <p className="mt-4 text-[15px] sm:text-base leading-[1.65] font-medium text-slate-200 max-w-[34rem]">
                 Discover verified career opportunities from trusted employers across Uganda. Find
                 roles that match your skills, experience and ambitions.
               </p>
@@ -141,7 +141,7 @@ export const HomePage: React.FC = () => {
                     onChange={(e) => setKeyword(e.target.value)}
                     placeholder="Job title, skills, or company"
                     aria-label="Job title, skills, or company"
-                    className="w-full text-sm font-normal text-[#00182D] placeholder:text-slate-400 placeholder:font-normal focus:outline-none bg-transparent"
+                    className="w-full text-sm font-medium text-[#00182D] placeholder:text-slate-400 placeholder:font-medium focus:outline-none bg-transparent"
                   />
                 </div>
 
@@ -153,7 +153,7 @@ export const HomePage: React.FC = () => {
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     aria-label="Select location in Uganda"
-                    className="w-full text-sm font-normal text-[#00182D] bg-transparent focus:outline-none cursor-pointer"
+                    className="w-full text-sm font-medium text-[#00182D] bg-transparent focus:outline-none cursor-pointer"
                   >
                     {UGANDA_LOCATIONS.map((loc) => (
                       <option key={loc} value={loc}>
@@ -173,7 +173,7 @@ export const HomePage: React.FC = () => {
 
               {/* Popular Job Searches */}
               <div className="mt-4 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span className="text-xs font-medium text-slate-400 mr-1">
+                <span className="text-xs font-semibold text-slate-300 mr-1">
                   Popular searches:
                 </span>
                 {POPULAR_SEARCHES.map((term) => (
@@ -181,7 +181,7 @@ export const HomePage: React.FC = () => {
                     key={term}
                     type="button"
                     onClick={() => handlePopularClick(term)}
-                    className="px-2.5 py-1 rounded border border-white/15 bg-[#032542]/70 hover:bg-[#032542] hover:border-white/30 text-xs font-normal text-slate-200 transition-colors whitespace-nowrap shrink-0"
+                    className="px-2.5 py-1 rounded border border-white/15 bg-[#032542]/70 hover:bg-[#032542] hover:border-white/30 text-xs font-medium text-slate-100 transition-colors whitespace-nowrap shrink-0"
                   >
                     {term}
                   </button>
@@ -217,34 +217,34 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8 divide-y sm:divide-y-0 lg:divide-x divide-white/10">
             <div className="pt-1 sm:pt-0">
-              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {approvedJobs.length}
               </p>
-              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
                 Active verified vacancies
               </p>
             </div>
             <div className="pt-1 sm:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {companies.length}
               </p>
-              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
                 Registered Ugandan employers
               </p>
             </div>
             <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {activeSectors.length}
               </p>
-              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
                 Core hiring sectors
               </p>
             </div>
             <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.625rem] font-semibold text-[#00E879] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
                 {verificationRate}
               </p>
-              <p className="text-xs sm:text-sm font-normal text-slate-300 mt-0.5">
+              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
                 Employer URSB verification rate
               </p>
             </div>
@@ -362,19 +362,30 @@ export const HomePage: React.FC = () => {
               <BannerAdSlot />
               {dataLoading && jobs.length === 0 ? (
                 <div
-                  className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
                   aria-busy="true"
                   aria-label="Loading vacancies"
                 >
-                  {[1, 2, 3, 4].map((n) => (
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
                     <div
                       key={n}
-                      className="bg-white rounded-xl border border-slate-200 p-5 animate-pulse space-y-3"
+                      className="bg-white rounded-[24px] border border-slate-200/75 p-5 sm:p-6 animate-pulse space-y-4"
                     >
-                      <div className="h-4 w-36 bg-slate-200 rounded" />
-                      <div className="h-5 w-56 bg-slate-200 rounded" />
-                      <div className="h-4 w-full bg-slate-100 rounded" />
-                      <div className="h-9 w-full bg-slate-100 rounded" />
+                      <div className="flex items-start gap-3.5">
+                        <div className="w-12 h-12 rounded-xl bg-slate-200 shrink-0" />
+                        <div className="flex-1 space-y-2 pt-0.5">
+                          <div className="h-4 w-3/4 bg-slate-200 rounded" />
+                          <div className="h-3.5 w-28 bg-emerald-100 rounded" />
+                        </div>
+                      </div>
+                      <div className="space-y-2.5 pt-1">
+                        <div className="h-3.5 w-2/3 bg-slate-100 rounded" />
+                        <div className="h-3.5 w-24 bg-slate-100 rounded" />
+                        <div className="h-3.5 w-40 bg-slate-100 rounded" />
+                      </div>
+                      <div className="flex justify-end pt-2">
+                        <div className="h-10 w-28 bg-slate-200 rounded-xl" />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -445,7 +456,7 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                   {displayedJobs.map((job) => (
                     <JobCard
                       key={job.id}

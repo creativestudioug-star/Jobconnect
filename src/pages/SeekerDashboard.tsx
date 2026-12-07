@@ -2276,14 +2276,16 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               Browse All Jobs →
             </button>
           </div>
-          {recommendedJobs.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              company={companies.find((c) => c.id === job.companyId)}
-              onApplyClick={(target) => setApplyingJob(target)}
-            />
-          ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            {recommendedJobs.map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                company={companies.find((c) => c.id === job.companyId)}
+                onApplyClick={(target) => setApplyingJob(target)}
+              />
+            ))}
+          </div>
         </div>
       )}
 
@@ -2305,14 +2307,16 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               </button>
             </div>
           ) : (
-            savedJobs.map((job) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                company={companies.find((c) => c.id === job.companyId)}
-                onApplyClick={(target) => setApplyingJob(target)}
-              />
-            ))
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {savedJobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  company={companies.find((c) => c.id === job.companyId)}
+                  onApplyClick={(target) => setApplyingJob(target)}
+                />
+              ))}
+            </div>
           )}
         </div>
       )}

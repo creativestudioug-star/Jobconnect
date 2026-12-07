@@ -80,7 +80,7 @@ export const BrowseJobsPage: React.FC = () => {
   const [employmentType, setEmploymentType] = useState<'All' | EmploymentType>('All');
   const [minSalary, setMinSalary] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'recent' | 'salary'>('recent');
-  const [viewMode, setViewMode] = useState<'grid' | 'row'>('row');
+  const [viewMode, setViewMode] = useState<'grid' | 'row'>('grid');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [isFiltering, setIsFiltering] = useState(false);
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
@@ -771,7 +771,7 @@ export const BrowseJobsPage: React.FC = () => {
               {/* Job Listings */}
               {isFiltering || (dataLoading && jobs.length === 0) ? (
                 <div
-                  className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
                   aria-busy="true"
                   aria-label="Loading jobs"
                 >
@@ -860,7 +860,7 @@ export const BrowseJobsPage: React.FC = () => {
                   <div
                     className={
                       viewMode === 'grid'
-                        ? 'grid grid-cols-1 xl:grid-cols-2 gap-4'
+                        ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5'
                         : 'space-y-4'
                     }
                   >
@@ -880,7 +880,7 @@ export const BrowseJobsPage: React.FC = () => {
                             onApplyClick={(target) => setApplyingJob(target)}
                           />
                           {shouldInsertBanners && (
-                            <div className={viewMode === 'grid' ? 'xl:col-span-2' : ''}>
+                            <div className={viewMode === 'grid' ? 'sm:col-span-2 xl:col-span-3' : ''}>
                               <ChannelPromotionalBanners settings={channelSettings} />
                             </div>
                           )}

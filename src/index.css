@@ -22,14 +22,14 @@
   /* Centralized Typography Tokens (Manrope) */
   --type-font-primary: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --type-weight-display: 600;
-  --type-weight-heading: 600;
-  --type-weight-section: 600;
-  --type-weight-card: 600;
+  --type-weight-display: 700;
+  --type-weight-heading: 700;
+  --type-weight-section: 700;
+  --type-weight-card: 700;
   --type-weight-button: 600;
-  --type-weight-nav: 500;
-  --type-weight-label: 500;
-  --type-weight-body: 400;
+  --type-weight-nav: 600;
+  --type-weight-label: 600;
+  --type-weight-body: 500;
 
   --type-display-size: clamp(1.85rem, 3.05vw, 2.625rem);
   --type-display-line: 1.18;
@@ -80,7 +80,7 @@
 
   input::placeholder,
   textarea::placeholder {
-    font-weight: 400;
+    font-weight: 500;
     color: #94A3B8;
     opacity: 1;
   }
@@ -128,7 +128,7 @@
   font-size: 0.8125rem;
   line-height: 1.4;
   letter-spacing: -0.005em;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .type-nav {
