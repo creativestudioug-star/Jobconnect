@@ -4,6 +4,7 @@ import {
   Bell,
   Briefcase,
   Building2,
+  ChevronDown,
   Clock,
   LayoutGrid,
   List,
@@ -83,6 +84,7 @@ export const BrowseJobsPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'row'>('grid');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [isFiltering, setIsFiltering] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
   const [channelSettings, setChannelSettings] = useState<ChannelBannersSettings>(
     DEFAULT_CHANNEL_BANNERS_SETTINGS
@@ -301,14 +303,17 @@ export const BrowseJobsPage: React.FC = () => {
 
   const featuredCompanies = useMemo(() => companies.slice(0, 3), [companies]);
 
+  const sidebarFilterCount =
+    selectedCategories.length +
+    (selectedSubcategoryId ? 1 : 0) +
+    (selectedJobTitle ? 1 : 0) +
+    (employmentType !== 'All' ? 1 : 0) +
+    (minSalary > 0 ? 1 : 0);
+
   const hasActiveFilters =
     Boolean(keyword.trim()) ||
     location !== 'All Locations' ||
-    selectedCategories.length > 0 ||
-    Boolean(selectedSubcategoryId) ||
-    Boolean(selectedJobTitle) ||
-    employmentType !== 'All' ||
-    minSalary > 0;
+    sidebarFilterCount > 0;
 
   const clearFilters = () => {
     setKeyword('');
@@ -450,152 +455,181 @@ export const BrowseJobsPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Sidebar Filter Panel */}
             <aside className="lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-20">
-              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 space-y-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="type-card-title text-[#00182D] flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-[#047857]" />
-                    Refine Search
-                  </h2>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="text-xs font-semibold text-[#047857] hover:underline"
-                    >
-                      Clear All
-                    </button>
-                  )}
-                </div>
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen((prev) => !prev)}
+                  aria-expanded={filtersOpen}
+                  aria-controls="browse-jobs-filters-panel"
+                  className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-[#F3F6F8]/70 transition-colors"
+                >
+                  <span className="type-card-title text-[#00182D] flex items-center gap-2">
+                    <SlidersHorizontal className="w-4 h-4 text-[#047857]" aria-hidden="true" />
+                    <span>Filters</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2 shrink-0">
+                    {sidebarFilterCount > 0 && (
+                      <span className="text-xs font-semibold text-[#047857] tabular-nums">
+                        {sidebarFilterCount} active
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-500 transition-transform duration-150 ${
+                        filtersOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </button>
 
-                <div>
-                  <label
-                    htmlFor="filter-category"
-                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
+                {filtersOpen && (
+                  <div
+                    id="browse-jobs-filters-panel"
+                    className="px-5 pb-5 pt-4 border-t border-slate-100 space-y-5"
                   >
-                    Employment Sector
-                  </label>
-                  <JobCategoryDropdown
-                    id="filter-category"
-                    options={activeSectors.map((s) => s.name)}
-                    selected={selectedCategories}
-                    onChange={(next) => {
-                      setSelectedCategories(next);
-                      triggerBriefLoad();
-                    }}
-                    counts={sectorJobCounts}
-                    placeholderEmpty="All Sectors"
-                    placeholderMore="Add more sectors"
-                    searchPlaceholder="Search all sectors..."
-                    ariaLabel="Filter jobs by employment sector"
-                  />
-                </div>
+                    {hasActiveFilters && (
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={clearFilters}
+                          className="text-xs font-semibold text-[#047857] hover:underline"
+                        >
+                          Clear All
+                        </button>
+                      </div>
+                    )}
 
-                <div>
-                  <label
-                    htmlFor="filter-subcategory"
-                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
-                  >
-                    Subcategory
-                  </label>
-                  <SearchableCombobox
-                    id="filter-subcategory"
-                    options={scopedSubcategories.map((sub) => ({
-                      value: sub.id,
-                      label: sub.name,
-                      meta:
-                        selectedSectorIds.size === 0 ? sectorNameById.get(sub.sectorId) : undefined,
-                      count: subcategoryJobCounts[sub.id] ?? 0,
-                    }))}
-                    value={selectedSubcategoryId}
-                    onChange={(nextSubId) => {
-                      setSelectedSubcategoryId(nextSubId);
-                      setSelectedJobTitle('');
-                      triggerBriefLoad();
-                    }}
-                    allOptionLabel="All Subcategories"
-                    placeholder="All Subcategories"
-                    searchPlaceholder="Search subcategories..."
-                    emptyMessage="No subcategories match your search"
-                    clearable
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="filter-job-title"
-                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
-                  >
-                    Job Title
-                  </label>
-                  <SearchableCombobox
-                    id="filter-job-title"
-                    options={scopedJobTitleOptions}
-                    value={selectedJobTitle}
-                    onChange={(nextTitle) => {
-                      setSelectedJobTitle(nextTitle);
-                      triggerBriefLoad();
-                    }}
-                    allOptionLabel="All Job Titles"
-                    placeholder="All Job Titles"
-                    searchPlaceholder="Search job titles..."
-                    emptyMessage="No job titles match your search"
-                    clearable
-                  />
-                </div>
-
-                <div>
-                  <p className="type-label text-slate-500 uppercase tracking-wider mb-2">
-                    Employment Type
-                  </p>
-                  <div className="space-y-1">
-                    {EMPLOYMENT_TYPES.map((type) => (
-                      <button
-                        key={type}
-                        type="button"
-                        onClick={() => {
-                          setEmploymentType(type);
+                    <div>
+                      <label
+                        htmlFor="filter-category"
+                        className="block type-label text-slate-500 uppercase tracking-wider mb-2"
+                      >
+                        Employment Sector
+                      </label>
+                      <JobCategoryDropdown
+                        id="filter-category"
+                        options={activeSectors.map((s) => s.name)}
+                        selected={selectedCategories}
+                        onChange={(next) => {
+                          setSelectedCategories(next);
                           triggerBriefLoad();
                         }}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-between ${
-                          employmentType === type
-                            ? 'bg-[#032542] text-[#00E879] font-semibold'
-                            : 'text-slate-700 hover:bg-[#EAF0F4]'
-                        }`}
-                      >
-                        <span>{type}</span>
-                        {type !== 'All' && (
-                          <span className="text-xs tabular-nums opacity-75">
-                            {approvedJobs.filter((j) => j.employmentType === type).length}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                        counts={sectorJobCounts}
+                        placeholderEmpty="All Sectors"
+                        placeholderMore="Add more sectors"
+                        searchPlaceholder="Search all sectors..."
+                        ariaLabel="Filter jobs by employment sector"
+                      />
+                    </div>
 
-                <div>
-                  <label
-                    htmlFor="filter-salary"
-                    className="block type-label text-slate-500 uppercase tracking-wider mb-2"
-                  >
-                    Minimum Monthly Salary
-                  </label>
-                  <select
-                    id="filter-salary"
-                    value={minSalary}
-                    onChange={(e) => {
-                      setMinSalary(Number(e.target.value));
-                      triggerBriefLoad();
-                    }}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-[#00182D] bg-white focus:border-[#00182D] focus:outline-none"
-                  >
-                    <option value={0}>Any salary</option>
-                    <option value={2000000}>UGX 2,000,000+</option>
-                    <option value={4000000}>UGX 4,000,000+</option>
-                    <option value={6000000}>UGX 6,000,000+</option>
-                    <option value={8000000}>UGX 8,000,000+</option>
-                  </select>
-                </div>
+                    <div>
+                      <label
+                        htmlFor="filter-subcategory"
+                        className="block type-label text-slate-500 uppercase tracking-wider mb-2"
+                      >
+                        Subcategory
+                      </label>
+                      <SearchableCombobox
+                        id="filter-subcategory"
+                        options={scopedSubcategories.map((sub) => ({
+                          value: sub.id,
+                          label: sub.name,
+                          meta:
+                            selectedSectorIds.size === 0 ? sectorNameById.get(sub.sectorId) : undefined,
+                          count: subcategoryJobCounts[sub.id] ?? 0,
+                        }))}
+                        value={selectedSubcategoryId}
+                        onChange={(nextSubId) => {
+                          setSelectedSubcategoryId(nextSubId);
+                          setSelectedJobTitle('');
+                          triggerBriefLoad();
+                        }}
+                        allOptionLabel="All Subcategories"
+                        placeholder="All Subcategories"
+                        searchPlaceholder="Search subcategories..."
+                        emptyMessage="No subcategories match your search"
+                        clearable
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="filter-job-title"
+                        className="block type-label text-slate-500 uppercase tracking-wider mb-2"
+                      >
+                        Job Title
+                      </label>
+                      <SearchableCombobox
+                        id="filter-job-title"
+                        options={scopedJobTitleOptions}
+                        value={selectedJobTitle}
+                        onChange={(nextTitle) => {
+                          setSelectedJobTitle(nextTitle);
+                          triggerBriefLoad();
+                        }}
+                        allOptionLabel="All Job Titles"
+                        placeholder="All Job Titles"
+                        searchPlaceholder="Search job titles..."
+                        emptyMessage="No job titles match your search"
+                        clearable
+                      />
+                    </div>
+
+                    <div>
+                      <p className="type-label text-slate-500 uppercase tracking-wider mb-2">
+                        Employment Type
+                      </p>
+                      <div className="space-y-1">
+                        {EMPLOYMENT_TYPES.map((type) => (
+                          <button
+                            key={type}
+                            type="button"
+                            onClick={() => {
+                              setEmploymentType(type);
+                              triggerBriefLoad();
+                            }}
+                            className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-between ${
+                              employmentType === type
+                                ? 'bg-[#032542] text-[#00E879] font-semibold'
+                                : 'text-slate-700 hover:bg-[#EAF0F4]'
+                            }`}
+                          >
+                            <span>{type}</span>
+                            {type !== 'All' && (
+                              <span className="text-xs tabular-nums opacity-75">
+                                {approvedJobs.filter((j) => j.employmentType === type).length}
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="filter-salary"
+                        className="block type-label text-slate-500 uppercase tracking-wider mb-2"
+                      >
+                        Minimum Monthly Salary
+                      </label>
+                      <select
+                        id="filter-salary"
+                        value={minSalary}
+                        onChange={(e) => {
+                          setMinSalary(Number(e.target.value));
+                          triggerBriefLoad();
+                        }}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-[#00182D] bg-white focus:border-[#00182D] focus:outline-none"
+                      >
+                        <option value={0}>Any salary</option>
+                        <option value={2000000}>UGX 2,000,000+</option>
+                        <option value={4000000}>UGX 4,000,000+</option>
+                        <option value={6000000}>UGX 6,000,000+</option>
+                        <option value={8000000}>UGX 8,000,000+</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Job Alert Card */}
