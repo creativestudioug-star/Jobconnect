@@ -3,19 +3,15 @@ import {
   ArrowRight,
   BookOpen,
   Briefcase,
-  Building2,
   CheckCircle2,
   ChevronRight,
   MapPin,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
-  Users,
 } from 'lucide-react';
 import {
   CAREER_ARTICLES,
   CAREER_BANNER_IMAGE_URL,
-  HERO_IMAGE_URL,
   POPULAR_SEARCHES,
   UGANDA_LOCATIONS,
 } from '../data/constants';
@@ -24,7 +20,6 @@ import { JobListing } from '../types/database';
 import { JobCard } from '../components/JobCard';
 import { ResilientImage } from '../components/ResilientImage';
 import { ApplyModal } from '../components/ApplyModal';
-import { CompanyLogo } from '../components/BrandMark';
 import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
 import { BannerAdSlot } from '../components/BannerAdSlot';
 import { BRAND } from '../config/brand';
@@ -70,22 +65,6 @@ export const HomePage: React.FC = () => {
       .slice(0, 6);
   }, [approvedJobs, resolveSectorForJob, selectedCategories, selectedType]);
 
-  const featuredCompanies = useMemo(() => {
-    return [...companies]
-      .sort(
-        (a, b) =>
-          Number(b.verificationStatus === 'verified') -
-          Number(a.verificationStatus === 'verified')
-      )
-      .slice(0, 6);
-  }, [companies]);
-
-  const verificationRate = useMemo(() => {
-    if (companies.length === 0) return '100%';
-    const verified = companies.filter((c) => c.verificationStatus === 'verified').length;
-    return `${Math.round((verified / companies.length) * 100)}%`;
-  }, [companies]);
-
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchIntent({
@@ -110,9 +89,7 @@ export const HomePage: React.FC = () => {
       {/* Hero Section */}
       <section className="bg-[#00182D] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 lg:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-            {/* Left Copy & Search */}
-            <div className="lg:col-span-7 flex flex-col justify-center">
+          <div className="max-w-4xl flex flex-col justify-center">
               <p className="type-eyebrow text-[#00E879] mb-3">
                 {BRAND.tagline} · {BRAND.shortDescriptor}
               </p>
@@ -188,67 +165,6 @@ export const HomePage: React.FC = () => {
                 ))}
               </div>
             </div>
-
-            {/* Right Visual */}
-            <div className="lg:col-span-5 flex">
-              <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-sm min-h-[240px] lg:min-h-[340px]">
-                <ResilientImage
-                  src={HERO_IMAGE_URL}
-                  alt="Ugandan professionals collaborating in a modern Kampala office"
-                  className="w-full h-full object-cover lg:h-full"
-                  fallbackTitle="Kampala Corporate & Tech Talent"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-[#00182D]/90 border-t border-white/10 px-4 py-3.5 text-white">
-                  <p className="text-xs font-medium text-[#00E879]">
-                    Kampala · Entebbe · Jinja · Mbarara
-                  </p>
-                  <p className="text-sm font-medium text-slate-100 mt-0.5">
-                    Connecting vetted professionals with top Ugandan employers
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Emerald-Highlighted Statistics Band */}
-      <section className="bg-[#032542] text-white border-y border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-8 divide-y sm:divide-y-0 lg:divide-x divide-white/10">
-            <div className="pt-1 sm:pt-0">
-              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
-                {approvedJobs.length}
-              </p>
-              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
-                Active verified vacancies
-              </p>
-            </div>
-            <div className="pt-1 sm:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
-                {companies.length}
-              </p>
-              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
-                Registered Ugandan employers
-              </p>
-            </div>
-            <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
-                {activeSectors.length}
-              </p>
-              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
-                Core hiring sectors
-              </p>
-            </div>
-            <div className="pt-3 lg:pt-0 lg:pl-8">
-              <p className="text-2xl sm:text-[1.625rem] font-bold text-[#00E879] tracking-tight tabular-nums">
-                {verificationRate}
-              </p>
-              <p className="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">
-                Employer URSB verification rate
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -491,115 +407,6 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Popular Companies & Top Hiring Sectors */}
-      <section className="bg-[#EAF0F4] py-8 lg:py-11 border-y border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <h2 className="type-section-title text-[#00182D]">
-                Popular Employers & Hiring Sectors
-              </h2>
-              <p className="type-support text-slate-600 mt-1">
-                Explore URSB-checked organizations and high-demand industries across Uganda.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/companies')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#047857] hover:text-[#00182D] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Browse all {companies.length} companies</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {featuredCompanies.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {featuredCompanies.map((company) => {
-                const openCount = approvedJobs.filter((j) => j.companyId === company.id).length;
-                return (
-                  <article
-                    key={company.id}
-                    onClick={() => navigate(`/companies/${company.id}`)}
-                    className="bg-white rounded-xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all p-5 cursor-pointer flex flex-col justify-between gap-4"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <CompanyLogo
-                        logoKey={company.logoKey}
-                        logoUrl={company.logoUrl}
-                        name={company.name}
-                        brandColor={company.brandColor}
-                        size="md"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <h3 className="type-card-title text-[#00182D] truncate">
-                            {company.name}
-                          </h3>
-                          {company.verificationStatus === 'verified' && (
-                            <ShieldCheck
-                              className="w-4 h-4 text-[#047857] shrink-0"
-                              aria-label="Verified employer"
-                            />
-                          )}
-                        </div>
-                        <p className="text-xs font-medium text-slate-600 truncate mt-0.5">
-                          {company.industry}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                            {company.location}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Users className="w-3.5 h-3.5 text-slate-400" />
-                            {company.size}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
-                      <span className="text-[#047857] tabular-nums">
-                        {openCount} open {openCount === 1 ? 'role' : 'roles'}
-                      </span>
-                      <span className="text-[#00182D] inline-flex items-center gap-1">
-                        View profile <ChevronRight className="w-3.5 h-3.5" />
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border border-slate-200/90 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-lg bg-[#00182D] text-[#00E879] flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="type-card-title text-[#00182D]">
-                    Employer Directory Ready for Registration
-                  </h3>
-                  <p className="type-support text-slate-600 mt-0.5">
-                    Organizations across Uganda can register their company profile for URSB
-                    verification and immediate job publishing.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/register/employer')}
-                className="px-5 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn whitespace-nowrap shrink-0"
-              >
-                Register Employer
-              </button>
-            </div>
-          )}
-
         </div>
       </section>
 

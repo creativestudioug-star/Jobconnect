@@ -107,10 +107,10 @@ export const AuthLandingPage: React.FC = () => {
               role="radio"
               aria-checked={selectedRole === 'job_seeker'}
               onClick={() => handleSelectRole('job_seeker')}
-              className={`group text-left bg-white rounded-2xl p-6 sm:p-7 transition-all duration-150 border flex flex-col justify-between ${
+              className={`group text-left bg-[#E8FBF2] rounded-2xl p-6 sm:p-7 transition-all duration-150 border flex flex-col justify-between ${
                 selectedRole === 'job_seeker'
-                  ? 'border-[#00182D] ring-2 ring-[#00E879] shadow-md'
-                  : 'border-slate-200/90 hover:border-slate-300 shadow-xs'
+                  ? 'border-[#047857] ring-2 ring-[#00E879] shadow-md'
+                  : 'border-[#047857]/20 hover:border-[#047857]/50 shadow-xs'
               }`}
             >
               <div>
@@ -118,8 +118,8 @@ export const AuthLandingPage: React.FC = () => {
                   <div
                     className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
                       selectedRole === 'job_seeker'
-                        ? 'bg-[#00182D] text-[#00E879]'
-                        : 'bg-[#F0F5F3] text-[#047857]'
+                        ? 'bg-[#047857] text-white'
+                        : 'bg-white text-[#047857]'
                     }`}
                   >
                     <UserCheck className="w-5 h-5" />
@@ -129,7 +129,7 @@ export const AuthLandingPage: React.FC = () => {
                     className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
                       selectedRole === 'job_seeker'
                         ? 'bg-[#00E879] border-[#00E879] text-[#00182D]'
-                        : 'border-slate-300 bg-white text-transparent'
+                        : 'border-[#047857]/30 bg-white text-transparent'
                     }`}
                     aria-hidden="true"
                   >
@@ -144,7 +144,7 @@ export const AuthLandingPage: React.FC = () => {
                   Find verified work faster
                 </h2>
 
-                <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-600">
+                <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-700">
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
                     <span>Apply in one click to verified Ugandan employers</span>
@@ -167,10 +167,10 @@ export const AuthLandingPage: React.FC = () => {
               role="radio"
               aria-checked={selectedRole === 'employer'}
               onClick={() => handleSelectRole('employer')}
-              className={`group text-left bg-white rounded-2xl p-6 sm:p-7 transition-all duration-150 border flex flex-col justify-between ${
+              className={`group text-left bg-[#00182D] text-white rounded-2xl p-6 sm:p-7 transition-all duration-150 border flex flex-col justify-between ${
                 selectedRole === 'employer'
-                  ? 'border-[#00182D] ring-2 ring-[#00E879] shadow-md'
-                  : 'border-slate-200/90 hover:border-slate-300 shadow-xs'
+                  ? 'border-[#00E879] ring-2 ring-[#00E879] shadow-md'
+                  : 'border-[#032542] hover:border-[#00E879]/60 shadow-xs'
               }`}
             >
               <div>
@@ -178,8 +178,8 @@ export const AuthLandingPage: React.FC = () => {
                   <div
                     className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
                       selectedRole === 'employer'
-                        ? 'bg-[#00182D] text-[#00E879]'
-                        : 'bg-[#F0F4F8] text-[#00182D]'
+                        ? 'bg-[#00E879] text-[#00182D]'
+                        : 'bg-[#032542] text-[#00E879]'
                     }`}
                   >
                     <Building2 className="w-5 h-5" />
@@ -189,7 +189,7 @@ export const AuthLandingPage: React.FC = () => {
                     className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
                       selectedRole === 'employer'
                         ? 'bg-[#00E879] border-[#00E879] text-[#00182D]'
-                        : 'border-slate-300 bg-white text-transparent'
+                        : 'border-white/25 bg-[#032542] text-transparent'
                     }`}
                     aria-hidden="true"
                   >
@@ -197,24 +197,24 @@ export const AuthLandingPage: React.FC = () => {
                   </span>
                 </div>
 
-                <p className="type-eyebrow text-[#00182D] mt-5">
+                <p className="type-eyebrow text-[#00E879] mt-5">
                   Employer
                 </p>
-                <h2 className="font-display text-base sm:text-lg font-semibold text-[#00182D] mt-1 tracking-[-0.01em]">
+                <h2 className="font-display text-base sm:text-lg font-semibold text-white mt-1 tracking-[-0.01em]">
                   Hire top Ugandan talent
                 </h2>
 
-                <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-600">
+                <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-200">
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#00E879] shrink-0 mt-0.5" />
                     <span>Earn a URSB-verified employer badge and showcase</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#00E879] shrink-0 mt-0.5" />
                     <span>Publish vacancies with clear UGX salary bands</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#00E879] shrink-0 mt-0.5" />
                     <span>Shortlist applicants and download candidate CVs</span>
                   </li>
                 </ul>

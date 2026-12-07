@@ -10,7 +10,6 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { label: 'Find Jobs', path: '/jobs' },
-    { label: 'Companies', path: '/companies' },
     { label: 'Career Advice', path: '/career-advice' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' },

@@ -37,6 +37,43 @@ import {
 } from './fileValidation';
 import { formatSalaryRange } from './repository';
 
+async function getEdgeFunctionAuthHeaders(
+  client: ReturnType<typeof requireSupabase>
+): Promise<Record<string, string> | null> {
+  const { data } = await client.auth.getSession();
+  let accessToken = data.session?.access_token;
+  if (!accessToken) {
+    const { data: refreshed } = await client.auth.refreshSession();
+    accessToken = refreshed.session?.access_token;
+  }
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : null;
+}
+
+async function extractEdgeFunctionError(
+  error: unknown,
+  functionName: string,
+  fallback: string
+): Promise<string> {
+  const errObj = error as { message?: string; context?: unknown } | null;
+  const ctx = errObj?.context;
+  if (ctx instanceof Response) {
+    try {
+      const payload = (await ctx.clone().json()) as { error?: string; message?: string };
+      if (payload?.error) return payload.error;
+      if (payload?.message) return payload.message;
+    } catch {
+      // Ignore non-JSON error payloads
+    }
+  }
+
+  const msg = errObj?.message || '';
+  if (/Failed to send a request to the Edge Function|Failed to fetch/i.test(msg)) {
+    return `Could not reach the "${functionName}" Edge Function. Deploy supabase/functions/${functionName} to your Supabase project with RESEND_API_KEY configured (see supabase/README.md).`;
+  }
+
+  return msg || fallback;
+}
+
 interface SectorRow {
   id: string;
   name: string;
@@ -1041,15 +1078,30 @@ export const supabaseDataService = {
     applicantConfirmationSent?: boolean;
   }> {
     const client = requireSupabase();
-    const { data, error } = await client.functions.invoke('send-application-email', {
-      body: { applicationId, retry },
-    });
-
-    if (error) {
+    const authHeaders = await getEdgeFunctionAuthHeaders(client);
+    if (!authHeaders) {
       return {
         ok: false,
         emailDeliveryStatus: 'failed',
-        emailDeliveryError: error.message || 'Email delivery service is unavailable.',
+        emailDeliveryError: 'Your session expired. Sign in again to trigger email delivery.',
+      };
+    }
+
+    const { data, error } = await client.functions.invoke('send-application-email', {
+      body: { applicationId, retry },
+      headers: authHeaders,
+    });
+
+    if (error) {
+      const parsedError = await extractEdgeFunctionError(
+        error,
+        'send-application-email',
+        'Email delivery service is unavailable.'
+      );
+      return {
+        ok: false,
+        emailDeliveryStatus: 'failed',
+        emailDeliveryError: parsedError,
       };
     }
 
@@ -1557,11 +1609,25 @@ export const supabaseDataService = {
     email: string
   ): Promise<{ ok: boolean; message?: string; error?: string }> {
     const client = requireSupabase();
+    const authHeaders = await getEdgeFunctionAuthHeaders(client);
+    if (!authHeaders) {
+      return {
+        ok: false,
+        error: 'Your session has expired. Please sign in again to verify your email.',
+      };
+    }
+
     const { data, error } = await client.functions.invoke('verify-employer-email', {
       body: { action: 'send_code', companyId, email: email.trim().toLowerCase() },
+      headers: authHeaders,
     });
     if (error) {
-      return { ok: false, error: error.message || 'Verification service unavailable.' };
+      const parsedError = await extractEdgeFunctionError(
+        error,
+        'verify-employer-email',
+        'Verification service unavailable.'
+      );
+      return { ok: false, error: parsedError };
     }
     const res = (data || {}) as { ok?: boolean; message?: string; error?: string };
     return {
@@ -1577,6 +1643,14 @@ export const supabaseDataService = {
     code: string
   ): Promise<{ ok: boolean; verifiedAt?: string; error?: string }> {
     const client = requireSupabase();
+    const authHeaders = await getEdgeFunctionAuthHeaders(client);
+    if (!authHeaders) {
+      return {
+        ok: false,
+        error: 'Your session has expired. Please sign in again to confirm your verification code.',
+      };
+    }
+
     const { data, error } = await client.functions.invoke('verify-employer-email', {
       body: {
         action: 'confirm_code',
@@ -1584,9 +1658,15 @@ export const supabaseDataService = {
         email: email.trim().toLowerCase(),
         code: code.trim(),
       },
+      headers: authHeaders,
     });
     if (error) {
-      return { ok: false, error: error.message || 'Verification service unavailable.' };
+      const parsedError = await extractEdgeFunctionError(
+        error,
+        'verify-employer-email',
+        'Verification service unavailable.'
+      );
+      return { ok: false, error: parsedError };
     }
     const res = (data || {}) as { ok?: boolean; verifiedAt?: string; error?: string };
     return {

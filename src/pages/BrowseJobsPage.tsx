@@ -339,22 +339,6 @@ export const BrowseJobsPage: React.FC = () => {
                 UGX.
               </p>
             </div>
-
-            <div className="flex items-center gap-6 text-xs sm:text-sm shrink-0">
-              <div>
-                <span className="text-lg font-bold text-[#00E879] tabular-nums">
-                  {approvedJobs.length}
-                </span>{' '}
-                <span className="text-slate-300">Open Roles</span>
-              </div>
-              <div className="h-4 w-px bg-white/15" aria-hidden="true" />
-              <div>
-                <span className="text-lg font-bold text-[#00E879] tabular-nums">
-                  {companies.length}
-                </span>{' '}
-                <span className="text-slate-300">Employers</span>
-              </div>
-            </div>
           </div>
 
           {/* Search Bar */}

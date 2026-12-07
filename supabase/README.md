@@ -32,8 +32,8 @@ Automated application emails, CV download links, and employer email verification
 ```bash
 supabase secrets set RESEND_API_KEY=re_xxxxxxxxxxxxx
 supabase secrets set RESEND_FROM_EMAIL="JobConnect256 <applications@your-verified-domain.com>"
-supabase functions deploy send-application-email
-supabase functions deploy verify-employer-email
+supabase functions deploy send-application-email --no-verify-jwt
+supabase functions deploy verify-employer-email --no-verify-jwt
 ```
 
 Note: Replace `RESEND_FROM_EMAIL` with a domain verified in your Resend dashboard for production delivery to any employer address.
