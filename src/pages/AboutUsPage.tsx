@@ -6,12 +6,7 @@ import { ResilientImage } from '../components/ResilientImage';
 import { BRAND } from '../config/brand';
 
 export const AboutUsPage: React.FC = () => {
-  const { jobs, companies, navigate, setSearchIntent } = useApp();
-
-  const approvedCount = useMemo(
-    () => jobs.filter((j) => j.approvalStatus === 'approved').length,
-    [jobs]
-  );
+  const { navigate, setSearchIntent } = useApp();
 
   const regionalHubs = useMemo(
     () => UGANDA_LOCATIONS.filter((l) => l !== 'All Locations'),
@@ -61,34 +56,6 @@ export const AboutUsPage: React.FC = () => {
                 className="w-full h-full object-cover"
               />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Emerald Stats Strip */}
-      <section className="bg-[#032542] text-white border-y border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-5">
-          <div>
-            <p className="text-2xl font-bold text-[#00E879] tabular-nums">
-              {approvedCount}
-            </p>
-            <p className="text-xs text-slate-300 mt-0.5">Active verified vacancies</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-[#00E879] tabular-nums">
-              {companies.length}
-            </p>
-            <p className="text-xs text-slate-300 mt-0.5">Registered employers</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-[#00E879] tabular-nums">
-              {regionalHubs.length}
-            </p>
-            <p className="text-xs text-slate-300 mt-0.5">Ugandan hiring hubs</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-[#00E879] tabular-nums">100%</p>
-            <p className="text-xs text-slate-300 mt-0.5">URSB employer verification flow</p>
           </div>
         </div>
       </section>

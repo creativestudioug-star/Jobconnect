@@ -29,7 +29,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/90">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-2 md:gap-8">
         {/* Zone 1: Brand wordmark only, single line */}
         <button
           type="button"
@@ -79,14 +79,21 @@ export const Navbar: React.FC = () => {
           </button>
         </div>
 
-        {/* Mobile quick notifications + menu trigger */}
-        <div className="md:hidden flex items-center gap-1.5">
+        {/* Mobile quick Dashboard + notifications + menu trigger */}
+        <div className="md:hidden flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleLinkClick(getDashboardPath())}
+            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center min-h-[36px]"
+          >
+            Dashboard
+          </button>
           {currentUser && (
             <button
               type="button"
               onClick={() => handleLinkClick('/notifications')}
               aria-label="View notifications"
-              className="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
+              className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
@@ -101,7 +108,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
