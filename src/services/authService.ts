@@ -37,6 +37,8 @@ export function mapProfileRowToUser(row: SupabaseProfileRow): UserProfile {
     location: row.location || 'Kampala',
     avatarUrl: row.avatar_url ?? undefined,
     avatarStoragePath: row.avatar_storage_path ?? undefined,
+    cvFileName: row.cv_file_name ?? undefined,
+    cvStoragePath: row.cv_storage_path ?? undefined,
     createdAt: row.created_at.slice(0, 10),
   };
 }

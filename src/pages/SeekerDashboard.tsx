@@ -9,6 +9,8 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   FileText,
   GraduationCap,
   LayoutDashboard,
@@ -466,6 +468,8 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
   // Password settings form
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState('');
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
@@ -2703,25 +2707,45 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               <label className="block type-label text-slate-600 mb-1">
                 New Password
               </label>
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
+              <div className="relative">
+                <input
+                  type={showNewPassword ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-11 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((p) => !p)}
+                  aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-[#102A43]"
+                >
+                  {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
             <div>
               <label className="block type-label text-slate-600 mb-1">
                 Confirm New Password
               </label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat new password"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
+              <div className="relative">
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Repeat new password"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-11 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((p) => !p)}
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-[#102A43]"
+                >
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
             {passwordMsg && <p className="text-xs text-red-600">{passwordMsg}</p>}
             <button

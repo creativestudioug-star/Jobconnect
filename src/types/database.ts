@@ -40,6 +40,8 @@ export interface UserProfile {
   location: string;
   avatarUrl?: string;
   avatarStoragePath?: string;
+  cvFileName?: string;
+  cvStoragePath?: string;
   createdAt: string;
 }
 

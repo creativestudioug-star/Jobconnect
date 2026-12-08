@@ -1305,20 +1305,35 @@ export const supabaseDataService = {
   async fetchEmployerWorkspace(userId: string): Promise<{
     company: Company | null;
     applications: JobApplication[];
+    savedJobIds: string[];
     notifications: AppNotification[];
   }> {
     const client = requireSupabase();
-    const { data: compData, error: compErr } = await client
-      .from(SUPABASE_TABLES.companies)
-      .select('*')
-      .eq('owner_user_id', userId)
-      .limit(1)
-      .maybeSingle();
+    const [{ data: compData, error: compErr }, ownAppsRes, savedRes, notifications] =
+      await Promise.all([
+        client
+          .from(SUPABASE_TABLES.companies)
+          .select('*')
+          .eq('owner_user_id', userId)
+          .limit(1)
+          .maybeSingle(),
+        client
+          .from(SUPABASE_TABLES.jobApplications)
+          .select('*')
+          .eq('seeker_id', userId)
+          .order('created_at', { ascending: false }),
+        client
+          .from(SUPABASE_TABLES.savedJobs)
+          .select('job_id')
+          .eq('user_id', userId),
+        this.fetchNotifications(userId),
+      ]);
 
     if (compErr) throw new Error(compErr.message);
 
     const company = compData ? mapCompany(compData as CompanyRow) : null;
-    let applications: JobApplication[] = [];
+    const ownApps = ((ownAppsRes.data || []) as ApplicationRow[]).map(mapApplication);
+    let companyApps: JobApplication[] = [];
 
     if (company) {
       const { data: compJobs } = await client
@@ -1335,12 +1350,27 @@ export const supabaseDataService = {
           .order('created_at', { ascending: false });
 
         if (appsErr) throw new Error(appsErr.message);
-        applications = ((appsData || []) as ApplicationRow[]).map(mapApplication);
+        companyApps = ((appsData || []) as ApplicationRow[]).map(mapApplication);
       }
     }
 
-    const notifications = await this.fetchNotifications(userId);
-    return { company, applications, notifications };
+    const mergedMap = new Map<string, JobApplication>();
+    for (const app of [...companyApps, ...ownApps]) {
+      if (!mergedMap.has(app.id)) {
+        mergedMap.set(app.id, app);
+      }
+    }
+
+    const savedJobIds = ((savedRes.data || []) as Array<{ job_id: string }>).map(
+      (r) => r.job_id
+    );
+
+    return {
+      company,
+      applications: Array.from(mergedMap.values()),
+      savedJobIds,
+      notifications,
+    };
   },
 
   async createOrUpdateCompany(

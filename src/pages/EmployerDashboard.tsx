@@ -36,6 +36,7 @@ interface EmployerDashboardProps {
 export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab = 'overview' }) => {
   const {
     activeCompany,
+    companies,
     jobs,
     applications,
     sectors,
@@ -49,6 +50,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
     postJob,
     updateJobStatus,
     updateApplicationStatus,
+    withdrawApplication,
     retryApplicationEmail,
     updateEmployerEmailSettings,
     requestEmployerEmailVerification,
@@ -218,6 +220,11 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
     return applications.filter((a) => jobIds.has(a.jobId));
   }, [applications, companyJobs]);
 
+  const mySubmittedApplications = useMemo(
+    () => (currentUser ? applications.filter((a) => a.seekerId === currentUser.id) : []),
+    [applications, currentUser]
+  );
+
   const filteredApplications = useMemo(() => {
     return companyApplications.filter((a) => {
       if (applicantFilterJob !== 'all' && a.jobId !== applicantFilterJob) return false;
@@ -347,6 +354,12 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
       label: 'View Applicants',
       icon: Users,
       badgeCount: companyApplications.length,
+    },
+    {
+      id: 'my-applications',
+      label: 'My Applications',
+      icon: FileText,
+      badgeCount: mySubmittedApplications.length,
     },
     {
       id: 'notifications',
@@ -907,6 +920,107 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
         <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
           Loading employer workspace...
         </div>
+      ) : activeTab === 'my-applications' ? (
+        <div className="space-y-4 max-w-4xl">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="type-section-title text-xl text-[#102A43]">My Submitted Applications</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Track roles you have applied for, inspect delivery references, or withdraw active applications.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/jobs')}
+              className="px-4 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold shrink-0 min-h-[40px]"
+            >
+              Browse Jobs
+            </button>
+          </div>
+
+          {mySubmittedApplications.length === 0 ? (
+            <div className="bg-white rounded-xl border border-slate-200 p-10 text-center space-y-3">
+              <p className="text-sm text-slate-600">
+                You have not submitted any job applications yet.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/jobs')}
+                className="px-5 py-2.5 rounded-lg bg-[#102A43] text-white text-xs font-semibold min-h-[44px]"
+              >
+                Find Vacancies
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {mySubmittedApplications.map((app) => {
+                const job = jobs.find((j) => j.id === app.jobId);
+                const comp = companies.find((c) => c.id === job?.companyId);
+                const canWithdraw =
+                  app.status === 'submitted' || app.status === 'under_review';
+                return (
+                  <div
+                    key={app.id}
+                    className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-semibold text-[#102A43] break-words">
+                          {job?.title || 'Job Vacancy'}
+                        </h3>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-md text-xs font-semibold capitalize ${
+                            app.status === 'shortlisted' || app.status === 'interview'
+                              ? 'bg-[#EAF8F2] text-[#08A66A]'
+                              : app.status === 'rejected'
+                                ? 'bg-red-50 text-red-700'
+                                : app.status === 'under_review'
+                                  ? 'bg-sky-50 text-sky-700'
+                                  : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          {app.status === 'under_review'
+                            ? 'Reviewed'
+                            : app.status.replace('_', ' ')}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 break-words">
+                        {comp?.name || 'Verified Employer'} · Submitted {app.appliedAt}
+                        {app.applicationReference ? ` · Ref ${app.applicationReference}` : ''}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        CV: <span className="font-medium text-[#102A43]">{app.cvFileName}</span>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {job && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/jobs/${job.id}`)}
+                          className="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-[#102A43] hover:bg-slate-50 min-h-[40px]"
+                        >
+                          View Vacancy
+                        </button>
+                      )}
+                      {canWithdraw && (
+                        <button
+                          type="button"
+                          onClick={() => void withdrawApplication(app.id)}
+                          className="px-3.5 py-2 rounded-lg border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 min-h-[40px]"
+                        >
+                          Withdraw
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : activeTab === 'notifications' ? (
+        <NotificationsPanel />
       ) : !activeCompany ? (
         <div className="space-y-6">
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 text-sm text-amber-900">
@@ -1962,6 +2076,16 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
+                                    void updateApplicationStatus(app.id, 'interview');
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#102A43] text-white hover:bg-[#0B1F33] text-xs font-semibold transition-colors min-h-[36px]"
+                                >
+                                  Interview
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     void updateApplicationStatus(app.id, 'rejected');
                                   }}
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-600 hover:text-white text-xs font-semibold transition-colors min-h-[36px]"
@@ -2125,8 +2249,6 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           )}
 
           {activeTab === 'company' && renderCompanyProfileForm()}
-
-          {activeTab === 'notifications' && <NotificationsPanel />}
         </>
       )}
     </DashboardShell>

@@ -315,7 +315,7 @@ export const AdminAdsManager: React.FC = () => {
       setMediaType(uploaded.mediaType);
       pushToast(
         'Media uploaded',
-        `${uploaded.mediaType === 'video' ? 'Video (MP4/WebM)' : 'Image'} detected and stored in Supabase Storage.`
+        `${uploaded.mediaType === 'video' ? 'Video (MP4/WebM)' : 'Image'} detected and uploaded to media storage.`
       );
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to upload creative.');
@@ -605,8 +605,8 @@ export const AdminAdsManager: React.FC = () => {
           <p className="text-xs text-slate-600 flex items-center gap-1.5">
             <Database className="w-3.5 h-3.5 text-slate-400" />
             {adService.isSupabaseLive()
-              ? 'Connected to Supabase PostgreSQL & Storage (interstitial pop-ups · RLS enforced)'
-              : 'Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to manage live campaigns'}
+              ? 'Connected to live campaign database & media storage (interstitial pop-ups · access controlled)'
+              : 'Configure backend environment variables to manage live campaigns'}
           </p>
         </div>
 
@@ -1400,8 +1400,8 @@ export const AdminAdsManager: React.FC = () => {
                       </p>
                       <p className="text-[11px] text-slate-500">
                         {adService.isSupabaseLive()
-                          ? 'Auto-detects Image vs Video and stores in Supabase Storage'
-                          : 'Supabase Storage required to upload creatives'}
+                          ? 'Auto-detects Image vs Video and stores securely'
+                          : 'Cloud media storage required to upload creatives'}
                       </p>
                     </div>
                   </div>

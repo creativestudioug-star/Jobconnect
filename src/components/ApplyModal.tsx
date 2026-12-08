@@ -34,18 +34,26 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
   const [submittedApp, setSubmittedApp] = useState<JobApplication | null>(null);
 
   const existingApplication = useMemo(
-    () => (job ? applications.find((a) => a.jobId === job.id) : undefined),
-    [applications, job]
+    () =>
+      job && currentUser
+        ? applications.find((a) => a.jobId === job.id && a.seekerId === currentUser.id)
+        : undefined,
+    [applications, currentUser, job]
   );
+
+  const savedCvName =
+    seekerProfile.cvFileName && seekerProfile.cvStoragePath
+      ? seekerProfile.cvFileName
+      : currentUser?.cvFileName && currentUser?.cvStoragePath
+        ? currentUser.cvFileName
+        : '';
 
   useEffect(() => {
     if (!job) return;
     setFullName(seekerProfile.fullName || currentUser?.fullName || '');
     setEmail(seekerProfile.email || currentUser?.email || '');
     setPhone(seekerProfile.phone || currentUser?.phone || '');
-    setSelectedCvName(
-      seekerProfile.cvFileName && seekerProfile.cvStoragePath ? seekerProfile.cvFileName : ''
-    );
+    setSelectedCvName(savedCvName);
     setPendingCvFile(null);
     setCoverNote('');
     setError('');
@@ -55,8 +63,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
     seekerProfile.fullName,
     seekerProfile.email,
     seekerProfile.phone,
-    seekerProfile.cvFileName,
-    seekerProfile.cvStoragePath,
+    savedCvName,
     currentUser?.fullName,
     currentUser?.email,
     currentUser?.phone,
@@ -95,7 +102,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
       setError('Enter a valid phone number (at least 7 digits).');
       return;
     }
-    if (!pendingCvFile && !(seekerProfile.cvFileName && seekerProfile.cvStoragePath)) {
+    if (!pendingCvFile && !savedCvName) {
       setError('Please upload your CV in PDF or DOCX format (max 5 MB).');
       return;
     }
@@ -186,14 +193,14 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
               </button>
             </div>
           </div>
-        ) : currentUser.role !== 'job_seeker' ? (
+        ) : currentUser.role !== 'job_seeker' && currentUser.role !== 'employer' ? (
           <div className="p-7 text-center space-y-4">
             <h3 className="font-display text-lg font-bold text-[#102A43]">
-              Job Seeker Account Required
+              Applicant Account Required
             </h3>
             <p className="text-sm text-slate-600 max-w-md mx-auto">
               You are currently signed in with an <strong>{currentUser.role}</strong> account.
-              Sign in with a Job Seeker profile to submit candidate applications.
+              Sign in with a Job Seeker or Employer profile to submit applications.
             </p>
             <button
               type="button"

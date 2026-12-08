@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Database, Layers, Scale, ShieldCheck, Users } from 'lucide-react';
+import { BookOpen, Layers, Scale, ShieldCheck, Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BRAND } from '../config/brand';
 
@@ -18,7 +18,7 @@ export const DocumentationPage: React.FC = () => {
           </h1>
           <p className="type-body text-slate-300 mt-2 max-w-2xl">
             Complete overview of {BRAND.name}’s public web portal, Job Seeker workspace, Employer
-            hiring suite, legal terms, and live Supabase backend integration.
+            hiring suite, and legal terms.
           </p>
         </div>
       </section>
@@ -33,7 +33,7 @@ export const DocumentationPage: React.FC = () => {
             <p className="type-support text-slate-600">
               Includes Browse Jobs (keyword, location, category, type, UGX salary filter), Job
               Details (with Apply modal and Report button), Browse Companies, Company Profile,
-              Career Advice, About Us, Contact Us, and verified Supabase Auth flows.
+              Career Advice, About Us, Contact Us, and verified account sign-in flows.
             </p>
             <button
               type="button"
@@ -88,8 +88,8 @@ export const DocumentationPage: React.FC = () => {
               4. Role Protection & Data Security
             </h2>
             <p className="type-support text-slate-600">
-              Every protected workspace enforces Supabase Authentication, strict role-based routing,
-              Row Level Security policies, and private signed URLs for candidate CV documents.
+              Every protected workspace enforces verified authentication, strict role-based routing,
+              access security policies, and private signed URLs for candidate CV documents.
             </p>
             <button
               type="button"
@@ -112,86 +112,6 @@ export const DocumentationPage: React.FC = () => {
               solely for verified recruitment workflows. For legal or data-privacy inquiries, contact{' '}
               <span className="font-medium text-[#00182D]">{BRAND.supportEmail}</span>.
             </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#EAF0F4] py-8 border-t border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 sm:p-7 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <Database className="w-5 h-5 text-[#047857]" />
-              <h2 className="type-section-title text-[#00182D]">
-                Supabase PostgreSQL, RLS & Storage Buckets
-              </h2>
-            </div>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              All database operations run through{' '}
-              <code className="font-mono text-xs bg-[#F3F6F8] px-1.5 py-0.5 rounded">
-                src/lib/supabaseClient.ts
-              </code>
-              ,{' '}
-              <code className="font-mono text-xs bg-[#F3F6F8] px-1.5 py-0.5 rounded">
-                src/services/authService.ts
-              </code>
-              ,{' '}
-              <code className="font-mono text-xs bg-[#F3F6F8] px-1.5 py-0.5 rounded">
-                src/services/supabaseDataService.ts
-              </code>
-              , and{' '}
-              <code className="font-mono text-xs bg-[#F3F6F8] px-1.5 py-0.5 rounded">
-                src/services/adService.ts
-              </code>{' '}
-              with Row Level Security enabled on every table and private signed URLs for candidate
-              CVs.
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 pt-2 text-xs font-mono text-[#00182D]">
-              {[
-                'profiles',
-                'companies',
-                'jobs',
-                'job_applications',
-                'saved_jobs',
-                'education',
-                'experience',
-                'skills',
-                'advertisements',
-                'advertisement_analytics',
-                'ad_settings',
-                'notifications',
-                'job_alerts',
-                'reported_jobs',
-                'employer_subscriptions',
-                'billing_invoices',
-              ].map((table) => (
-                <div
-                  key={table}
-                  className="bg-[#F3F6F8] border border-slate-200 rounded-lg px-3 py-2"
-                >
-                  {table}
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-2">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                Supabase Storage Buckets
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono text-[#00182D]">
-                <div className="bg-[#E8FBF2] border border-[#047857]/30 rounded-lg px-3 py-2">
-                  cv-documents (private)
-                </div>
-                <div className="bg-[#F3F6F8] border border-slate-200 rounded-lg px-3 py-2">
-                  profile-images
-                </div>
-                <div className="bg-[#F3F6F8] border border-slate-200 rounded-lg px-3 py-2">
-                  company-logos
-                </div>
-                <div className="bg-[#F3F6F8] border border-slate-200 rounded-lg px-3 py-2">
-                  advertisements
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

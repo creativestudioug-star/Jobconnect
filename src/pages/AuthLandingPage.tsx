@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ArrowRight,
-  Building2,
-  Check,
-  CheckCircle2,
-  ShieldCheck,
-  UserCheck,
-} from 'lucide-react';
+import { ArrowRight, Building2, Check, UserCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BRAND } from '../config/brand';
 import { BrandMark, BrandWordmark } from '../components/BrandMark';
@@ -20,12 +13,13 @@ export const AuthLandingPage: React.FC = () => {
   const handleSelectRole = (role: SelectedRole) => {
     setSelectedRole(role);
     setIntendedAuthRole(role);
+    navigate(`/login?role=${role}`);
   };
 
   const handleContinue = () => {
     if (!selectedRole) return;
     setIntendedAuthRole(selectedRole);
-    navigate(selectedRole === 'employer' ? '/register/employer' : '/register/seeker');
+    navigate(`/login?role=${selectedRole}`);
   };
 
   const handleSignIn = () => {
@@ -107,58 +101,44 @@ export const AuthLandingPage: React.FC = () => {
               role="radio"
               aria-checked={selectedRole === 'job_seeker'}
               onClick={() => handleSelectRole('job_seeker')}
-              className={`group text-left bg-[#E8FBF2] rounded-2xl p-6 sm:p-7 transition-all duration-150 border flex flex-col justify-between ${
+              className={`group text-left bg-[#E8FBF2] rounded-xl p-4 sm:p-5 transition-all duration-150 border ${
                 selectedRole === 'job_seeker'
                   ? 'border-[#047857] ring-2 ring-[#00E879] shadow-md'
                   : 'border-[#047857]/20 hover:border-[#047857]/50 shadow-xs'
               }`}
             >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
-                      selectedRole === 'job_seeker'
-                        ? 'bg-[#047857] text-white'
-                        : 'bg-white text-[#047857]'
-                    }`}
-                  >
-                    <UserCheck className="w-5 h-5" />
-                  </div>
-
-                  <span
-                    className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
-                      selectedRole === 'job_seeker'
-                        ? 'bg-[#00E879] border-[#00E879] text-[#00182D]'
-                        : 'border-[#047857]/30 bg-white text-transparent'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <Check className="w-3.5 h-3.5 stroke-[2.75]" />
-                  </span>
+              <div className="flex items-center justify-between gap-3">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                    selectedRole === 'job_seeker'
+                      ? 'bg-[#047857] text-white'
+                      : 'bg-white text-[#047857]'
+                  }`}
+                >
+                  <UserCheck className="w-5 h-5" />
                 </div>
 
-                <p className="type-eyebrow text-[#047857] mt-5">
-                  Job Seeker
-                </p>
-                <h2 className="font-display text-base sm:text-lg font-semibold text-[#00182D] mt-1 tracking-[-0.01em]">
-                  Find verified work faster
-                </h2>
-
-                <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-700">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
-                    <span>Apply in one click to verified Ugandan employers</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
-                    <span>Save jobs, manage your CV, and get tailored alerts</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
-                    <span>Track shortlisting and interviews in real time</span>
-                  </li>
-                </ul>
+                <span
+                  className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
+                    selectedRole === 'job_seeker'
+                      ? 'bg-[#00E879] border-[#00E879] text-[#00182D]'
+                      : 'border-[#047857]/30 bg-white text-transparent'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <Check className="w-3 h-3 stroke-[2.75]" />
+                </span>
               </div>
+
+              <p className="type-eyebrow text-[#047857] mt-3.5">
+                Job Seeker
+              </p>
+              <h2 className="font-display text-base sm:text-lg font-semibold text-[#00182D] mt-1 tracking-[-0.01em]">
+                Find verified work
+              </h2>
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-700 truncate">
+                Apply in one click to verified Ugandan employers.
+              </p>
             </button>
 
             {/* Panel 2: Employer */}
@@ -167,58 +147,44 @@ export const AuthLandingPage: React.FC = () => {
               role="radio"
               aria-checked={selectedRole === 'employer'}
               onClick={() => handleSelectRole('employer')}
-              className={`group text-left bg-[#00182D] text-white rounded-2xl p-6 sm:p-7 transition-all duration-150 border flex flex-col justify-between ${
+              className={`group text-left bg-[#00182D] text-white rounded-xl p-4 sm:p-5 transition-all duration-150 border ${
                 selectedRole === 'employer'
                   ? 'border-[#00E879] ring-2 ring-[#00E879] shadow-md'
                   : 'border-[#032542] hover:border-[#00E879]/60 shadow-xs'
               }`}
             >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors ${
-                      selectedRole === 'employer'
-                        ? 'bg-[#00E879] text-[#00182D]'
-                        : 'bg-[#032542] text-[#00E879]'
-                    }`}
-                  >
-                    <Building2 className="w-5 h-5" />
-                  </div>
-
-                  <span
-                    className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
-                      selectedRole === 'employer'
-                        ? 'bg-[#00E879] border-[#00E879] text-[#00182D]'
-                        : 'border-white/25 bg-[#032542] text-transparent'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <Check className="w-3.5 h-3.5 stroke-[2.75]" />
-                  </span>
+              <div className="flex items-center justify-between gap-3">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                    selectedRole === 'employer'
+                      ? 'bg-[#00E879] text-[#00182D]'
+                      : 'bg-[#032542] text-[#00E879]'
+                  }`}
+                >
+                  <Building2 className="w-5 h-5" />
                 </div>
 
-                <p className="type-eyebrow text-[#00E879] mt-5">
-                  Employer
-                </p>
-                <h2 className="font-display text-base sm:text-lg font-semibold text-white mt-1 tracking-[-0.01em]">
-                  Hire top Ugandan talent
-                </h2>
-
-                <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-200">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#00E879] shrink-0 mt-0.5" />
-                    <span>Earn a URSB-verified employer badge and showcase</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#00E879] shrink-0 mt-0.5" />
-                    <span>Publish vacancies with clear UGX salary bands</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#00E879] shrink-0 mt-0.5" />
-                    <span>Shortlist applicants and download candidate CVs</span>
-                  </li>
-                </ul>
+                <span
+                  className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
+                    selectedRole === 'employer'
+                      ? 'bg-[#00E879] border-[#00E879] text-[#00182D]'
+                      : 'border-white/25 bg-[#032542] text-transparent'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <Check className="w-3 h-3 stroke-[2.75]" />
+                </span>
               </div>
+
+              <p className="type-eyebrow text-[#00E879] mt-3.5">
+                Employer
+              </p>
+              <h2 className="font-display text-base sm:text-lg font-semibold text-white mt-1 tracking-[-0.01em]">
+                Hire top Ugandan talent
+              </h2>
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-200 truncate">
+                Publish vacancies and shortlist candidates with ease.
+              </p>
             </button>
           </div>
 
@@ -258,29 +224,23 @@ export const AuthLandingPage: React.FC = () => {
         </div>
       </main>
 
-      {/* Quiet Security Footer */}
+      {/* Minimal Footer */}
       <footer className="py-5 px-4 sm:px-6 border-t border-slate-200/70 bg-white/60">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#047857] shrink-0" />
-            <span>Protected by Supabase Authentication &amp; role-based access control</span>
-          </div>
-          <div className="flex items-center gap-4 font-medium">
-            <button
-              type="button"
-              onClick={() => navigate('/jobs')}
-              className="hover:text-[#00182D] transition-colors"
-            >
-              Browse Vacancies
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/home')}
-              className="hover:text-[#00182D] transition-colors"
-            >
-              Explore Platform
-            </button>
-          </div>
+        <div className="max-w-4xl mx-auto flex items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+          <button
+            type="button"
+            onClick={() => navigate('/jobs')}
+            className="hover:text-[#00182D] transition-colors"
+          >
+            Browse Vacancies
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/home')}
+            className="hover:text-[#00182D] transition-colors"
+          >
+            Explore Platform
+          </button>
         </div>
       </footer>
     </div>

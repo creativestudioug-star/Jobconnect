@@ -30,7 +30,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
     savedJobIds,
     toggleSaveJob,
     applications,
-    seekerProfile,
+    currentUser,
     reportJob,
     recordJobView,
     authLoading,
@@ -99,7 +99,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
 
   const isSaved = savedJobIds.includes(job.id);
   const existingApplication = applications.find(
-    (a) => a.jobId === job.id && a.seekerId === seekerProfile.id
+    (a) => a.jobId === job.id && Boolean(currentUser?.id) && a.seekerId === currentUser?.id
   );
 
   const handleReportSubmit = async (e: React.FormEvent) => {

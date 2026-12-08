@@ -95,6 +95,13 @@ const AppRouter: React.FC = () => {
     );
   }
   if (cleanPath === '/applications') {
+    if (currentUser?.role === 'employer') {
+      return (
+        <ProtectedWorkspace allowedRole="employer">
+          <EmployerDashboard initialTab="my-applications" />
+        </ProtectedWorkspace>
+      );
+    }
     return (
       <ProtectedWorkspace allowedRole="job_seeker">
         <SeekerDashboard initialTab="applications" />

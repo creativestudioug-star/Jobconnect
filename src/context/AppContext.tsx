@@ -111,7 +111,11 @@ interface AppContextValue {
   intendedAuthRole: 'job_seeker' | 'employer' | null;
   setIntendedAuthRole: (role: 'job_seeker' | 'employer' | null) => void;
 
-  login: (email: string, password: string) => Promise<AuthActionResult>;
+  login: (
+    email: string,
+    password: string,
+    expectedRole?: 'job_seeker' | 'employer'
+  ) => Promise<AuthActionResult>;
   registerSeeker: (payload: {
     fullName: string;
     email: string;
@@ -357,6 +361,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const hadSessionRef = useRef(false);
   const explicitLogoutRef = useRef(false);
+  const pendingExpectedRoleRef = useRef<'job_seeker' | 'employer' | null>(null);
   const toastTimersRef = useRef<Map<string, number>>(new Map());
 
   const navigate = useCallback((path: string) => {
@@ -543,6 +548,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const empData = await supabaseDataService.fetchEmployerWorkspace(row.id);
           setOwnedCompany(empData.company);
           setApplications(empData.applications);
+          setSavedJobIds(empData.savedJobIds);
           setNotifications(empData.notifications);
         } else if (row.role === 'admin') {
           const adminData = await supabaseDataService.fetchAdminWorkspace(row.id);
@@ -590,6 +596,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       const row = await authService.fetchProfileById(userId);
+      const requiredRole = pendingExpectedRoleRef.current;
+      if (row && requiredRole && row.role !== 'admin' && row.role !== requiredRole) {
+        explicitLogoutRef.current = true;
+        hadSessionRef.current = false;
+        await authService.signOut();
+        clearPrivateWorkspace();
+        return;
+      }
       if (!row || row.status === 'suspended') {
         if (row?.status === 'suspended') {
           await authService.signOut();
@@ -813,38 +827,65 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // AUTH ACTIONS
   // =========================================================================
   const login = useCallback(
-    async (email: string, password: string): Promise<AuthActionResult> => {
-      const res = await authService.signIn(email, password);
-      if (res.ok && res.user) {
-        if (res.role === 'admin') {
-          const verified = await authService.verifyAdminAccess();
-          if (!verified) {
+    async (
+      email: string,
+      password: string,
+      expectedRole?: 'job_seeker' | 'employer'
+    ): Promise<AuthActionResult> => {
+      pendingExpectedRoleRef.current = expectedRole ?? null;
+      try {
+        const res = await authService.signIn(email, password);
+        if (res.ok && res.user) {
+          if (expectedRole && res.role !== 'admin' && res.role !== expectedRole) {
+            explicitLogoutRef.current = true;
+            hadSessionRef.current = false;
             await authService.signOut();
             setAdminVerified(false);
             clearPrivateWorkspace();
+            const actualLabel = res.role === 'employer' ? 'Employer' : 'Job Seeker';
+            const expectedLabel = expectedRole === 'employer' ? 'Employer' : 'Job Seeker';
             return {
               ok: false,
-              error: 'Your account is not authorized for administrative access.',
+              error: `This email belongs to ${
+                actualLabel === 'Employer' ? 'an Employer' : 'a Job Seeker'
+              } account. Switch to ${actualLabel} sign in or use your ${expectedLabel} account.`,
             };
           }
-          setAdminVerified(true);
-        } else {
-          setAdminVerified(false);
-        }
 
-        hadSessionRef.current = true;
-        const row = await authService.fetchProfileById(res.user.id);
-        if (row) {
-          setProfileRow(row);
-          await loadWorkspaceForProfile(row);
+          if (res.role === 'admin') {
+            const verified = await authService.verifyAdminAccess();
+            if (!verified) {
+              explicitLogoutRef.current = true;
+              hadSessionRef.current = false;
+              await authService.signOut();
+              setAdminVerified(false);
+              clearPrivateWorkspace();
+              return {
+                ok: false,
+                error: 'Your account is not authorized for administrative access.',
+              };
+            }
+            setAdminVerified(true);
+          } else {
+            setAdminVerified(false);
+          }
+
+          hadSessionRef.current = true;
+          const row = await authService.fetchProfileById(res.user.id);
+          if (row) {
+            setProfileRow(row);
+            await loadWorkspaceForProfile(row);
+          }
+          pushToast(
+            `Welcome back, ${res.user.fullName}!`,
+            `Good to see you on ${BRAND.name}.`,
+            'welcome'
+          );
         }
-        pushToast(
-          `Welcome back, ${res.user.fullName}!`,
-          `Good to see you on ${BRAND.name}.`,
-          'welcome'
-        );
+        return res;
+      } finally {
+        pendingExpectedRoleRef.current = null;
       }
-      return res;
     },
     [clearPrivateWorkspace, loadWorkspaceForProfile, pushToast]
   );
@@ -975,8 +1016,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         pushToast(
           alreadySaved ? 'Removed from saved jobs' : 'Job saved',
           alreadySaved
-            ? 'Removed from your wishlist.'
-            : 'Saved to your Job Seeker dashboard.',
+            ? 'Removed from your saved vacancies.'
+            : 'Saved to your account.',
           'info'
         );
       } catch (err) {
@@ -998,12 +1039,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }): Promise<JobApplication | null> => {
       if (!profileRow) {
         setIntendedAuthRole('job_seeker');
-        pushToast('Sign in required', 'Sign in as a Job Seeker to apply for vacancies.', 'info');
-        navigate('/login?role=job_seeker');
+        pushToast('Sign in required', 'Sign in to apply for vacancies.', 'info');
+        navigate('/login');
         return null;
       }
-      if (profileRow.role !== 'job_seeker') {
-        pushToast('Job Seeker account required', 'Switch to a Job Seeker account to apply.', 'error');
+      if (profileRow.role !== 'job_seeker' && profileRow.role !== 'employer') {
+        pushToast('Applicant account required', 'Switch to a Job Seeker or Employer account to apply.', 'error');
         return null;
       }
 

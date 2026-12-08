@@ -284,10 +284,9 @@ export const AdminTaxonomyManager: React.FC = () => {
             <p className="mt-1 text-amber-900 leading-relaxed">
               The relational <code className="font-mono">sectors</code>,{' '}
               <code className="font-mono">subcategories</code>, and{' '}
-              <code className="font-mono">job_titles</code> tables are not yet provisioned in
-              Supabase. Execute{' '}
-              <code className="font-mono">supabase/migrations/008_sectors_subcategories_titles.sql</code>{' '}
-              in your Supabase SQL Editor and click <strong>Refresh Data</strong>.
+              <code className="font-mono">job_titles</code> tables are not yet provisioned in the
+              database. Execute the taxonomy migration in your SQL Editor and click{' '}
+              <strong>Refresh Data</strong>.
             </p>
           </div>
         </div>

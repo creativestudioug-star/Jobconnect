@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   MailCheck,
-  ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import { UGANDA_LOCATIONS } from '../data/constants';
@@ -68,13 +67,6 @@ const AuthSaasFrame: React.FC<{
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
         <div className="w-full">{children}</div>
       </main>
-
-      <footer className="py-4 px-4 sm:px-6 border-t border-slate-200/70 bg-white/60">
-        <div className="max-w-4xl mx-auto flex items-center justify-center gap-2 text-xs text-slate-500 text-center">
-          <ShieldCheck className="w-4 h-4 text-[#047857] shrink-0" />
-          <span>Protected by Supabase Authentication &amp; role-based access control</span>
-        </div>
-      </footer>
     </div>
   );
 };
@@ -139,7 +131,7 @@ export const LoginPage: React.FC = () => {
     setError('');
     setNeedsVerification(false);
     try {
-      const res = await login(email, password);
+      const res = await login(email, password, selectedRole);
       if (!res.ok) {
         setError(res.error || 'Unable to sign in.');
         setNeedsVerification(Boolean(res.requiresEmailConfirmation));
@@ -171,10 +163,9 @@ export const LoginPage: React.FC = () => {
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-xs text-amber-900">
             <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Supabase Environment Variables Required</p>
+              <p className="font-semibold">Authentication Service Required</p>
               <p className="mt-0.5">
-                Set <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
-                <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> to enable sign-in.
+                Environment configuration is required to enable sign-in.
               </p>
             </div>
           </div>
@@ -186,10 +177,18 @@ export const LoginPage: React.FC = () => {
               Welcome back
             </p>
             <h1 className="type-auth-title text-[#00182D] mt-1">
-              Sign in to {BRAND.name}
+              {selectedRole === 'employer'
+                ? 'Employer Sign In'
+                : selectedRole === 'job_seeker'
+                  ? 'Job Seeker Sign In'
+                  : `Sign in to ${BRAND.name}`}
             </h1>
             <p className="text-xs sm:text-sm font-normal text-slate-500 mt-1">
-              Choose your account type and enter your credentials.
+              {selectedRole === 'employer'
+                ? 'Sign in with your Employer account to manage jobs and applicants.'
+                : selectedRole === 'job_seeker'
+                  ? 'Sign in with your Job Seeker account to apply and track roles.'
+                  : 'Choose your account type and enter your credentials.'}
             </p>
           </div>
 
@@ -311,7 +310,13 @@ export const LoginPage: React.FC = () => {
               disabled={submitting}
               className="w-full py-3 rounded-xl bg-[#00182D] hover:bg-[#032542] disabled:opacity-60 text-white type-btn transition-colors min-h-[46px]"
             >
-              {submitting ? 'Signing In...' : 'Sign In'}
+              {submitting
+                ? 'Signing In...'
+                : selectedRole === 'employer'
+                  ? 'Sign In as Employer'
+                  : selectedRole === 'job_seeker'
+                    ? 'Sign In as Job Seeker'
+                    : 'Sign In'}
             </button>
           </form>
 
@@ -382,13 +387,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
 
   // Job Seeker specific fields
   const [fullName, setFullName] = useState('');
-  const [preferredCategory, setPreferredCategory] = useState<string>('');
 
   // Employer specific fields
   const [companyName, setCompanyName] = useState('');
   const [contactName, setContactName] = useState('');
   const [industry, setIndustry] = useState<string>('');
   const [ursbNumber, setUrsbNumber] = useState('');
+
+  const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState('');
@@ -405,7 +412,6 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
 
   useEffect(() => {
     if (activeSectors.length === 0) return;
-    setPreferredCategory((prev) => prev || activeSectors[0].name);
     setIndustry((prev) => prev || activeSectors[0].name);
   }, [activeSectors]);
 
@@ -463,7 +469,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
               email,
               phone,
               location,
-              preferredCategory,
+              preferredCategory: '',
               password,
             })
           : await registerEmployer({
@@ -685,40 +691,22 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
             </div>
 
             {accountType === 'job_seeker' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="r-loc" className="block type-label text-[#00182D] mb-1.5">
-                    Current City
-                  </label>
-                  <select
-                    id="r-loc"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#00182D] focus:outline-none min-h-[44px]"
-                  >
-                    {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations').map((l) => (
-                      <option key={l} value={l}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="r-cat" className="block type-label text-[#00182D] mb-1.5">
-                    Primary Field
-                  </label>
-                  <SearchableCombobox
-                    id="r-cat"
-                    options={sectorOptions}
-                    value={preferredCategory}
-                    onChange={setPreferredCategory}
-                    placeholder="Select primary sector"
-                    searchPlaceholder="Search sectors..."
-                    emptyMessage="No matching sectors"
-                    ariaLabel="Primary Field"
-                  />
-                </div>
+              <div>
+                <label htmlFor="r-loc" className="block type-label text-[#00182D] mb-1.5">
+                  Current City
+                </label>
+                <select
+                  id="r-loc"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#00182D] focus:outline-none min-h-[44px]"
+                >
+                  {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations').map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -779,14 +767,24 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                 <label htmlFor="r-pass" className="block type-label text-[#00182D] mb-1.5">
                   Password
                 </label>
-                <input
-                  id="r-pass"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
-                />
+                <div className="relative">
+                  <input
+                    id="r-pass"
+                    type={showPass ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 8 characters"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((p) => !p)}
+                    aria-label={showPass ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-[#00182D]"
+                  >
+                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
                 {errors.password && <p className="text-xs text-red-600 mt-1">{errors.password}</p>}
               </div>
 
@@ -794,14 +792,24 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ defaultRole }) => {
                 <label htmlFor="r-confirm" className="block type-label text-[#00182D] mb-1.5">
                   Confirm Password
                 </label>
-                <input
-                  id="r-confirm"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat password"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
-                />
+                <div className="relative">
+                  <input
+                    id="r-confirm"
+                    type={showConfirmPass ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Repeat password"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPass((p) => !p)}
+                    aria-label={showConfirmPass ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-[#00182D]"
+                  >
+                    {showConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
                 {errors.confirmPassword && (
                   <p className="text-xs text-red-600 mt-1">{errors.confirmPassword}</p>
                 )}
@@ -973,6 +981,8 @@ export const ResetPasswordPage: React.FC = () => {
   const { completePasswordReset, currentUser, adminVerified, navigate } = useApp();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPass, setShowNewPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -1050,17 +1060,27 @@ export const ResetPasswordPage: React.FC = () => {
                   <label htmlFor="rp-pass" className="block type-label text-[#00182D] mb-1.5">
                     New Password
                   </label>
-                  <input
-                    id="rp-pass"
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => {
-                      setNewPassword(e.target.value);
-                      setError('');
-                    }}
-                    placeholder="Minimum 8 characters"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
-                  />
+                  <div className="relative">
+                    <input
+                      id="rp-pass"
+                      type={showNewPass ? 'text' : 'password'}
+                      value={newPassword}
+                      onChange={(e) => {
+                        setNewPassword(e.target.value);
+                        setError('');
+                      }}
+                      placeholder="Minimum 8 characters"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPass((p) => !p)}
+                      aria-label={showNewPass ? 'Hide password' : 'Show password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-[#00182D]"
+                    >
+                      {showNewPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label
@@ -1069,17 +1089,27 @@ export const ResetPasswordPage: React.FC = () => {
                   >
                     Confirm New Password
                   </label>
-                  <input
-                    id="rp-confirm"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value);
-                      setError('');
-                    }}
-                    placeholder="Repeat new password"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
-                  />
+                  <div className="relative">
+                    <input
+                      id="rp-confirm"
+                      type={showConfirmPass ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        setError('');
+                      }}
+                      placeholder="Repeat new password"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm focus:border-[#00182D] focus:outline-none min-h-[44px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPass((p) => !p)}
+                      aria-label={showConfirmPass ? 'Hide confirm password' : 'Show confirm password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-[#00182D]"
+                    >
+                      {showConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 {error && (
                   <p className="text-xs font-medium text-red-600" role="alert">

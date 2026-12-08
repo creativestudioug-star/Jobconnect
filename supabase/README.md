@@ -25,6 +25,7 @@ Open your **Supabase Dashboard -> SQL Editor**, create a new query, and execute 
 10. **`supabase/migrations/010_demo_jobs_and_view_counter.sql`** — Adds privacy-safe `job_views` tracking table, concurrency-safe deduplicated `record_job_view` RPC, client counter protection triggers, and idempotently seeds 15 realistic Ugandan sample job listings across fictional sample employers.
 11. **`supabase/migrations/011_channel_banners.sql`** — Extends `public.ad_settings` with `channel_banners` JSON configuration (admin-writable, publicly readable) for WhatsApp and Telegram job-feed promotional banners.
 12. **`supabase/migrations/012_fix_company_logo_storage_rls.sql`** — Fixes `storage.objects.name` resolution in the `company-logos` RLS policy so employers can upload and replace their company logos cleanly.
+13. **`supabase/migrations/013_allow_employer_job_applications.sql`** — Updates `job_applications` RLS policies and update guards so employer accounts can submit and withdraw job applications as well as manage incoming candidates.
 
 ## 2B. Deploy Edge Functions & Configure Resend Secrets
 Automated application emails, CV download links, and employer email verification codes run securely inside Supabase Edge Functions using your server-side Resend API key (never expose `RESEND_API_KEY` in frontend environment variables):
