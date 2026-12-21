@@ -186,7 +186,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
 
           {/* Website Analytics */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+            <div className="lg:col-span-6 min-w-0 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-semibold text-[#102A43] flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-[#08A66A]" />
@@ -217,7 +217,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
               </div>
             </div>
 
-            <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+            <div className="lg:col-span-6 min-w-0 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
               <h2 className="text-base font-semibold text-[#102A43]">
                 Sector Demand & Hiring Pipeline
               </h2>

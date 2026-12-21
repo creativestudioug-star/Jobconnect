@@ -59,7 +59,7 @@ export const BrowseCompaniesPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center gap-6 text-xs sm:text-sm shrink-0">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm shrink-0">
               <div>
                 <span className="text-lg font-bold text-[#00E879] tabular-nums">
                   {companies.length}
@@ -84,7 +84,7 @@ export const BrowseCompaniesPage: React.FC = () => {
           </div>
 
           <div className="mt-5 flex flex-col sm:flex-row gap-3">
-            <div className="bg-white rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 flex-1">
+            <div className="bg-white rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 flex-1 min-w-0">
               <Search className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 type="text"
@@ -205,18 +205,18 @@ export const BrowseCompaniesPage: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-                      <div className="flex items-center gap-3">
+                    <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           {company.location}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5 text-slate-400" />
+                          <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           {company.size}
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#047857]">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#047857] shrink-0">
                         <span className="tabular-nums">{openCount}</span> open
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
@@ -250,7 +250,7 @@ export const BrowseCompaniesPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {activeSectors.map((sector) => {
               const count = sectorJobCounts[sector.id] || 0;
               return (

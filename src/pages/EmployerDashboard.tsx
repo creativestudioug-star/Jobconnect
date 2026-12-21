@@ -910,9 +910,9 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
         <button
           type="button"
           onClick={() => setActiveTab('post-job')}
-          className="px-4 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+          className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-[11px] sm:text-sm font-semibold whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[38px]"
         >
-          + Post New Job
+          + Post Job
         </button>
       }
     >
@@ -1168,7 +1168,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
               {/* Hiring Funnel & Recent Applicants */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+                <div className="lg:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
                   <h3 className="text-base font-semibold text-[#102A43]">
                     Hiring Pipeline Breakdown
                   </h3>
@@ -1212,7 +1212,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                   })}
                 </div>
 
-                <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6">
+                <div className="lg:col-span-7 min-w-0 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-display text-base font-bold text-[#102A43]">
                       Latest Candidates
@@ -1924,7 +1924,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Applicant List */}
-                <div className="lg:col-span-7 space-y-3">
+                <div className="lg:col-span-7 min-w-0 space-y-3">
                   {filteredApplications.length === 0 ? (
                     <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-600">
                       No applicants match the selected filter.
@@ -2105,7 +2105,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 {/* Candidate CV & Detail Inspector */}
                 <div
                   ref={inspectorRef}
-                  className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 lg:sticky lg:top-24"
+                  className="lg:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 lg:sticky lg:top-24"
                 >
                   {selectedApplicant ? (
                     <div className="space-y-4">

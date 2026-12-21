@@ -230,9 +230,9 @@ const AppRouter: React.FC = () => {
 
   return (
     <>
-      <div className="min-h-dvh flex flex-col bg-[#F3F6F8] pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="min-h-dvh flex flex-col bg-[#F3F6F8] pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0 overflow-x-clip">
         <Navbar />
-        <main className="flex-1">{resolvedPublicPage}</main>
+        <main className="flex-1 min-w-0">{resolvedPublicPage}</main>
         <Footer />
       </div>
       <MobileBottomNav />

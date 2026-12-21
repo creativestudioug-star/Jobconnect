@@ -18,7 +18,7 @@ export const AboutUsPage: React.FC = () => {
       {/* Hero Banner */}
       <section className="bg-[#00182D] text-white py-10 lg:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-6 min-w-0 space-y-4">
             <p className="type-eyebrow text-[#00E879]">
               About {BRAND.name} · {BRAND.tagline}
             </p>
@@ -48,7 +48,7 @@ export const AboutUsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 min-w-0">
             <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 shadow-xl">
               <ResilientImage
                 src={HERO_IMAGE_URL}

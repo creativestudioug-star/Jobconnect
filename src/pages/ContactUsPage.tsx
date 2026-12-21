@@ -53,7 +53,7 @@ export const ContactUsPage: React.FC = () => {
       <section className="bg-[#F3F6F8] py-8 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Office Contact Details */}
-          <div className="lg:col-span-5 bg-[#032542] text-white rounded-xl p-6 sm:p-7 space-y-5">
+          <div className="lg:col-span-5 min-w-0 bg-[#032542] text-white rounded-xl p-5 sm:p-7 space-y-5">
             <h2 className="type-section-title text-white">Kampala Headquarters</h2>
 
             <div className="space-y-4 type-support text-slate-200">
@@ -94,7 +94,7 @@ export const ContactUsPage: React.FC = () => {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
+          <div className="lg:col-span-7 min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
             {submitted ? (
               <div className="py-10 text-center space-y-4">
                 <CheckCircle2 className="w-12 h-12 text-[#047857] mx-auto" />

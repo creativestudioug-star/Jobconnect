@@ -373,7 +373,7 @@ export const BrowseJobsPage: React.FC = () => {
 
             <div className="hidden md:block w-px bg-slate-200 my-1" aria-hidden="true" />
 
-            <div className="flex items-center gap-2 px-3 py-2 md:w-56">
+            <div className="flex items-center gap-2 px-3 py-2 md:w-56 min-w-0">
               <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
               <select
                 value={location}
@@ -433,7 +433,7 @@ export const BrowseJobsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Sidebar Filter Panel */}
-            <aside className="lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-20">
+            <aside className="lg:col-span-4 xl:col-span-3 min-w-0 space-y-5 lg:sticky lg:top-20">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
                 <button
                   type="button"
@@ -632,7 +632,7 @@ export const BrowseJobsPage: React.FC = () => {
             </aside>
 
             {/* Results Column */}
-            <div className="lg:col-span-8 xl:col-span-9 space-y-5">
+            <div className="lg:col-span-8 xl:col-span-9 min-w-0 space-y-5">
               {/* Controls & Active Filters */}
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs px-4 sm:px-5 py-3.5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

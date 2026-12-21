@@ -76,10 +76,10 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
           {/* Company Header */}
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
             <div className="h-24 bg-gradient-to-r from-[#00182D] via-[#032542] to-[#047857]" />
-            <div className="px-6 sm:px-8 pb-6 -mt-8">
+            <div className="px-4 sm:px-8 pb-6 -mt-8">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="flex items-end gap-4">
-                  <div className="p-1.5 bg-white rounded-2xl shadow-md">
+                <div className="flex items-end gap-3 sm:gap-4 min-w-0">
+                  <div className="p-1.5 bg-white rounded-2xl shadow-md shrink-0">
                     <CompanyLogo
                       logoKey={company.logoKey}
                       logoUrl={company.logoUrl}
@@ -88,9 +88,9 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
                       size="lg"
                     />
                   </div>
-                  <div className="pb-1">
-                    <div className="flex items-center gap-2">
-                      <h1 className="type-page-title text-[#00182D]">
+                  <div className="pb-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="type-page-title text-[#00182D] break-words">
                         {company.name}
                       </h1>
                       {company.verificationStatus === 'verified' ? (
@@ -119,7 +119,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Overview & Benefits */}
-            <div className="lg:col-span-4 space-y-5">
+            <div className="lg:col-span-4 min-w-0 space-y-5">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 space-y-4">
                 <h2 className="type-card-title text-[#00182D]">
                   About {company.name}
@@ -132,21 +132,21 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
                   <p className="type-support text-slate-700">{company.mission}</p>
                 </div>
                 <div className="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
-                  <p className="flex items-center gap-2">
+                  <p className="flex items-center gap-2 min-w-0">
                     <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>Headquarters: {company.location}, Uganda</span>
+                    <span className="break-words min-w-0">Headquarters: {company.location}, Uganda</span>
                   </p>
-                  <p className="flex items-center gap-2">
+                  <p className="flex items-center gap-2 min-w-0">
                     <Globe className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>{company.website}</span>
+                    <span className="break-all min-w-0">{company.website}</span>
                   </p>
-                  <p className="flex items-center gap-2">
+                  <p className="flex items-center gap-2 min-w-0">
                     <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>{company.email}</span>
+                    <span className="break-all min-w-0">{company.email}</span>
                   </p>
-                  <p className="flex items-center gap-2">
+                  <p className="flex items-center gap-2 min-w-0">
                     <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>{company.phone}</span>
+                    <span className="break-words min-w-0">{company.phone}</span>
                   </p>
                 </div>
               </div>
@@ -167,7 +167,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({ companyI
             </div>
 
             {/* Right: Open Vacancies */}
-            <div className="lg:col-span-8 space-y-4">
+            <div className="lg:col-span-8 min-w-0 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="type-section-title text-[#00182D]">
                   Open Vacancies at {company.name}

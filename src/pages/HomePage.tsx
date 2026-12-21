@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -43,6 +43,9 @@ export const HomePage: React.FC = () => {
   const [selectedType, setSelectedType] = useState<string>('All');
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
 
+  const [visibleCount, setVisibleCount] = useState(12);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
   const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
 
   const approvedJobs = useMemo(
@@ -50,7 +53,7 @@ export const HomePage: React.FC = () => {
     [jobs]
   );
 
-  const displayedJobs = useMemo(() => {
+  const matchingJobs = useMemo(() => {
     return approvedJobs
       .filter((job) => {
         if (selectedCategories.length > 0) {
@@ -61,9 +64,37 @@ export const HomePage: React.FC = () => {
         if (selectedType !== 'All' && job.employmentType !== selectedType) return false;
         return true;
       })
-      .sort((a, b) => Number(b.featured) - Number(a.featured))
-      .slice(0, 6);
+      .sort((a, b) => Number(b.featured) - Number(a.featured));
   }, [approvedJobs, resolveSectorForJob, selectedCategories, selectedType]);
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [selectedCategories, selectedType]);
+
+  const displayedJobs = useMemo(
+    () => matchingJobs.slice(0, visibleCount),
+    [matchingJobs, visibleCount]
+  );
+
+  const hasMoreJobs = displayedJobs.length < matchingJobs.length;
+
+  useEffect(() => {
+    if (!hasMoreJobs) return;
+    const sentinel = loadMoreRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) => prev + 12);
+        }
+      },
+      { rootMargin: '250px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreJobs, displayedJobs.length]);
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,7 +223,7 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Job Categories Sidebar */}
-            <aside className="lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-20">
+            <aside className="lg:col-span-4 xl:col-span-3 min-w-0 space-y-5 lg:sticky lg:top-20">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="type-card-title text-[#00182D] flex items-center gap-2">
@@ -274,7 +305,7 @@ export const HomePage: React.FC = () => {
             </aside>
 
             {/* Featured Job Listings Grid */}
-            <div className="lg:col-span-8 xl:col-span-9 space-y-5">
+            <div className="lg:col-span-8 xl:col-span-9 min-w-0 space-y-5">
               <BannerAdSlot />
               {dataLoading && jobs.length === 0 ? (
                 <div
@@ -384,26 +415,28 @@ export const HomePage: React.FC = () => {
                 </div>
               )}
 
+              {hasMoreJobs && (
+                <div
+                  ref={loadMoreRef}
+                  className="py-2 text-center text-xs font-medium text-slate-500"
+                  aria-live="polite"
+                >
+                  Loading more vacancies...
+                </div>
+              )}
+
               <div className="bg-white rounded-xl border border-slate-200/90 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <p className="type-support text-slate-600">
                   Showing{' '}
                   <span className="font-semibold text-[#00182D] tabular-nums">
                     {displayedJobs.length}
                   </span>{' '}
-                  featured roles out of{' '}
+                  of{' '}
                   <span className="font-semibold text-[#00182D] tabular-nums">
-                    {approvedJobs.length}
+                    {matchingJobs.length}
                   </span>{' '}
                   verified openings
                 </p>
-                <button
-                  type="button"
-                  onClick={() => navigate('/jobs')}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#00182D] hover:bg-[#032542] type-btn text-white transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>View All Vacancies</span>
-                  <ChevronRight className="w-4 h-4 text-[#00E879]" />
-                </button>
               </div>
             </div>
           </div>
@@ -414,7 +447,7 @@ export const HomePage: React.FC = () => {
       <section className="bg-[#00182D] text-white py-9 lg:py-11">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            <div className="lg:col-span-6 space-y-3">
+            <div className="lg:col-span-6 min-w-0 space-y-3">
               <p className="type-eyebrow text-[#00E879]">
                 For Employers & Recruitment Teams
               </p>
@@ -428,25 +461,25 @@ export const HomePage: React.FC = () => {
                 Publish roles across Kampala and regional towns, review complete candidate profiles
                 and CVs, and manage interview stages in one centralized recruitment workspace.
               </p>
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <button
                   type="button"
                   onClick={() => navigate('/register/employer')}
-                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
+                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 text-center"
                 >
                   Post a Vacancy
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/companies')}
-                  className="px-6 py-3 rounded-lg bg-[#032542] hover:bg-white/15 border border-white/15 text-white type-btn transition-colors whitespace-nowrap shrink-0"
+                  className="px-6 py-3 rounded-lg bg-[#032542] hover:bg-white/15 border border-white/15 text-white type-btn transition-colors whitespace-nowrap shrink-0 text-center"
                 >
                   Explore Verified Companies
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="lg:col-span-6 min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 {
                   title: 'URSB Checked',
@@ -542,7 +575,7 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-6 p-7 sm:p-9 lg:p-10 flex flex-col justify-center">
+              <div className="lg:col-span-6 min-w-0 p-5 sm:p-9 lg:p-10 flex flex-col justify-center">
                 <p className="type-eyebrow text-[#047857]">
                   Accelerate Your Career
                 </p>
@@ -568,25 +601,25 @@ export const HomePage: React.FC = () => {
                   </li>
                 </ul>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <button
                     type="button"
                     onClick={() => navigate('/register/seeker')}
-                    className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
+                    className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 text-center"
                   >
                     Create Seeker Profile
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/career-advice')}
-                    className="px-6 py-3 rounded-lg border border-slate-300 hover:border-[#00182D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0"
+                    className="px-6 py-3 rounded-lg border border-slate-300 hover:border-[#00182D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 text-center"
                   >
                     Read Career Advice
                   </button>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 min-h-[240px] lg:min-h-[320px]">
+              <div className="lg:col-span-6 min-w-0 min-h-[220px] sm:min-h-[240px] lg:min-h-[320px]">
                 <ResilientImage
                   src={CAREER_BANNER_IMAGE_URL}
                   alt="Ugandan professional reviewing career growth opportunities"

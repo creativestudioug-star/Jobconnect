@@ -216,7 +216,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
 
   return (
     <>
-      <div className="min-h-dvh bg-[#F3F6F8] flex flex-col lg:flex-row">
+      <div className="min-h-dvh bg-[#F3F6F8] flex flex-col lg:flex-row overflow-x-clip">
         {/* Desktop Independent Scrollable Sidebar */}
         <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-[#00182D]">
           <div className="sticky top-0 h-[100dvh] overflow-hidden">{renderSidebarContent()}</div>
@@ -238,12 +238,12 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 bg-white border-b border-slate-200 h-14 md:h-16 px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open workspace navigation"
-              className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-slate-100 -ml-1 shrink-0"
+              className="lg:hidden min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-slate-100 -ml-1 shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -252,13 +252,13 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                 {roleLabel}
               </span>
               <span className="text-slate-300 hidden sm:inline shrink-0">/</span>
-              <h1 className="font-display font-semibold text-[#00182D] tracking-[-0.01em] truncate">
+              <h1 className="font-display text-sm sm:text-base font-semibold text-[#00182D] tracking-[-0.01em] truncate">
                 {activeNav?.label || (activeTab === 'notifications' ? 'Notifications' : 'Overview')}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <div className="relative">
               <button
                 type="button"

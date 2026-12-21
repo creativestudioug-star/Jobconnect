@@ -34,10 +34,10 @@ export const Navbar: React.FC = () => {
         <button
           type="button"
           onClick={() => handleLinkClick('/')}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none"
+          className="flex items-center gap-1.5 sm:gap-2.5 text-left whitespace-nowrap min-w-0 focus-visible:outline-none"
         >
-          <BrandMark className="w-8 h-8 shrink-0" />
-          <BrandWordmark variant="dark" className="text-lg sm:text-xl" />
+          <BrandMark className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+          <BrandWordmark variant="dark" className="text-base sm:text-xl truncate" />
         </button>
 
         {/* Zone 2: 5 concise single-line text nav links */}
@@ -84,7 +84,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => handleLinkClick(getDashboardPath())}
-            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center min-h-[36px]"
+            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center min-h-[36px]"
           >
             Dashboard
           </button>
@@ -93,7 +93,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => handleLinkClick('/notifications')}
               aria-label="View notifications"
-              className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
+              className="relative min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-[40px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
@@ -108,7 +108,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
+            className="min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-[40px] flex items-center justify-center rounded-lg text-[#00182D] hover:bg-[#EAF0F4] transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

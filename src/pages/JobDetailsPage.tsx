@@ -147,7 +147,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Main Job Details */}
-            <div className="lg:col-span-8 space-y-5">
+            <div className="lg:col-span-8 min-w-0 space-y-5">
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-4 sm:p-7">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-5">
                   <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
@@ -272,7 +272,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
               </div>
 
               {/* Role Description Sections */}
-              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6 sm:p-7 space-y-6">
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-4 sm:p-7 space-y-6">
                 <section>
                   <h2 className="type-card-title text-lg text-[#00182D] mb-2.5">
                     Role Overview
@@ -345,44 +345,44 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
             </div>
 
             {/* Right Sidebar */}
-            <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+            <aside className="lg:col-span-4 min-w-0 space-y-5 lg:sticky lg:top-20">
               {/* Role Snapshot Card */}
               <div className="bg-[#00182D] text-white rounded-xl p-5 space-y-4">
                 <div>
                   <p className="type-eyebrow text-[#00E879]">
                     Role Snapshot
                   </p>
-                  <h2 className="type-card-title text-white mt-1">{job.title}</h2>
+                  <h2 className="type-card-title text-white mt-1 break-words">{job.title}</h2>
                 </div>
                 <dl className="space-y-2 text-xs text-slate-300 border-t border-white/10 pt-3">
                   <div className="flex justify-between gap-2">
-                    <dt>Posted</dt>
-                    <dd className="font-medium text-white">{job.postedAt}</dd>
+                    <dt className="shrink-0">Posted</dt>
+                    <dd className="font-medium text-white text-right break-words min-w-0">{job.postedAt}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt>Deadline</dt>
-                    <dd className="font-medium text-white tabular-nums">
+                    <dt className="shrink-0">Deadline</dt>
+                    <dd className="font-medium text-white tabular-nums text-right break-words min-w-0">
                       {job.deadline}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt>Experience</dt>
-                    <dd className="font-medium text-white">{job.experienceLevel}</dd>
+                    <dt className="shrink-0">Experience</dt>
+                    <dd className="font-medium text-white text-right break-words min-w-0">{job.experienceLevel}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt>Location</dt>
-                    <dd className="font-medium text-white">{job.location}</dd>
+                    <dt className="shrink-0">Location</dt>
+                    <dd className="font-medium text-white text-right break-words min-w-0">{job.location}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt>Views</dt>
-                    <dd className="font-medium text-white tabular-nums">
+                    <dt className="shrink-0">Views</dt>
+                    <dd className="font-medium text-white tabular-nums text-right min-w-0">
                       {job.viewsCount.toLocaleString()}
                     </dd>
                   </div>
                   {job.applicationMethod && (
                     <div className="pt-2 border-t border-white/10 space-y-1">
                       <dt className="text-slate-400">Application Method</dt>
-                      <dd className="font-medium text-white">{job.applicationMethod}</dd>
+                      <dd className="font-medium text-white break-words">{job.applicationMethod}</dd>
                     </div>
                   )}
                 </dl>

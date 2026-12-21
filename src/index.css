@@ -69,6 +69,13 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     scroll-behavior: smooth;
     background-color: #F3F6F8;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body,
+  #root {
+    max-width: 100%;
     overflow-x: clip;
   }
 
@@ -80,6 +87,12 @@
     background-color: #F3F6F8;
   }
 
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--type-font-primary);
     font-weight: 800;
@@ -87,6 +100,14 @@
 
   button, input, select, textarea {
     font-family: var(--type-font-primary);
+  }
+
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 
   strong, b {

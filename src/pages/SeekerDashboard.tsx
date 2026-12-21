@@ -1006,9 +1006,9 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
         <button
           type="button"
           onClick={() => navigate('/jobs')}
-          className="px-4 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+          className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-[11px] sm:text-sm font-semibold whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[38px]"
         >
-          Find New Jobs
+          Find Jobs
         </button>
       }
     >
@@ -1104,7 +1104,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
           {/* Recent Applications + Recommended Preview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+            <div className="lg:col-span-7 min-w-0 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-semibold text-[#102A43]">
                   Recent Application Status
@@ -1149,7 +1149,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               )}
             </div>
 
-            <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+            <div className="lg:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-display text-base font-bold text-[#102A43]">CV on File</h2>
                 <button
@@ -1246,7 +1246,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       setProfileJustCompleted(false);
                       setProfileSubTab(step.id);
                     }}
-                    className={`relative flex flex-col items-center justify-center gap-1 min-h-[54px] py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors duration-150 ${
+                    className={`relative flex flex-col items-center justify-center gap-1 min-h-[54px] py-2 px-1 sm:px-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors duration-150 min-w-0 ${
                       isSelected
                         ? 'bg-[#2563EB] text-white shadow-sm'
                         : isDone
@@ -2494,7 +2494,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleCreateAlert}
-            className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-4"
+            className="lg:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4"
           >
             <h2 className="font-display text-lg font-bold text-[#102A43] flex items-center gap-2">
               <Plus className="w-4 h-4 text-[#08A66A]" />
@@ -2592,7 +2592,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             {jobAlerts.length === 0 ? (
               <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-600">
                 No job alerts configured yet.

@@ -293,7 +293,7 @@ export const AdminTaxonomyManager: React.FC = () => {
       )}
 
       {/* Taxonomy Summary KPI Strip */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <p className="text-xs text-slate-500">Employment Sectors</p>
           <p className="text-xl sm:text-2xl font-semibold text-[#102A43] tabular-nums mt-0.5">
