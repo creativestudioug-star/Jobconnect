@@ -3,6 +3,7 @@ import { ArrowRight, Building2, Check, UserCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BRAND } from '../config/brand';
 import { BrandMark, BrandWordmark } from '../components/BrandMark';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 type SelectedRole = 'job_seeker' | 'employer';
 
@@ -60,6 +61,7 @@ export const AuthLandingPage: React.FC = () => {
             >
               Companies
             </button>
+            <ThemeToggle variant="icon" />
             <button
               type="button"
               onClick={handleSignIn}

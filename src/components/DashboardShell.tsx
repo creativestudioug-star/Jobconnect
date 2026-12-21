@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { BrandMark, BrandWordmark } from './BrandMark';
 import { ResilientImage } from './ResilientImage';
 import { MobileBottomNav, MobileNavKey } from './MobileBottomNav';
+import { ThemeToggle } from './ThemeToggle';
 
 export interface DashboardNavItem {
   id: string;
@@ -259,6 +260,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <ThemeToggle variant="icon" />
             <div className="relative">
               <button
                 type="button"

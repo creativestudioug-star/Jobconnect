@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Bell, Menu, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BrandMark, BrandWordmark } from './BrandMark';
+import { ThemeToggle } from './ThemeToggle';
 
 export const Navbar: React.FC = () => {
   const { currentPath, navigate, currentUser, adminVerified, notifications } = useApp();
@@ -68,23 +69,24 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="hidden md:flex items-center shrink-0">
+        {/* Zone 3: Theme switch + 1 primary action */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <ThemeToggle variant="icon" />
           <button
             type="button"
             onClick={() => handleLinkClick(getDashboardPath())}
-            className="px-5 py-2.5 rounded-lg type-btn text-white bg-[#00182D] hover:bg-[#032542] transition-colors duration-150 whitespace-nowrap shrink-0 inline-flex items-center justify-center"
+            className="px-5 py-2.5 rounded-lg type-btn text-white bg-[#00182D] hover:bg-[#032542] dark:bg-[#00E879] dark:text-[#00182D] dark:hover:bg-[#00D16D] transition-colors duration-150 whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             {currentUser ? 'My Dashboard' : 'Sign In'}
           </button>
         </div>
 
-        {/* Mobile quick Dashboard + notifications + menu trigger */}
+        {/* Mobile quick Dashboard + theme + notifications + menu trigger */}
         <div className="md:hidden flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => handleLinkClick(getDashboardPath())}
-            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#00182D] hover:bg-[#032542] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center min-h-[36px]"
+            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#00182D] hover:bg-[#032542] dark:bg-[#00E879] dark:text-[#00182D] dark:hover:bg-[#00D16D] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center min-h-[36px]"
           >
             Dashboard
           </button>
@@ -135,7 +137,10 @@ export const Navbar: React.FC = () => {
               </button>
             );
           })}
-          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <div className="pt-2 border-t border-slate-100">
+            <ThemeToggle variant="menu-row" />
+          </div>
+          <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
             <button
               type="button"
               onClick={() => handleLinkClick(getDashboardPath())}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastContainer } from './components/ToastContainer';
@@ -192,6 +193,31 @@ const AppRouter: React.FC = () => {
     );
   }
 
+  // Unified Support route across authenticated roles
+  if (cleanPath === '/support') {
+    if (currentUser?.role === 'employer') {
+      return (
+        <ProtectedWorkspace allowedRole="employer">
+          <EmployerDashboard initialTab="support" />
+        </ProtectedWorkspace>
+      );
+    }
+    if (currentUser?.role === 'admin') {
+      return (
+        <ProtectedWorkspace allowedRole="admin">
+          <AdminDashboard initialTab="support" />
+        </ProtectedWorkspace>
+      );
+    }
+    if (currentUser?.role === 'job_seeker') {
+      return (
+        <ProtectedWorkspace allowedRole="job_seeker">
+          <SeekerDashboard initialTab="support" />
+        </ProtectedWorkspace>
+      );
+    }
+  }
+
   // Standalone SaaS Authentication Routes (no public Navbar/Footer or MobileBottomNav)
   if (cleanPath === '/login') return <LoginPage />;
   if (cleanPath === '/register') return <RegisterPage />;
@@ -218,7 +244,7 @@ const AppRouter: React.FC = () => {
     }
     if (cleanPath === '/career-advice') return <CareerAdvicePage />;
     if (cleanPath === '/about') return <AboutUsPage />;
-    if (cleanPath === '/contact') return <ContactUsPage />;
+    if (cleanPath === '/contact' || cleanPath === '/support') return <ContactUsPage />;
     if (cleanPath === '/documentation') return <DocumentationPage />;
     return currentUser ? <HomePage /> : <AuthLandingPage />;
   };
@@ -242,10 +268,12 @@ const AppRouter: React.FC = () => {
 
 export default function App() {
   return (
-    <AppProvider>
-      <AppRouter />
-      <InterstitialAdManager />
-      <ToastContainer />
-    </AppProvider>
+    <ThemeProvider>
+      <AppProvider>
+        <AppRouter />
+        <InterstitialAdManager />
+        <ToastContainer />
+      </AppProvider>
+    </ThemeProvider>
   );
 }

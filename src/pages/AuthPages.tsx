@@ -14,6 +14,7 @@ import { useApp } from '../context/AppContext';
 import { SearchableCombobox } from '../components/SearchableCombobox';
 import { BRAND } from '../config/brand';
 import { BrandMark, BrandWordmark } from '../components/BrandMark';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 type AuthAccountRole = 'job_seeker' | 'employer';
 
@@ -52,6 +53,7 @@ const AuthSaasFrame: React.FC<{
             >
               Find Jobs
             </button>
+            <ThemeToggle variant="icon" />
             <button
               type="button"
               onClick={() => navigate(backPath)}

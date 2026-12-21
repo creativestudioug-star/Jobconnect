@@ -13,6 +13,7 @@ import {
   EyeOff,
   FileText,
   GraduationCap,
+  Headphones,
   LayoutDashboard,
   Plus,
   Settings,
@@ -34,6 +35,7 @@ import { ApplyModal } from '../components/ApplyModal';
 import { CompanyLogo } from '../components/BrandMark';
 import { SearchableCombobox } from '../components/SearchableCombobox';
 import { NotificationsPanel } from '../components/NotificationsPanel';
+import { UserSupportPanel } from '../components/UserSupportPanel';
 import {
   JobCategoryDropdown,
   parseCategoryList,
@@ -545,6 +547,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
       icon: Bell,
       badgeCount: unreadNotificationsCount,
     },
+    { id: 'support', label: 'Support', icon: Headphones },
     { id: 'settings', label: 'Account Settings', icon: Settings },
   ];
 
@@ -2758,6 +2761,8 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
           </form>
         </div>
       )}
+
+      {activeTab === 'support' && <UserSupportPanel />}
 
       {activeTab === 'notifications' && <NotificationsPanel />}
 

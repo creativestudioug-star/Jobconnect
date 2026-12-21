@@ -8,6 +8,7 @@ import {
   CreditCard,
   Flag,
   FolderTree,
+  Headphones,
   Layers,
   LayoutDashboard,
   Megaphone,
@@ -21,8 +22,10 @@ import { formatUgx } from '../services/repository';
 import { SubscriptionPlanTier } from '../types/database';
 import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { AdminAdsManager } from '../components/AdminAdsManager';
+import { AdminSupportManager } from '../components/AdminSupportManager';
 import { AdminTaxonomyManager } from '../components/AdminTaxonomyManager';
 import { NotificationsPanel } from '../components/NotificationsPanel';
+import { SUPPORT_UPDATED_EVENT, supportService } from '../services/supportService';
 import { BRAND } from '../config/brand';
 
 interface AdminDashboardProps {
@@ -62,6 +65,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
   );
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('all');
+  const [openSupportCount, setOpenSupportCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const loadOpenSupport = async () => {
+      try {
+        const list = await supportService.fetchAllTickets();
+        if (active) {
+          setOpenSupportCount(list.filter((t) => t.status === 'open').length);
+        }
+      } catch {
+        // Ignore transient count fetch errors
+      }
+    };
+    void loadOpenSupport();
+    const onUpdated = () => void loadOpenSupport();
+    window.addEventListener(SUPPORT_UPDATED_EVENT, onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener(SUPPORT_UPDATED_EVENT, onUpdated);
+    };
+  }, []);
 
   const pendingEmployers = companies.filter((c) => c.verificationStatus === 'pending').length;
   const pendingJobs = jobs.filter((j) => j.approvalStatus === 'pending').length;
@@ -115,6 +140,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
     { id: 'taxonomy', label: 'Sectors & Titles', icon: FolderTree },
     { id: 'users', label: 'User Management', icon: Users },
     { id: 'reports', label: 'Reported Jobs', icon: Flag, badgeCount: openReports },
+    {
+      id: 'support',
+      label: 'Support Inbox',
+      icon: Headphones,
+      badgeCount: openSupportCount,
+    },
     { id: 'advertising', label: 'Advertising', icon: Megaphone },
     { id: 'subscriptions', label: 'Subscriptions', icon: Layers },
     { id: 'payments', label: 'Payment Ledger', icon: CreditCard },
@@ -907,6 +938,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
       {activeTab === 'taxonomy' && <AdminTaxonomyManager />}
 
       {activeTab === 'advertising' && <AdminAdsManager />}
+
+      {activeTab === 'support' && <AdminSupportManager />}
 
       {activeTab === 'notifications' && <NotificationsPanel />}
     </DashboardShell>

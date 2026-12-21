@@ -6,6 +6,16 @@
     <title>JobConnect256 — Connecting Talent With Opportunity.</title>
     <meta name="application-name" content="JobConnect256" />
     <meta name="theme-color" content="#00182D" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('jobconnect_theme_v1') === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="JobConnect256 is Uganda's professional employment marketplace connecting job seekers, employers, recruitment agencies, and organizations."

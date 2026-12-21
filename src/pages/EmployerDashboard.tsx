@@ -8,6 +8,7 @@ import {
   Download,
   Eye,
   FileText,
+  Headphones,
   ImagePlus,
   LayoutDashboard,
   Mail,
@@ -26,6 +27,7 @@ import { DashboardNavItem, DashboardShell } from '../components/DashboardShell';
 import { CompanyLogo } from '../components/BrandMark';
 import { SearchableCombobox } from '../components/SearchableCombobox';
 import { NotificationsPanel } from '../components/NotificationsPanel';
+import { UserSupportPanel } from '../components/UserSupportPanel';
 import { validateImageUploadFile } from '../services/fileValidation';
 import { BRAND } from '../config/brand';
 
@@ -367,6 +369,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
       icon: Bell,
       badgeCount: unreadNotificationsCount,
     },
+    { id: 'support', label: 'Support', icon: Headphones },
     { id: 'company', label: 'Company Profile', icon: Building2 },
   ];
 
@@ -1019,6 +1022,8 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             </div>
           )}
         </div>
+      ) : activeTab === 'support' ? (
+        <UserSupportPanel />
       ) : activeTab === 'notifications' ? (
         <NotificationsPanel />
       ) : !activeCompany ? (

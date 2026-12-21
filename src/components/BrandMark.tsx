@@ -42,11 +42,11 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
 }) => (
   <span
     className={`font-display font-bold tracking-[-0.02em] leading-none ${
-      variant === 'light' ? 'text-white' : 'text-[#00182D]'
+      variant === 'light' ? 'text-white' : 'text-[#00182D] dark:text-white'
     } ${className}`}
   >
     {BRAND.prefix}
-    <span className={variant === 'light' ? 'text-[#00E879]' : 'text-[#08A66A]'}>
+    <span className={variant === 'light' ? 'text-[#00E879]' : 'text-[#08A66A] dark:text-[#00E879]'}>
       {BRAND.accentSuffix}
     </span>
   </span>

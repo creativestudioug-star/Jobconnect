@@ -383,3 +383,38 @@ export interface ChannelBannersSettings {
   telegram: SocialChannelBannerConfig;
   updatedAt?: string;
 }
+
+export type SupportTicketStatus = 'open' | 'answered' | 'closed';
+
+export interface SupportReply {
+  id: string;
+  ticketId: string;
+  senderRole: 'user' | 'admin';
+  senderName: string;
+  senderEmail?: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  ticketReference: string;
+  userId?: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  status: SupportTicketStatus;
+  replies: SupportReply[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSupportTicketInput {
+  userId?: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+}
+

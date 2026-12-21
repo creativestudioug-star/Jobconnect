@@ -63,6 +63,8 @@ export const SUPABASE_TABLES = {
   subscriptions: 'employer_subscriptions',
   invoices: 'billing_invoices',
   applicationEmailLogs: 'application_email_logs',
+  supportTickets: 'support_tickets',
+  supportTicketReplies: 'support_ticket_replies',
 } as const;
 
 export function requireSupabase(): SupabaseClient {
