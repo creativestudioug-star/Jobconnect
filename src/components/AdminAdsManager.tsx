@@ -597,7 +597,7 @@ export const AdminAdsManager: React.FC = () => {
       <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Megaphone className="w-5 h-5 text-[#08A66A]" />
+            <Megaphone className="w-5 h-5 text-[#047857]" />
             <h2 className="type-card-title text-lg text-[#102A43]">
               Timed Pop-Up Advertisement Management
             </h2>
@@ -613,7 +613,7 @@ export const AdminAdsManager: React.FC = () => {
         <button
           type="button"
           onClick={openCreateForm}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           Create Advertisement
@@ -628,7 +628,7 @@ export const AdminAdsManager: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h3 className="text-sm font-semibold text-[#102A43] flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#08A66A]" />
+              <Clock className="w-4 h-4 text-[#047857]" />
               Global Timed Pop-Up Intervals & Delivery Rules
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -643,7 +643,7 @@ export const AdminAdsManager: React.FC = () => {
               onChange={(e) =>
                 setAdSettings((prev) => ({ ...prev, adsEnabled: e.target.checked }))
               }
-              className="w-4 h-4 accent-[#08A66A] rounded"
+              className="w-4 h-4 accent-[#047857] rounded"
             />
             Enable Pop-Up Ads Globally
           </label>
@@ -669,7 +669,7 @@ export const AdminAdsManager: React.FC = () => {
                   initialDelaySeconds: Number(e.target.value) || 60,
                 }))
               }
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm tabular-nums focus:border-[#047857] focus:outline-none"
             />
             <p className="text-[11px] text-slate-500 mt-1">Default: 60s of active browsing</p>
           </div>
@@ -693,7 +693,7 @@ export const AdminAdsManager: React.FC = () => {
                   repeatIntervalSeconds: Number(e.target.value) || 180,
                 }))
               }
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm tabular-nums focus:border-[#047857] focus:outline-none"
             />
             <p className="text-[11px] text-slate-500 mt-1">Default: 180s (3 minutes)</p>
           </div>
@@ -737,7 +737,7 @@ export const AdminAdsManager: React.FC = () => {
                     whatsapp: { ...prev.whatsapp, enabled: e.target.checked },
                   }))
                 }
-                className="w-4 h-4 accent-[#08A66A] rounded"
+                className="w-4 h-4 accent-[#047857] rounded"
               />
               Enable WhatsApp Banner
             </label>
@@ -751,7 +751,7 @@ export const AdminAdsManager: React.FC = () => {
                     telegram: { ...prev.telegram, enabled: e.target.checked },
                   }))
                 }
-                className="w-4 h-4 accent-[#08A66A] rounded"
+                className="w-4 h-4 accent-[#047857] rounded"
               />
               Enable Telegram Banner
             </label>
@@ -779,7 +779,7 @@ export const AdminAdsManager: React.FC = () => {
                     whatsapp: { ...prev.whatsapp, heading: e.target.value },
                   }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div>
@@ -799,7 +799,7 @@ export const AdminAdsManager: React.FC = () => {
                     whatsapp: { ...prev.whatsapp, subheading: e.target.value },
                   }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div>
@@ -817,7 +817,7 @@ export const AdminAdsManager: React.FC = () => {
                   }))
                 }
                 placeholder="https://whatsapp.com/channel/..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
           </div>
@@ -842,7 +842,7 @@ export const AdminAdsManager: React.FC = () => {
                     telegram: { ...prev.telegram, heading: e.target.value },
                   }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div>
@@ -862,7 +862,7 @@ export const AdminAdsManager: React.FC = () => {
                     telegram: { ...prev.telegram, subheading: e.target.value },
                   }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div>
@@ -880,7 +880,7 @@ export const AdminAdsManager: React.FC = () => {
                   }))
                 }
                 placeholder="https://t.me/..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
           </div>
@@ -906,7 +906,7 @@ export const AdminAdsManager: React.FC = () => {
                     intervalJobs: Number(e.target.value) || 5,
                   }))
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#047857] focus:outline-none"
               />
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {[5, 8, 10].map((preset) => (
@@ -935,7 +935,7 @@ export const AdminAdsManager: React.FC = () => {
             <button
               type="submit"
               disabled={savingChannelSettings}
-              className="w-full px-4 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+              className="w-full px-4 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
             >
               {savingChannelSettings ? 'Saving...' : 'Save Channels'}
             </button>
@@ -978,10 +978,10 @@ export const AdminAdsManager: React.FC = () => {
 
         <div className="bg-white rounded-xl border border-slate-200 p-5">
           <p className="text-xs text-slate-500 flex items-center gap-1.5">
-            <BarChart3 className="w-3.5 h-3.5 text-[#08A66A]" />
+            <BarChart3 className="w-3.5 h-3.5 text-[#047857]" />
             Click-Through Rate
           </p>
-          <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
+          <p className="text-2xl font-semibold text-[#047857] tabular-nums mt-1">
             {analytics.overallCtr}
           </p>
         </div>
@@ -1005,7 +1005,7 @@ export const AdminAdsManager: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-lg bg-[#F4F7FA] border border-slate-200 p-3.5">
             <p className="text-xs font-semibold text-[#102A43] flex items-center gap-1.5">
-              <ImagePlus className="w-3.5 h-3.5 text-[#08A66A]" />
+              <ImagePlus className="w-3.5 h-3.5 text-[#047857]" />
               Image Pop-Ups
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
@@ -1013,7 +1013,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.imageStats.imp} imp</span>
-              <span className="font-semibold text-[#08A66A]">
+              <span className="font-semibold text-[#047857]">
                 {computeCtrPercent(analytics.imageStats.imp, analytics.imageStats.clk)} CTR
               </span>
             </div>
@@ -1021,7 +1021,7 @@ export const AdminAdsManager: React.FC = () => {
 
           <div className="rounded-lg bg-[#F4F7FA] border border-slate-200 p-3.5">
             <p className="text-xs font-semibold text-[#102A43] flex items-center gap-1.5">
-              <Film className="w-3.5 h-3.5 text-[#08A66A]" />
+              <Film className="w-3.5 h-3.5 text-[#047857]" />
               Video Pop-Ups
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
@@ -1029,7 +1029,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.videoStats.imp} imp</span>
-              <span className="font-semibold text-[#08A66A]">
+              <span className="font-semibold text-[#047857]">
                 {computeCtrPercent(analytics.videoStats.imp, analytics.videoStats.clk)} CTR
               </span>
             </div>
@@ -1045,7 +1045,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.desktop.imp} imp</span>
-              <span className="font-semibold text-[#08A66A]">{analytics.desktop.ctr} CTR</span>
+              <span className="font-semibold text-[#047857]">{analytics.desktop.ctr} CTR</span>
             </div>
           </div>
 
@@ -1059,7 +1059,7 @@ export const AdminAdsManager: React.FC = () => {
             </p>
             <div className="mt-2.5 flex items-baseline justify-between text-xs tabular-nums">
               <span className="text-slate-600">{analytics.mobile.imp} imp</span>
-              <span className="font-semibold text-[#08A66A]">{analytics.mobile.ctr} CTR</span>
+              <span className="font-semibold text-[#047857]">{analytics.mobile.ctr} CTR</span>
             </div>
           </div>
         </div>
@@ -1101,7 +1101,7 @@ export const AdminAdsManager: React.FC = () => {
                   <select
                     value={isPopupPlacement(placement) ? 'interstitial' : 'homepage_banner'}
                     onChange={(e) => setPlacement(e.target.value as AdPlacement)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
                   >
                     {AD_TYPE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -1119,7 +1119,7 @@ export const AdminAdsManager: React.FC = () => {
                     value={advertiserName}
                     onChange={(e) => setAdvertiserName(e.target.value)}
                     placeholder="e.g. Stanbic Bank Uganda"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1129,7 +1129,7 @@ export const AdminAdsManager: React.FC = () => {
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as AdStatus)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
                   >
                     <option value="active">Active (Live when within schedule)</option>
                     <option value="paused">Paused (Inactive)</option>
@@ -1148,7 +1148,7 @@ export const AdminAdsManager: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. 2027 Graduate Leadership Programme — Apply Today"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                 />
               </div>
 
@@ -1161,7 +1161,7 @@ export const AdminAdsManager: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Concise message shown inside the pop-up card..."
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                 />
               </div>
 
@@ -1175,7 +1175,7 @@ export const AdminAdsManager: React.FC = () => {
                     value={destinationUrl}
                     onChange={(e) => setDestinationUrl(e.target.value)}
                     placeholder="https://example.co.ug/careers"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1188,7 +1188,7 @@ export const AdminAdsManager: React.FC = () => {
                     onChange={(e) => setCtaLabel(e.target.value)}
                     maxLength={40}
                     placeholder="Learn More"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1201,7 +1201,7 @@ export const AdminAdsManager: React.FC = () => {
                   <select
                     value={priority}
                     onChange={(e) => setPriority(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
                   >
                     {AD_PRIORITY_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -1221,7 +1221,7 @@ export const AdminAdsManager: React.FC = () => {
                     max={300}
                     value={durationSeconds}
                     onChange={(e) => setDurationSeconds(Number(e.target.value) || 15)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#047857] focus:outline-none"
                   />
                 </div>
 
@@ -1235,7 +1235,7 @@ export const AdminAdsManager: React.FC = () => {
                     max={100}
                     value={maxImpressionsPerDay}
                     onChange={(e) => setMaxImpressionsPerDay(Number(e.target.value) || 1)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#047857] focus:outline-none"
                   />
                 </div>
 
@@ -1246,7 +1246,7 @@ export const AdminAdsManager: React.FC = () => {
                   <select
                     value={deviceTarget}
                     onChange={(e) => setDeviceTarget(e.target.value as AdDeviceTarget)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
                   >
                     <option value="both">Desktop & Mobile</option>
                     <option value="desktop">Desktop Only</option>
@@ -1266,7 +1266,7 @@ export const AdminAdsManager: React.FC = () => {
                       type="checkbox"
                       checked={targetPages.includes('all')}
                       onChange={() => toggleTargetPage('all')}
-                      className="w-4 h-4 accent-[#08A66A] rounded"
+                      className="w-4 h-4 accent-[#047857] rounded"
                     />
                     {AD_TARGET_PAGE_LABELS.all}
                   </label>
@@ -1283,7 +1283,7 @@ export const AdminAdsManager: React.FC = () => {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleTargetPage(pageKey)}
-                            className="w-4 h-4 accent-[#08A66A] rounded"
+                            className="w-4 h-4 accent-[#047857] rounded"
                           />
                           <span className="truncate">{AD_TARGET_PAGE_LABELS[pageKey]}</span>
                         </label>
@@ -1302,7 +1302,7 @@ export const AdminAdsManager: React.FC = () => {
                     type="datetime-local"
                     value={startsAt}
                     onChange={(e) => setStartsAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#047857] focus:outline-none"
                   />
                 </div>
 
@@ -1314,7 +1314,7 @@ export const AdminAdsManager: React.FC = () => {
                     type="datetime-local"
                     value={expiresAt}
                     onChange={(e) => setExpiresAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-[#047857] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1498,7 +1498,7 @@ export const AdminAdsManager: React.FC = () => {
                 <button
                   type="submit"
                   disabled={saving || uploadingMedia || uploadingPoster}
-                  className="px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+                  className="px-6 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
                 >
                   {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Publish Advertisement'}
                 </button>
@@ -1590,7 +1590,7 @@ export const AdminAdsManager: React.FC = () => {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search advertiser, headline, or description..."
-          className="flex-1 rounded-lg border border-slate-200 px-3.5 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+          className="flex-1 rounded-lg border border-slate-200 px-3.5 py-2 text-sm focus:border-[#047857] focus:outline-none"
         />
         <select
           value={typeFilter}
@@ -1647,7 +1647,7 @@ export const AdminAdsManager: React.FC = () => {
             <button
               type="button"
               onClick={openCreateForm}
-              className="px-4 py-2 rounded-lg bg-[#08A66A] text-white text-xs font-semibold"
+              className="px-4 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold"
             >
               + Create Advertisement
             </button>
@@ -1672,10 +1672,10 @@ export const AdminAdsManager: React.FC = () => {
                                   alt={ad.title}
                                   className="w-full h-full object-cover opacity-80"
                                 />
-                                <Film className="w-3.5 h-3.5 text-[#08A66A] absolute" />
+                                <Film className="w-3.5 h-3.5 text-[#047857] absolute" />
                               </>
                             ) : (
-                              <Film className="w-4 h-4 text-[#08A66A]" />
+                              <Film className="w-4 h-4 text-[#047857]" />
                             )}
                           </div>
                         ) : (
@@ -1696,7 +1696,7 @@ export const AdminAdsManager: React.FC = () => {
                       {expired ? (
                         <span className="text-xs font-semibold text-red-600 shrink-0">Expired</span>
                       ) : live ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A] shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] shrink-0">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Active
                         </span>
@@ -1722,7 +1722,7 @@ export const AdminAdsManager: React.FC = () => {
                       </div>
                       <div>
                         <p className="text-[10px] text-slate-500">CTR</p>
-                        <p className="font-semibold text-[#08A66A]">
+                        <p className="font-semibold text-[#047857]">
                           {computeCtrPercent(ad.impressionsCount, ad.clicksCount)}
                         </p>
                       </div>
@@ -1747,7 +1747,7 @@ export const AdminAdsManager: React.FC = () => {
                             type="button"
                             onClick={() => handleStatusChange(ad, 'active')}
                             title="Activate advertisement"
-                            className="p-2 rounded-md border border-slate-200 text-slate-600 hover:text-[#08A66A] hover:bg-[#EAF8F2] min-h-[38px] min-w-[38px] flex items-center justify-center"
+                            className="p-2 rounded-md border border-slate-200 text-slate-600 hover:text-[#047857] hover:bg-[#EAF8F2] min-h-[38px] min-w-[38px] flex items-center justify-center"
                           >
                             <PlayCircle className="w-4 h-4" />
                           </button>
@@ -1817,10 +1817,10 @@ export const AdminAdsManager: React.FC = () => {
                                       alt={ad.title}
                                       className="w-full h-full object-cover opacity-80"
                                     />
-                                    <Film className="w-3.5 h-3.5 text-[#08A66A] absolute" />
+                                    <Film className="w-3.5 h-3.5 text-[#047857] absolute" />
                                   </>
                                 ) : (
-                                  <Film className="w-4 h-4 text-[#08A66A]" />
+                                  <Film className="w-4 h-4 text-[#047857]" />
                                 )}
                               </div>
                             ) : (
@@ -1867,7 +1867,7 @@ export const AdminAdsManager: React.FC = () => {
                           <p className="font-semibold text-[#102A43]">
                             {ad.clicksCount.toLocaleString()} clicks
                           </p>
-                          <p className="text-[#08A66A] font-semibold">
+                          <p className="text-[#047857] font-semibold">
                             {computeCtrPercent(ad.impressionsCount, ad.clicksCount)}
                           </p>
                         </td>
@@ -1875,7 +1875,7 @@ export const AdminAdsManager: React.FC = () => {
                           {expired ? (
                             <span className="text-xs font-semibold text-red-600">Expired</span>
                           ) : live ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A]">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Active
                             </span>
@@ -1901,7 +1901,7 @@ export const AdminAdsManager: React.FC = () => {
                                 type="button"
                                 onClick={() => handleStatusChange(ad, 'active')}
                                 title="Activate advertisement"
-                                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#08A66A] hover:bg-[#EAF8F2]"
+                                className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#047857] hover:bg-[#EAF8F2]"
                               >
                                 <PlayCircle className="w-4 h-4" />
                               </button>

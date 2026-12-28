@@ -275,6 +275,7 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
           {/* Buffering / Loading Indicator */}
           {isLoading && (
             <div
+              role="status"
               className="absolute inset-0 flex items-center justify-center bg-[#00182D]/45 pointer-events-none"
               aria-label="Loading video"
             >

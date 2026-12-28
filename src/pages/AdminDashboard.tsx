@@ -195,13 +195,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
               <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
                 {companies.length}
               </p>
-              <p className="text-[11px] text-[#08A66A] mt-1">
+              <p className="text-[11px] text-[#047857] mt-1">
                 {companies.filter((c) => c.verificationStatus === 'verified').length} URSB verified
               </p>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-5">
               <p className="text-xs text-slate-500">Active Jobs</p>
-              <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#047857] tabular-nums mt-1">
                 {activeJobsCount}
               </p>
               <p className="text-[11px] text-amber-700 mt-1">{pendingJobs} awaiting approval</p>
@@ -220,7 +220,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
             <div className="lg:col-span-6 min-w-0 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-semibold text-[#102A43] flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-[#08A66A]" />
+                  <BarChart3 className="w-4 h-4 text-[#047857]" />
                   Vacancy Distribution by Uganda Region
                 </h2>
                 <span className="text-xs font-medium text-slate-500">Live Catalog</span>
@@ -265,7 +265,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Shortlist Conversion</p>
-                  <p className="text-xl font-semibold text-[#08A66A] tabular-nums">
+                  <p className="text-xl font-semibold text-[#047857] tabular-nums">
                     {applications.length > 0
                       ? `${Math.round(
                           (applications.filter(
@@ -316,7 +316,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                     <p className="text-xs text-slate-500 break-all">{comp.email}</p>
                   </div>
                   {comp.verificationStatus === 'verified' ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A] shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] shrink-0">
                       <ShieldCheck className="w-4 h-4" />
                       Verified
                     </span>
@@ -334,7 +334,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                     <button
                       type="button"
                       onClick={() => verifyEmployer(comp.id, 'verified')}
-                      className="px-3 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold min-h-[40px]"
+                      className="px-3 py-2 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-xs font-semibold min-h-[40px]"
                     >
                       Verify Employer
                     </button>
@@ -377,7 +377,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                     </td>
                     <td className="px-4 py-4">
                       {comp.verificationStatus === 'verified' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A]">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
                           <ShieldCheck className="w-4 h-4" />
                           Verified
                         </span>
@@ -392,7 +392,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                         <button
                           type="button"
                           onClick={() => verifyEmployer(comp.id, 'verified')}
-                          className="px-3 py-1.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold"
+                          className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-xs font-semibold"
                         >
                           Verify Employer
                         </button>
@@ -438,7 +438,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                     <span
                       className={`text-xs font-semibold capitalize shrink-0 ${
                         job.approvalStatus === 'approved'
-                          ? 'text-[#08A66A]'
+                          ? 'text-[#047857]'
                           : job.approvalStatus === 'pending'
                             ? 'text-amber-700'
                             : 'text-red-600'
@@ -453,7 +453,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                       <button
                         type="button"
                         onClick={() => approveJob(job.id, 'approved')}
-                        className="px-3 py-2 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[40px]"
+                        className="px-3 py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold min-h-[40px]"
                       >
                         Approve
                       </button>
@@ -503,7 +503,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                         <span
                           className={`text-xs font-semibold capitalize ${
                             job.approvalStatus === 'approved'
-                              ? 'text-[#08A66A]'
+                              ? 'text-[#047857]'
                               : job.approvalStatus === 'pending'
                                 ? 'text-amber-700'
                                 : 'text-red-600'
@@ -517,7 +517,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                           <button
                             type="button"
                             onClick={() => approveJob(job.id, 'approved')}
-                            className="px-3 py-1.5 rounded-lg bg-[#08A66A] text-white text-xs font-semibold"
+                            className="px-3 py-1.5 rounded-lg bg-[#047857] text-white text-xs font-semibold"
                           >
                             Approve
                           </button>
@@ -575,7 +575,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                     <span
                       className={`text-xs font-semibold capitalize shrink-0 ${
                         u.status === 'active'
-                          ? 'text-[#08A66A]'
+                          ? 'text-[#047857]'
                           : u.status === 'pending'
                             ? 'text-amber-700'
                             : 'text-red-600'
@@ -633,7 +633,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                         <span
                           className={`text-xs font-semibold capitalize ${
                             u.status === 'active'
-                              ? 'text-[#08A66A]'
+                              ? 'text-[#047857]'
                               : u.status === 'pending'
                                 ? 'text-amber-700'
                                 : 'text-red-600'
@@ -712,7 +712,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                       </button>
                     </>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A] capitalize">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] capitalize">
                       <CheckCircle2 className="w-4 h-4" />
                       {rep.status}
                     </span>
@@ -738,7 +738,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-semibold text-sm text-[#102A43]">{sub.companyName}</p>
-                    <p className="text-xs text-[#08A66A] font-semibold">{sub.plan} Plan</p>
+                    <p className="text-xs text-[#047857] font-semibold">{sub.plan} Plan</p>
                   </div>
                   <span className="font-mono text-xs font-semibold text-[#102A43] tabular-nums">
                     {formatUgx(sub.monthlyFeeUgx)}
@@ -781,7 +781,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                 {subscriptions.map((sub) => (
                   <tr key={sub.id}>
                     <td className="px-6 py-4 font-semibold text-[#102A43]">{sub.companyName}</td>
-                    <td className="px-4 py-4 font-semibold text-[#08A66A]">{sub.plan}</td>
+                    <td className="px-4 py-4 font-semibold text-[#047857]">{sub.plan}</td>
                     <td className="px-4 py-4 font-mono text-xs tabular-nums">
                       {formatUgx(sub.monthlyFeeUgx)}
                     </td>
@@ -844,7 +844,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                     <span
                       className={`text-xs font-semibold ${
                         inv.status === 'paid'
-                          ? 'text-[#08A66A]'
+                          ? 'text-[#047857]'
                           : inv.status === 'pending_verification'
                             ? 'text-amber-700'
                             : 'text-red-600'
@@ -862,7 +862,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                   <button
                     type="button"
                     onClick={() => markInvoicePaid(inv.id)}
-                    className="w-full py-2 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[40px]"
+                    className="w-full py-2 rounded-lg bg-[#047857] text-white text-xs font-semibold min-h-[40px]"
                   >
                     Confirm Receipt
                   </button>
@@ -901,7 +901,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                       <span
                         className={`text-xs font-semibold ${
                           inv.status === 'paid'
-                            ? 'text-[#08A66A]'
+                            ? 'text-[#047857]'
                             : inv.status === 'pending_verification'
                               ? 'text-amber-700'
                               : 'text-red-600'
@@ -919,7 +919,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                         <button
                           type="button"
                           onClick={() => markInvoicePaid(inv.id)}
-                          className="px-3 py-1.5 rounded-lg bg-[#08A66A] text-white text-xs font-semibold"
+                          className="px-3 py-1.5 rounded-lg bg-[#047857] text-white text-xs font-semibold"
                         >
                           Confirm Receipt
                         </button>

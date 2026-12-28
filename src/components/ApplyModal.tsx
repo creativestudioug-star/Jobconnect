@@ -69,6 +69,15 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
     currentUser?.phone,
   ]);
 
+  useEffect(() => {
+    if (!job) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [job, submitting, onClose]);
+
   if (!job) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -133,11 +142,14 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
       role="dialog"
       aria-modal="true"
       aria-labelledby="apply-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose();
+      }}
     >
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90dvh] overflow-y-auto">
         <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
           <div className="min-w-0">
-            <p className="type-eyebrow text-[#08A66A]">Submit Application</p>
+            <p className="type-eyebrow text-[#047857]">Submit Application</p>
             <h2
               id="apply-modal-title"
               className="type-card-title text-lg text-[#00182D] mt-1 break-words"
@@ -160,7 +172,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
 
         {!currentUser ? (
           <div className="p-7 text-center space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-[#EAF8F2] text-[#08A66A] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-[#EAF8F2] text-[#047857] flex items-center justify-center mx-auto">
               <Lock className="w-6 h-6" />
             </div>
             <h3 className="font-display text-lg font-semibold text-[#00182D]">
@@ -187,7 +199,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
                   onClose();
                   navigate('/register/seeker');
                 }}
-                className="px-5 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-sm font-semibold min-h-[44px]"
+                className="px-5 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-sm font-semibold min-h-[44px]"
               >
                 Create Seeker Account
               </button>
@@ -212,7 +224,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
           </div>
         ) : submittedApp ? (
           <div className="p-6 sm:p-7 text-center space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-[#EAF8F2] text-[#08A66A] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-[#EAF8F2] text-[#047857] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
@@ -242,7 +254,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
                   onClose();
                   navigate('/applications');
                 }}
-                className="px-5 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-sm font-semibold min-h-[44px]"
+                className="px-5 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-sm font-semibold min-h-[44px]"
               >
                 View My Applications
               </button>
@@ -257,7 +269,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
           </div>
         ) : existingApplication ? (
           <div className="p-6 sm:p-7 text-center space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-[#EAF8F2] text-[#08A66A] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-[#EAF8F2] text-[#047857] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <h3 className="font-display text-lg font-semibold text-[#00182D]">
@@ -309,7 +321,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
                     if (error) setError('');
                   }}
                   placeholder="Enter your full name"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#08A66A] focus:outline-none min-h-[44px]"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#047857] focus:outline-none min-h-[44px]"
                 />
               </div>
 
@@ -327,7 +339,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
                     if (error) setError('');
                   }}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#08A66A] focus:outline-none min-h-[44px]"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#047857] focus:outline-none min-h-[44px]"
                 />
               </div>
 
@@ -345,7 +357,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
                     if (error) setError('');
                   }}
                   placeholder="+256 700 000000"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#08A66A] focus:outline-none min-h-[44px]"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#047857] focus:outline-none min-h-[44px]"
                 />
               </div>
             </div>
@@ -356,7 +368,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
               </label>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC]">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-[#EAF8F2] text-[#08A66A] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#EAF8F2] text-[#047857] flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -398,7 +410,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
                   if (error) setError('');
                 }}
                 placeholder="Write a brief note introducing yourself and highlighting relevant experience..."
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#102A43] focus:border-[#047857] focus:outline-none"
               />
             </div>
 
@@ -420,7 +432,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({ job, company, onClose })
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
               >
                 {submitting ? 'Submitting Application...' : 'Submit Application'}
               </button>

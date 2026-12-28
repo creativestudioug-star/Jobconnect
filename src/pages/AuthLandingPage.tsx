@@ -34,6 +34,12 @@ export const AuthLandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F7F9F8] text-[#00182D] flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#00182D] focus:text-[#00E879] focus:text-sm focus:font-semibold"
+      >
+        Skip to main content
+      </a>
       {/* Minimal SaaS Header */}
       <header className="bg-white/90 backdrop-blur-xs border-b border-slate-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -74,7 +80,11 @@ export const AuthLandingPage: React.FC = () => {
       </header>
 
       {/* Main Centered SaaS Role Selection */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 focus:outline-none"
+      >
         <div className="w-full max-w-4xl space-y-7 sm:space-y-8">
           <div className="text-center max-w-xl mx-auto">
             <p className="type-eyebrow text-[#047857]">
@@ -94,14 +104,13 @@ export const AuthLandingPage: React.FC = () => {
           {/* Two Compact Selectable Panels */}
           <div
             className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
-            role="radiogroup"
+            role="group"
             aria-label="Choose account type"
           >
             {/* Panel 1: Job Seeker */}
             <button
               type="button"
-              role="radio"
-              aria-checked={selectedRole === 'job_seeker'}
+              aria-pressed={selectedRole === 'job_seeker'}
               onClick={() => handleSelectRole('job_seeker')}
               className={`group text-left bg-[#E8FBF2] rounded-xl p-4 sm:p-5 transition-all duration-150 border ${
                 selectedRole === 'job_seeker'
@@ -146,8 +155,7 @@ export const AuthLandingPage: React.FC = () => {
             {/* Panel 2: Employer */}
             <button
               type="button"
-              role="radio"
-              aria-checked={selectedRole === 'employer'}
+              aria-pressed={selectedRole === 'employer'}
               onClick={() => handleSelectRole('employer')}
               className={`group text-left bg-[#00182D] text-white rounded-xl p-4 sm:p-5 transition-all duration-150 border ${
                 selectedRole === 'employer'

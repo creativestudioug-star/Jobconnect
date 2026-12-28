@@ -231,7 +231,7 @@ export const JobCategoryDropdown: React.FC<JobCategoryDropdownProps> = ({
 
       {/* Selected Category Chips */}
       {selected.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Selected categories">
+        <div role="group" className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Selected categories">
           {selected.map((cat) => (
             <span
               key={cat}

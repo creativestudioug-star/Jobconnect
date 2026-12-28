@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, X } from 'lucide-react';
 import { CAREER_ARTICLES } from '../data/constants';
 import { CareerArticle } from '../types/database';
@@ -10,6 +10,15 @@ export const CareerAdvicePage: React.FC = () => {
   const { navigate } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeArticle, setActiveArticle] = useState<CareerArticle | null>(null);
+
+  useEffect(() => {
+    if (!activeArticle) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveArticle(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeArticle]);
 
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(CAREER_ARTICLES.map((a) => a.category)))],
@@ -157,6 +166,10 @@ export const CareerAdvicePage: React.FC = () => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#00182D]/70 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="article-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveArticle(null);
+          }}
         >
           <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
             <div className="sticky top-0 bg-white/95 backdrop-blur-xs px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -165,13 +178,13 @@ export const CareerAdvicePage: React.FC = () => {
                 type="button"
                 onClick={() => setActiveArticle(null)}
                 aria-label="Close article"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-[#00182D] hover:bg-[#EAF0F4]"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-[#00182D] hover:bg-[#EAF0F4]"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="p-6 sm:p-8 space-y-5">
-              <h2 className="type-page-title text-[#00182D]">
+              <h2 id="article-modal-title" className="type-page-title text-[#00182D]">
                 {activeArticle.title}
               </h2>
               <p className="text-xs text-slate-500">

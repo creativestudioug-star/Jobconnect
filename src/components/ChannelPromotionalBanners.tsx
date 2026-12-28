@@ -138,7 +138,7 @@ export const ChannelPromotionalBanners: React.FC<ChannelPromotionalBannersProps>
   }
 
   return (
-    <div
+    <section
       className={`space-y-3.5 ${className}`.trim()}
       aria-label="JobConnect256 Social Media Update Channels"
     >
@@ -156,6 +156,6 @@ export const ChannelPromotionalBanners: React.FC<ChannelPromotionalBannersProps>
           previewMode={previewMode}
         />
       )}
-    </div>
+    </section>
   );
 };

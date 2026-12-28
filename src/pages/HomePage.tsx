@@ -309,6 +309,7 @@ export const HomePage: React.FC = () => {
               <BannerAdSlot />
               {dataLoading && jobs.length === 0 ? (
                 <div
+                  role="status"
                   className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
                   aria-busy="true"
                   aria-label="Loading vacancies"

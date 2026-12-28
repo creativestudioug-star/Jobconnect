@@ -46,7 +46,7 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
     } ${className}`}
   >
     {BRAND.prefix}
-    <span className={variant === 'light' ? 'text-[#00E879]' : 'text-[#08A66A] dark:text-[#00E879]'}>
+    <span className={variant === 'light' ? 'text-[#00E879]' : 'text-[#047857] dark:text-[#00E879]'}>
       {BRAND.accentSuffix}
     </span>
   </span>
@@ -104,6 +104,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
       return (
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#FFCB05] text-[#00182D] font-bold tracking-tight border border-[#E5B700]`}
+          role="img"
           aria-label={name}
         >
           MTN
@@ -113,6 +114,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
       return (
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#0033A1] text-white font-bold tracking-tight`}
+          role="img"
           aria-label={name}
         >
           SB
@@ -122,6 +124,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
       return (
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#F97316] text-white font-bold tracking-tight`}
+          role="img"
           aria-label={name}
         >
           SB+
@@ -131,6 +134,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
       return (
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#006837] text-white font-bold tracking-tight`}
+          role="img"
           aria-label={name}
         >
           CB
@@ -139,7 +143,8 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     case 'tugende':
       return (
         <div
-          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#08A66A] text-white font-bold tracking-tight`}
+          className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#047857] text-white font-bold tracking-tight`}
+          role="img"
           aria-label={name}
         >
           TG
@@ -149,6 +154,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
       return (
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center bg-white border border-slate-200 text-[#EE3124] font-bold tracking-tight`}
+          role="img"
           aria-label={name}
         >
           TE
@@ -158,6 +164,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
       return (
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#00182D] text-[#00E879] font-bold tracking-tight`}
+          role="img"
           aria-label={name}
         >
           EN
@@ -167,6 +174,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
       return (
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center bg-[#0D9488] text-white font-bold tracking-tight`}
+          role="img"
           aria-label={name}
         >
           CP
@@ -177,6 +185,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
         <div
           className={`${sizeClass} shrink-0 flex items-center justify-center text-white font-semibold tracking-tight`}
           style={{ backgroundColor: brandColor }}
+          role="img"
           aria-label={name}
         >
           {initials}

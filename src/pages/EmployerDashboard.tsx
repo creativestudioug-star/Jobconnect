@@ -569,7 +569,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             <span
               className={`text-xs font-semibold shrink-0 ${
                 activeCompany.verificationStatus === 'verified'
-                  ? 'text-[#08A66A]'
+                  ? 'text-[#047857]'
                   : activeCompany.verificationStatus === 'rejected'
                     ? 'text-red-600'
                     : 'text-amber-700'
@@ -718,7 +718,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           <button
             type="submit"
             disabled={savingCompany}
-            className="px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold"
+            className="px-6 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold"
           >
             {savingCompany
               ? 'Saving...'
@@ -748,7 +748,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
               <h2 className="type-section-title text-xl text-[#102A43] flex items-center gap-2">
-                <Mail className="w-5 h-5 text-[#08A66A]" />
+                <Mail className="w-5 h-5 text-[#047857]" />
                 Application Email & Delivery Settings
               </h2>
               <p className="text-xs text-slate-500 mt-1">
@@ -758,7 +758,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             {activeCompany.applicationEmailVerified &&
             (activeCompany.applicationEmail || activeCompany.email).toLowerCase() ===
               appEmailInput.trim().toLowerCase() ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#08A66A] bg-[#EAF8F2] px-2.5 py-1 rounded-md shrink-0">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] bg-[#EAF8F2] px-2.5 py-1 rounded-md shrink-0">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Verified Email
               </span>
@@ -820,7 +820,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                   type="button"
                   disabled={confirmingVerifyCode}
                   onClick={() => void handleConfirmEmailVerification()}
-                  className="px-4 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-xs font-semibold min-h-[44px]"
+                  className="px-4 py-2 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-xs font-semibold min-h-[44px]"
                 >
                   {confirmingVerifyCode ? 'Verifying...' : 'Confirm Code'}
                 </button>
@@ -854,7 +854,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     key={opt.id}
                     className={`cursor-pointer p-3.5 rounded-xl border text-left transition-colors ${
                       selected
-                        ? 'border-[#08A66A] bg-[#EAF8F2]/50'
+                        ? 'border-[#047857] bg-[#EAF8F2]/50'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
@@ -864,7 +864,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         name="application-delivery-mode"
                         checked={selected}
                         onChange={() => setDeliveryMode(opt.id)}
-                        className="accent-[#08A66A]"
+                        className="accent-[#047857]"
                       />
                       <span className="text-xs font-semibold text-[#102A43]">{opt.title}</span>
                     </div>
@@ -913,7 +913,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
         <button
           type="button"
           onClick={() => setActiveTab('post-job')}
-          className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-[11px] sm:text-sm font-semibold whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[38px]"
+          className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-[11px] sm:text-sm font-semibold whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[38px]"
         >
           + Post Job
         </button>
@@ -935,7 +935,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
             <button
               type="button"
               onClick={() => navigate('/jobs')}
-              className="px-4 py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold shrink-0 min-h-[40px]"
+              className="px-4 py-2 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-xs font-semibold shrink-0 min-h-[40px]"
             >
               Browse Jobs
             </button>
@@ -974,7 +974,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         <span
                           className={`px-2.5 py-0.5 rounded-md text-xs font-semibold capitalize ${
                             app.status === 'shortlisted' || app.status === 'interview'
-                              ? 'bg-[#EAF8F2] text-[#08A66A]'
+                              ? 'bg-[#EAF8F2] text-[#047857]'
                               : app.status === 'rejected'
                                 ? 'bg-red-50 text-red-700'
                                 : app.status === 'under_review'
@@ -1056,7 +1056,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         {activeCompany.name}
                       </h2>
                       {activeCompany.verificationStatus === 'verified' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#08A66A]">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857]">
                           <ShieldCheck className="w-4 h-4" />
                           URSB Verified
                         </span>
@@ -1101,7 +1101,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
                 <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <p className="text-xs text-slate-500">Shortlisted Candidates</p>
-                  <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
+                  <p className="text-2xl font-semibold text-[#047857] tabular-nums mt-1">
                     {stats.shortlisted}
                   </p>
                 </div>
@@ -1125,7 +1125,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                   <button
                     type="button"
                     onClick={() => setActiveTab('vacancies')}
-                    className="text-xs font-semibold text-[#08A66A] hover:underline"
+                    className="text-xs font-semibold text-[#047857] hover:underline"
                   >
                     View Vacancy Breakdown →
                   </button>
@@ -1133,7 +1133,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="rounded-lg bg-[#F8FAFC] border border-slate-200/80 p-4">
                     <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                      <Eye className="w-3.5 h-3.5 text-[#08A66A]" />
+                      <Eye className="w-3.5 h-3.5 text-[#047857]" />
                       <span>Total Views Across All Jobs</span>
                     </div>
                     <p className="text-xl font-semibold text-[#102A43] tabular-nums mt-1.5">
@@ -1191,7 +1191,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     {
                       label: 'Shortlisted & Interview',
                       count: stats.shortlisted,
-                      color: 'bg-[#08A66A]',
+                      color: 'bg-[#047857]',
                     },
                     {
                       label: 'Declined',
@@ -1225,7 +1225,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     <button
                       type="button"
                       onClick={() => setActiveTab('applicants')}
-                      className="text-xs font-semibold text-[#08A66A] hover:underline"
+                      className="text-xs font-semibold text-[#047857] hover:underline"
                     >
                       Review All →
                     </button>
@@ -1339,7 +1339,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         setIsCustomTitle((prev) => !prev);
                         setPostError('');
                       }}
-                      className="text-xs font-semibold text-[#08A66A] hover:underline"
+                      className="text-xs font-semibold text-[#047857] hover:underline"
                     >
                       {isCustomTitle ? 'Choose from standard job titles' : '+ Enter custom job title'}
                     </button>
@@ -1355,7 +1355,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                         setPostError('');
                       }}
                       placeholder="Enter custom role title (e.g. Regional Mobile Money Lead)"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm min-h-[44px] focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm min-h-[44px] focus:border-[#047857] focus:outline-none"
                     />
                   ) : (
                     <SearchableCombobox
@@ -1534,7 +1534,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 <button
                   type="submit"
                   disabled={postingJob}
-                  className="px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold"
+                  className="px-6 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold"
                 >
                   {postingJob ? 'Publishing...' : 'Publish Vacancy'}
                 </button>
@@ -1548,7 +1548,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-white rounded-xl border border-slate-200 p-4">
                   <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                    <Eye className="w-3.5 h-3.5 text-[#08A66A]" />
+                    <Eye className="w-3.5 h-3.5 text-[#047857]" />
                     <span>Total Views Across All Jobs</span>
                   </div>
                   <p className="text-2xl font-semibold text-[#102A43] tabular-nums mt-1">
@@ -1593,7 +1593,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                   <button
                     type="button"
                     onClick={() => setActiveTab('post-job')}
-                    className="text-xs font-semibold text-[#08A66A] hover:underline shrink-0"
+                    className="text-xs font-semibold text-[#047857] hover:underline shrink-0"
                   >
                     + Post Another Job
                   </button>
@@ -1605,7 +1605,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     <button
                       type="button"
                       onClick={() => setActiveTab('post-job')}
-                      className="px-5 py-2.5 rounded-lg bg-[#08A66A] text-white text-xs font-semibold min-h-[44px]"
+                      className="px-5 py-2.5 rounded-lg bg-[#047857] text-white text-xs font-semibold min-h-[44px]"
                     >
                       Post Your First Job
                     </button>
@@ -1633,7 +1633,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                               <span
                                 className={`text-xs font-semibold capitalize shrink-0 ${
                                   job.approvalStatus === 'approved'
-                                    ? 'text-[#08A66A]'
+                                    ? 'text-[#047857]'
                                     : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
                                       ? 'text-amber-700'
                                       : 'text-slate-600'
@@ -1657,7 +1657,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                   setApplicantFilterJob(job.id);
                                   setActiveTab('applicants');
                                 }}
-                                className="font-semibold text-[#08A66A] hover:underline"
+                                className="font-semibold text-[#047857] hover:underline"
                               >
                                 {appCount} {appCount === 1 ? 'Applicant' : 'Applicants'}
                               </button>
@@ -1692,7 +1692,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                         : 'pending'
                                     )
                                   }
-                                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2] min-h-[40px]"
+                                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#047857] hover:bg-[#EAF8F2] min-h-[40px]"
                                 >
                                   <PlayCircle className="w-3.5 h-3.5" />
                                   Reopen
@@ -1758,7 +1758,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                       setApplicantFilterJob(job.id);
                                       setActiveTab('applicants');
                                     }}
-                                    className="text-[#08A66A] hover:underline"
+                                    className="text-[#047857] hover:underline"
                                   >
                                     {appCount}
                                   </button>
@@ -1767,7 +1767,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                   <span
                                     className={`inline-flex items-center gap-1 text-xs font-semibold capitalize ${
                                       job.approvalStatus === 'approved'
-                                        ? 'text-[#08A66A]'
+                                        ? 'text-[#047857]'
                                         : job.approvalStatus === 'paused' || job.approvalStatus === 'pending'
                                           ? 'text-amber-700'
                                           : 'text-slate-600'
@@ -1805,7 +1805,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                             : 'pending'
                                         )
                                       }
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-[#08A66A] hover:bg-[#EAF8F2]"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-[#047857] hover:bg-[#EAF8F2]"
                                     >
                                       <PlayCircle className="w-3.5 h-3.5" />
                                       Reopen
@@ -1857,7 +1857,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                 </div>
                 <div className="bg-white rounded-xl border border-slate-200 p-4">
                   <p className="text-xs text-slate-500">Shortlisted</p>
-                  <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
+                  <p className="text-2xl font-semibold text-[#047857] tabular-nums mt-1">
                     {stats.shortlisted}
                   </p>
                 </div>
@@ -1867,7 +1867,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
               <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 text-xs">
                   <div className="flex flex-wrap items-center gap-2 text-slate-600 min-w-0">
-                    <Mail className="w-4 h-4 text-[#08A66A] shrink-0" />
+                    <Mail className="w-4 h-4 text-[#047857] shrink-0" />
                     <span>
                       Receiving email:{' '}
                       <strong className="text-[#102A43] break-all">
@@ -1876,7 +1876,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     </span>
                     <span
                       className={`font-semibold ${
-                        activeCompany.applicationEmailVerified ? 'text-[#08A66A]' : 'text-amber-700'
+                        activeCompany.applicationEmailVerified ? 'text-[#047857]' : 'text-amber-700'
                       }`}
                     >
                       ·{' '}
@@ -1891,7 +1891,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                   <button
                     type="button"
                     onClick={() => setActiveTab('company')}
-                    className="text-xs font-semibold text-[#08A66A] hover:underline self-start sm:self-auto shrink-0"
+                    className="text-xs font-semibold text-[#047857] hover:underline self-start sm:self-auto shrink-0"
                   >
                     Email Delivery Settings →
                   </button>
@@ -1951,7 +1951,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                           onClick={() => handleSelectApplicant(app)}
                           className={`bg-white rounded-xl border p-4 sm:p-5 cursor-pointer transition-all ${
                             isSelected
-                              ? 'border-[#08A66A] ring-1 ring-[#08A66A]'
+                              ? 'border-[#047857] ring-1 ring-[#047857]'
                               : 'border-slate-200 hover:border-slate-300'
                           }`}
                         >
@@ -1983,7 +1983,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                 <span
                                   className={`font-medium ${
                                     app.emailDeliveryStatus === 'sent'
-                                      ? 'text-[#08A66A]'
+                                      ? 'text-[#047857]'
                                       : app.emailDeliveryStatus === 'failed'
                                         ? 'text-red-600'
                                         : app.emailDeliveryStatus === 'skipped'
@@ -2007,7 +2007,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                       e.stopPropagation();
                                       void handleRetryEmail(app.id);
                                     }}
-                                    className="inline-flex items-center gap-1 text-[#102A43] font-semibold hover:text-[#08A66A] underline disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 text-[#102A43] font-semibold hover:text-[#047857] underline disabled:opacity-50"
                                   >
                                     <RefreshCw
                                       className={`w-3 h-3 ${
@@ -2022,7 +2022,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                             <span
                               className={`px-2.5 py-1 rounded-md text-xs font-semibold capitalize shrink-0 ${
                                 app.status === 'shortlisted' || app.status === 'interview'
-                                  ? 'bg-[#EAF8F2] text-[#08A66A]'
+                                  ? 'bg-[#EAF8F2] text-[#047857]'
                                   : app.status === 'rejected'
                                     ? 'bg-red-50 text-red-700'
                                     : app.status === 'under_review'
@@ -2043,7 +2043,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                 e.stopPropagation();
                                 void downloadApplicantCv(app);
                               }}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102A43] hover:text-[#08A66A] min-h-[36px]"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102A43] hover:text-[#047857] min-h-[36px]"
                             >
                               <Download className="w-3.5 h-3.5 shrink-0" />
                               <span className="truncate max-w-[200px]">
@@ -2072,7 +2072,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                                     e.stopPropagation();
                                     void updateApplicationStatus(app.id, 'shortlisted');
                                   }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EAF8F2] text-[#08A66A] hover:bg-[#08A66A] hover:text-white text-xs font-semibold transition-colors min-h-[36px]"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EAF8F2] text-[#047857] hover:bg-[#047857] hover:text-white text-xs font-semibold transition-colors min-h-[36px]"
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   Shortlist
@@ -2116,7 +2116,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                     <div className="space-y-4">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <p className="type-eyebrow text-[#08A66A]">Candidate Profile</p>
+                          <p className="type-eyebrow text-[#047857]">Candidate Profile</p>
                           {selectedApplicant.applicationReference && (
                             <span className="font-mono text-[11px] text-slate-500">
                               {selectedApplicant.applicationReference}
@@ -2138,7 +2138,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
                       <div className="p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <FileText className="w-4 h-4 text-[#08A66A] shrink-0" />
+                          <FileText className="w-4 h-4 text-[#047857] shrink-0" />
                           <span className="text-xs font-medium text-[#102A43] truncate">
                             {selectedApplicant.cvFileName}
                           </span>
@@ -2217,7 +2217,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
                             onClick={() =>
                               void updateApplicationStatus(selectedApplicant.id, 'shortlisted')
                             }
-                            className="flex-1 min-w-[115px] py-2.5 px-3 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-xs font-semibold min-h-[44px]"
+                            className="flex-1 min-w-[115px] py-2.5 px-3 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-xs font-semibold min-h-[44px]"
                           >
                             Shortlist
                           </button>

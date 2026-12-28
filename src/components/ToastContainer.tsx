@@ -61,9 +61,10 @@ export const ToastContainer: React.FC = () => {
     : 'top-[calc(env(safe-area-inset-top,0px)+0.75rem)] md:top-5';
 
   return (
-    <div
+    <section
       className={`fixed inset-x-0 md:left-auto md:right-5 ${topPositionClass} z-[70] flex flex-col gap-2 px-3 sm:px-4 md:px-0 w-full md:w-[380px] md:max-w-[calc(100vw-2.5rem)] pointer-events-none`}
       aria-live="polite"
+      aria-relevant="additions text"
       aria-label="Application notifications"
       data-toast-region="top"
     >
@@ -104,14 +105,14 @@ export const ToastContainer: React.FC = () => {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-slate-400 hover:text-[#00182D] hover:bg-slate-100 p-1.5 -m-1 rounded-lg transition-colors shrink-0"
+                className="text-slate-500 hover:text-[#00182D] hover:bg-slate-100 p-1.5 -m-1 rounded-lg transition-colors shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </motion.div>
           );
         })}
       </AnimatePresence>
-    </div>
+    </section>
   );
 };

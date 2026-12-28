@@ -257,8 +257,16 @@ const AppRouter: React.FC = () => {
   return (
     <>
       <div className="min-h-dvh flex flex-col bg-[#F3F6F8] pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0 overflow-x-clip">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#00182D] focus:text-[#00E879] focus:text-sm focus:font-semibold"
+        >
+          Skip to main content
+        </a>
         <Navbar />
-        <main className="flex-1 min-w-0">{resolvedPublicPage}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
+          {resolvedPublicPage}
+        </main>
         <Footer />
       </div>
       <MobileBottomNav />

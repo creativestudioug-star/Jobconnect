@@ -182,9 +182,15 @@ export const ContactUsPage: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Samuel Mugisha"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D] focus:outline-none"
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D]"
                     />
-                    {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name}</p>}
+                    {errors.name && (
+                      <p id="contact-name-error" role="alert" className="text-xs text-red-600 mt-1">
+                        {errors.name}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -200,9 +206,15 @@ export const ContactUsPage: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.co.ug"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D] focus:outline-none"
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D]"
                     />
-                    {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
+                    {errors.email && (
+                      <p id="contact-email-error" role="alert" className="text-xs text-red-600 mt-1">
+                        {errors.email}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -217,7 +229,7 @@ export const ContactUsPage: React.FC = () => {
                     id="contact-topic"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] bg-white focus:border-[#00182D] focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] bg-white focus:border-[#00182D]"
                   >
                     <option value="Job Seeker Support">Job Seeker Support</option>
                     <option value="Employer Verification & Hiring Plans">
@@ -243,9 +255,15 @@ export const ContactUsPage: React.FC = () => {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="How can our team assist you?"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D] focus:outline-none"
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D]"
                   />
-                  {errors.message && <p className="text-xs text-red-600 mt-1">{errors.message}</p>}
+                  {errors.message && (
+                    <p id="contact-message-error" role="alert" className="text-xs text-red-600 mt-1">
+                      {errors.message}
+                    </p>
+                  )}
                 </div>
 
                 <button

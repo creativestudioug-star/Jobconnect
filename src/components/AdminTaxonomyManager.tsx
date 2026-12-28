@@ -299,7 +299,7 @@ export const AdminTaxonomyManager: React.FC = () => {
           <p className="text-xl sm:text-2xl font-semibold text-[#102A43] tabular-nums mt-0.5">
             {sectors.length}
           </p>
-          <p className="text-[11px] text-[#08A66A] mt-0.5 tabular-nums">
+          <p className="text-[11px] text-[#047857] mt-0.5 tabular-nums">
             {sectors.filter((s) => s.isActive).length} active
           </p>
         </div>
@@ -330,7 +330,7 @@ export const AdminTaxonomyManager: React.FC = () => {
           <div className="px-4 py-3.5 border-b border-slate-200 bg-[#F4F7FA]/70">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[#102A43] flex items-center gap-2">
-                <FolderTree className="w-4 h-4 text-[#08A66A]" />
+                <FolderTree className="w-4 h-4 text-[#047857]" />
                 1. Employment Sectors
               </h2>
               <span className="text-xs font-mono text-slate-500 tabular-nums">
@@ -345,12 +345,12 @@ export const AdminTaxonomyManager: React.FC = () => {
                 onChange={(e) => setNewSectorName(e.target.value)}
                 placeholder="New sector name..."
                 disabled={taxonomyMigrationPending}
-                className="flex-1 min-w-0 h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#102A43] focus:border-[#08A66A] focus:outline-none"
+                className="flex-1 min-w-0 h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#102A43] focus:border-[#047857] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={submitting === 'sector' || !newSectorName.trim() || taxonomyMigrationPending}
-                className="h-9 px-3 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="h-9 px-3 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -420,7 +420,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                             onChange={(e) =>
                               setEditingSector({ ...editingSector, isActive: e.target.checked })
                             }
-                            className="accent-[#08A66A]"
+                            className="accent-[#047857]"
                           />
                           Active
                         </label>
@@ -435,7 +435,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-2.5 py-1 rounded bg-[#08A66A] text-white text-xs font-semibold inline-flex items-center gap-1"
+                          className="px-2.5 py-1 rounded bg-[#047857] text-white text-xs font-semibold inline-flex items-center gap-1"
                         >
                           <Check className="w-3 h-3" />
                           Save
@@ -449,7 +449,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                   <div
                     key={sec.id}
                     className={`p-3 transition-colors ${
-                      isSelected ? 'bg-[#EAF8F2]/80 border-l-2 border-l-[#08A66A]' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EAF8F2]/80 border-l-2 border-l-[#047857]' : 'hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -523,7 +523,7 @@ export const AdminTaxonomyManager: React.FC = () => {
           <div className="px-4 py-3.5 border-b border-slate-200 bg-[#F4F7FA]/70">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[#102A43] flex items-center gap-2 truncate">
-                <Layers className="w-4 h-4 text-[#08A66A] shrink-0" />
+                <Layers className="w-4 h-4 text-[#047857] shrink-0" />
                 <span className="truncate">
                   2. {selectedSector ? selectedSector.name : 'Subcategories'}
                 </span>
@@ -540,14 +540,14 @@ export const AdminTaxonomyManager: React.FC = () => {
                 onChange={(e) => setNewSubName(e.target.value)}
                 placeholder="New subcategory name..."
                 disabled={!selectedSectorId || taxonomyMigrationPending}
-                className="flex-1 min-w-0 h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#102A43] disabled:bg-slate-100 focus:border-[#08A66A] focus:outline-none"
+                className="flex-1 min-w-0 h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#102A43] disabled:bg-slate-100 focus:border-[#047857] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={
                   submitting === 'sub' || !newSubName.trim() || !selectedSectorId || taxonomyMigrationPending
                 }
-                className="h-9 px-3 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="h-9 px-3 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -618,7 +618,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                             onChange={(e) =>
                               setEditingSub({ ...editingSub, isActive: e.target.checked })
                             }
-                            className="accent-[#08A66A]"
+                            className="accent-[#047857]"
                           />
                           Active
                         </label>
@@ -633,7 +633,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-2.5 py-1 rounded bg-[#08A66A] text-white text-xs font-semibold inline-flex items-center gap-1"
+                          className="px-2.5 py-1 rounded bg-[#047857] text-white text-xs font-semibold inline-flex items-center gap-1"
                         >
                           <Check className="w-3 h-3" />
                           Save
@@ -647,7 +647,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                   <div
                     key={sub.id}
                     className={`p-3 transition-colors ${
-                      isSelected ? 'bg-[#EAF8F2]/80 border-l-2 border-l-[#08A66A]' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EAF8F2]/80 border-l-2 border-l-[#047857]' : 'hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -721,7 +721,7 @@ export const AdminTaxonomyManager: React.FC = () => {
           <div className="px-4 py-3.5 border-b border-slate-200 bg-[#F4F7FA]/70">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[#102A43] flex items-center gap-2 truncate">
-                <Briefcase className="w-4 h-4 text-[#08A66A] shrink-0" />
+                <Briefcase className="w-4 h-4 text-[#047857] shrink-0" />
                 <span className="truncate">
                   3. {selectedSubcategory ? selectedSubcategory.name : 'Job Titles'}
                 </span>
@@ -738,7 +738,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                 onChange={(e) => setNewTitleName(e.target.value)}
                 placeholder="New job title..."
                 disabled={!selectedSubcategoryId || taxonomyMigrationPending}
-                className="flex-1 min-w-0 h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#102A43] disabled:bg-slate-100 focus:border-[#08A66A] focus:outline-none"
+                className="flex-1 min-w-0 h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#102A43] disabled:bg-slate-100 focus:border-[#047857] focus:outline-none"
               />
               <button
                 type="submit"
@@ -748,7 +748,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                   !selectedSubcategoryId ||
                   taxonomyMigrationPending
                 }
-                className="h-9 px-3 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="h-9 px-3 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -818,7 +818,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                             onChange={(e) =>
                               setEditingTitle({ ...editingTitle, isActive: e.target.checked })
                             }
-                            className="accent-[#08A66A]"
+                            className="accent-[#047857]"
                           />
                           Active
                         </label>
@@ -833,7 +833,7 @@ export const AdminTaxonomyManager: React.FC = () => {
                         </button>
                         <button
                           type="submit"
-                          className="px-2.5 py-1 rounded bg-[#08A66A] text-white text-xs font-semibold inline-flex items-center gap-1"
+                          className="px-2.5 py-1 rounded bg-[#047857] text-white text-xs font-semibold inline-flex items-center gap-1"
                         >
                           <Check className="w-3 h-3" />
                           Save

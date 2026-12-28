@@ -34,6 +34,12 @@ const AuthSaasFrame: React.FC<{
 
   return (
     <div className="min-h-screen bg-[#F7F9F8] text-[#00182D] flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#00182D] focus:text-[#00E879] focus:text-sm focus:font-semibold"
+      >
+        Skip to main content
+      </a>
       <header className="bg-white/90 backdrop-blur-xs border-b border-slate-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <button
@@ -66,7 +72,11 @@ const AuthSaasFrame: React.FC<{
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 focus:outline-none"
+      >
         <div className="w-full">{children}</div>
       </main>
     </div>

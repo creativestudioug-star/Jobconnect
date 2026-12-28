@@ -35,7 +35,7 @@ function getTypeMeta(type: AppNotification['type']) {
       return {
         label: 'Application',
         icon: Briefcase,
-        iconBg: 'bg-[#EAF8F2] text-[#08A66A]',
+        iconBg: 'bg-[#EAF8F2] text-[#047857]',
       };
     case 'verification':
       return {
@@ -133,7 +133,7 @@ export const NotificationsPanel: React.FC = () => {
             <button
               type="button"
               onClick={() => void markAllNotificationsRead()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#08A66A] min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#047857] min-h-[40px]"
             >
               <CheckCheck className="w-4 h-4" />
               Mark all read
@@ -181,10 +181,13 @@ export const NotificationsPanel: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-3">
                       <div className="flex items-start gap-2 min-w-0">
                         {!item.read && (
-                          <span
-                            className="w-2 h-2 rounded-full bg-[#08A66A] shrink-0 mt-1.5"
-                            aria-label="Unread notification"
-                          />
+                          <>
+                            <span
+                              className="w-2 h-2 rounded-full bg-[#047857] shrink-0 mt-1.5"
+                              aria-hidden="true"
+                            />
+                            <span className="sr-only">Unread notification: </span>
+                          </>
                         )}
                         <h3
                           className={`text-sm leading-snug break-words ${
@@ -223,7 +226,7 @@ export const NotificationsPanel: React.FC = () => {
                           onClick={() => void markNotificationRead(item.id)}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 min-h-[36px]"
                         >
-                          <Check className="w-3.5 h-3.5 text-[#08A66A]" />
+                          <Check className="w-3.5 h-3.5 text-[#047857]" />
                           Mark read
                         </button>
                       )}

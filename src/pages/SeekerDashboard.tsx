@@ -206,13 +206,13 @@ const STATUS_META: Record<
   shortlisted: {
     label: 'Shortlisted',
     step: 3,
-    textClass: 'text-[#08A66A]',
+    textClass: 'text-[#047857]',
     bgClass: 'bg-[#EAF8F2]',
   },
   interview: {
     label: 'Interview Stage',
     step: 4,
-    textClass: 'text-[#08A66A]',
+    textClass: 'text-[#047857]',
     bgClass: 'bg-[#EAF8F2]',
   },
   rejected: {
@@ -1009,7 +1009,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
         <button
           type="button"
           onClick={() => navigate('/jobs')}
-          className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-[11px] sm:text-sm font-semibold whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[38px]"
+          className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-[11px] sm:text-sm font-semibold whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[38px]"
         >
           Find Jobs
         </button>
@@ -1029,7 +1029,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 </p>
               </div>
               <div className="sm:text-right">
-                <span className="text-2xl font-semibold text-[#08A66A] tabular-nums">
+                <span className="text-2xl font-semibold text-[#047857] tabular-nums">
                   {completion.percent}%
                 </span>
               </div>
@@ -1037,7 +1037,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
             <div className="mt-4 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
               <div
-                className="h-full bg-[#08A66A] rounded-full transition-all duration-300"
+                className="h-full bg-[#047857] rounded-full transition-all duration-300"
                 style={{ width: `${completion.percent}%` }}
               />
             </div>
@@ -1060,13 +1060,13 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     setProfileSubTab(nextStep);
                     setActiveTab('profile');
                   }}
-                  className="inline-flex items-center gap-1 font-semibold text-[#08A66A] hover:underline text-left"
+                  className="inline-flex items-center gap-1 font-semibold text-[#047857] hover:underline text-left"
                 >
                   Continue Profile Setup →
                 </button>
               </div>
             ) : (
-              <p className="mt-3 text-xs font-medium text-[#08A66A] flex items-center gap-1.5">
+              <p className="mt-3 text-xs font-medium text-[#047857] flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 Your candidate profile and CV are 100% ready for recruiters.
               </p>
@@ -1083,7 +1083,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <p className="text-xs text-slate-500">Shortlisted / Interview</p>
-              <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
+              <p className="text-2xl font-semibold text-[#047857] tabular-nums mt-1">
                 {
                   myApplications.filter(
                     (a) => a.status === 'shortlisted' || a.status === 'interview'
@@ -1115,7 +1115,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 <button
                   type="button"
                   onClick={() => setActiveTab('applications')}
-                  className="text-xs font-semibold text-[#08A66A] hover:underline"
+                  className="text-xs font-semibold text-[#047857] hover:underline"
                 >
                   View All
                 </button>
@@ -1161,7 +1161,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     setProfileSubTab('info');
                     setActiveTab('profile');
                   }}
-                  className="text-xs font-semibold text-[#08A66A] hover:underline"
+                  className="text-xs font-semibold text-[#047857] hover:underline"
                 >
                   Manage CV
                 </button>
@@ -1169,7 +1169,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
               {seekerProfile.cvFileName ? (
                 <div className="p-4 rounded-xl bg-[#F4F7FA] border border-slate-200 flex items-start gap-3">
-                  <FileText className="w-5 h-5 text-[#08A66A] shrink-0 mt-0.5" />
+                  <FileText className="w-5 h-5 text-[#047857] shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-[#102A43] truncate">
                       {seekerProfile.cvFileName}
@@ -1223,7 +1223,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
             <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
               <div
-                className="h-full bg-[#08A66A] rounded-full transition-all duration-300"
+                className="h-full bg-[#047857] rounded-full transition-all duration-300"
                 style={{ width: `${Math.max(8, Math.round((completedStepCount / 4) * 100))}%` }}
               />
             </div>
@@ -1260,14 +1260,17 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     <div className="relative">
                       <Icon className="w-4 h-4 shrink-0" />
                       {isDone && (
-                        <span
-                          aria-label={`${step.title} completed`}
-                          className={`absolute -top-1.5 -right-2.5 w-3.5 h-3.5 rounded-full flex items-center justify-center ${
-                            isSelected ? 'bg-[#00E879] text-[#00182D]' : 'bg-[#08A66A] text-white'
-                          }`}
-                        >
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
-                        </span>
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -top-1.5 -right-2.5 w-3.5 h-3.5 rounded-full flex items-center justify-center ${
+                              isSelected ? 'bg-[#00E879] text-[#00182D]' : 'bg-[#047857] text-white'
+                            }`}
+                          >
+                            <Check className="w-2.5 h-2.5 stroke-[3]" />
+                          </span>
+                          <span className="sr-only"> (completed)</span>
+                        </>
                       )}
                     </div>
                     <span className="whitespace-nowrap truncate max-w-full">
@@ -1281,7 +1284,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
           {/* Completion Confirmation Banner */}
           {profileJustCompleted && completion.requiredSectionsComplete && (
-            <div className="bg-[#EAF8F2] border border-[#08A66A]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-[#EAF8F2] border border-[#047857]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="w-6 h-6 text-[#047857] shrink-0 mt-0.5" />
                 <div>
@@ -1357,7 +1360,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
 
                 <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-[#EAF8F2] flex items-center justify-center text-[#08A66A] shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-[#EAF8F2] flex items-center justify-center text-[#047857] shrink-0">
                       <FileText className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -1432,7 +1435,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setInfoErrors((prev) => ({ ...prev, fullName: '' }));
                       }}
                       placeholder="e.g. Catherine Namono"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {infoErrors.fullName && (
                       <p className="text-xs text-red-600 mt-1">{infoErrors.fullName}</p>
@@ -1455,7 +1458,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setInfoErrors((prev) => ({ ...prev, phone: '' }));
                       }}
                       placeholder="+256 772 000 000"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {infoErrors.phone && (
                       <p className="text-xs text-red-600 mt-1">{infoErrors.phone}</p>
@@ -1476,7 +1479,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setLocation(e.target.value);
                         setInfoErrors((prev) => ({ ...prev, location: '' }));
                       }}
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
                     >
                       {UGANDA_LOCATIONS.filter((l) => l !== 'All Locations').map((l) => (
                         <option key={l} value={l}>
@@ -1524,7 +1527,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       setInfoErrors((prev) => ({ ...prev, headline: '' }));
                     }}
                     placeholder="e.g. Chartered Accountant & Financial Analyst"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                   />
                   {infoErrors.headline && (
                     <p className="text-xs text-red-600 mt-1">{infoErrors.headline}</p>
@@ -1547,7 +1550,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       setInfoErrors((prev) => ({ ...prev, bio: '' }));
                     }}
                     placeholder="Summarize your core strengths, professional focus, and career goals..."
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                   />
                   {infoErrors.bio && <p className="text-xs text-red-600 mt-1">{infoErrors.bio}</p>}
                 </div>
@@ -1565,7 +1568,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   <button
                     type="submit"
                     disabled={savingStep}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
                   >
                     <span>{savingStep ? 'Saving...' : 'Save & Continue'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1652,7 +1655,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setEduErrors((prev) => ({ ...prev, institution: '' }));
                       }}
                       placeholder="e.g. Makerere University Business School"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {eduErrors.institution && (
                       <p className="text-xs text-red-600 mt-1">{eduErrors.institution}</p>
@@ -1675,7 +1678,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setEduErrors((prev) => ({ ...prev, qualification: '' }));
                       }}
                       placeholder="e.g. Bachelor of Science"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {eduErrors.qualification && (
                       <p className="text-xs text-red-600 mt-1">{eduErrors.qualification}</p>
@@ -1698,7 +1701,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setEduErrors((prev) => ({ ...prev, course: '' }));
                       }}
                       placeholder="e.g. Computer Science"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {eduErrors.course && (
                       <p className="text-xs text-red-600 mt-1">{eduErrors.course}</p>
@@ -1723,7 +1726,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setEduErrors((prev) => ({ ...prev, startYear: '' }));
                       }}
                       placeholder="e.g. 2020"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#047857] focus:outline-none"
                     />
                     {eduErrors.startYear && (
                       <p className="text-xs text-red-600 mt-1">{eduErrors.startYear}</p>
@@ -1749,7 +1752,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setEduErrors((prev) => ({ ...prev, completionYear: '' }));
                       }}
                       placeholder="e.g. 2024"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono disabled:bg-slate-100 disabled:text-slate-500 focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono disabled:bg-slate-100 disabled:text-slate-500 focus:border-[#047857] focus:outline-none"
                     />
                     {eduErrors.completionYear && (
                       <p className="text-xs text-red-600 mt-1">{eduErrors.completionYear}</p>
@@ -1765,7 +1768,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       setEduCurrentlyStudying(e.target.checked);
                       setEduErrors((prev) => ({ ...prev, completionYear: '' }));
                     }}
-                    className="w-4 h-4 accent-[#08A66A] rounded"
+                    className="w-4 h-4 accent-[#047857] rounded"
                   />
                   Currently studying here
                 </label>
@@ -1809,7 +1812,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   <button
                     type="submit"
                     disabled={savingStep}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
                   >
                     <span>{savingStep ? 'Saving...' : 'Save & Continue'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1897,7 +1900,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setExpErrors((prev) => ({ ...prev, title: '' }));
                       }}
                       placeholder="e.g. Operations Analyst"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {expErrors.title && (
                       <p className="text-xs text-red-600 mt-1">{expErrors.title}</p>
@@ -1920,7 +1923,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setExpErrors((prev) => ({ ...prev, company: '' }));
                       }}
                       placeholder="e.g. Tugende Uganda"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {expErrors.company && (
                       <p className="text-xs text-red-600 mt-1">{expErrors.company}</p>
@@ -1941,7 +1944,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setExpEmploymentType(e.target.value);
                         setExpErrors((prev) => ({ ...prev, employmentType: '' }));
                       }}
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-[#047857] focus:outline-none"
                     >
                       {EMPLOYMENT_TYPE_OPTIONS.map((t) => (
                         <option key={t} value={t}>
@@ -1967,7 +1970,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setExpErrors((prev) => ({ ...prev, startDate: '' }));
                       }}
                       placeholder="e.g. Jan 2022"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {expErrors.startDate && (
                       <p className="text-xs text-red-600 mt-1">{expErrors.startDate}</p>
@@ -1991,7 +1994,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setExpErrors((prev) => ({ ...prev, endDate: '' }));
                       }}
                       placeholder="e.g. Nov 2024"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm disabled:bg-slate-100 disabled:text-slate-500 focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm disabled:bg-slate-100 disabled:text-slate-500 focus:border-[#047857] focus:outline-none"
                     />
                     {expErrors.endDate && (
                       <p className="text-xs text-red-600 mt-1">{expErrors.endDate}</p>
@@ -2007,7 +2010,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                           setExpCurrentlyWorking(e.target.checked);
                           setExpErrors((prev) => ({ ...prev, endDate: '' }));
                         }}
-                        className="w-4 h-4 accent-[#08A66A] rounded"
+                        className="w-4 h-4 accent-[#047857] rounded"
                       />
                       Currently working here
                     </label>
@@ -2029,7 +2032,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         setExpErrors((prev) => ({ ...prev, description: '' }));
                       }}
                       placeholder="Describe key responsibilities and measurable impact in this role..."
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none"
                     />
                     {expErrors.description && (
                       <p className="text-xs text-red-600 mt-1">{expErrors.description}</p>
@@ -2076,7 +2079,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   <button
                     type="submit"
                     disabled={savingStep}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
                   >
                     <span>{savingStep ? 'Saving...' : 'Save & Continue'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -2113,7 +2116,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     {seekerProfile.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAF8F2] border border-[#08A66A]/30 text-xs font-semibold text-[#00182D]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAF8F2] border border-[#047857]/30 text-xs font-semibold text-[#00182D]"
                       >
                         {skill}
                         <button
@@ -2146,7 +2149,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     }
                   }}
                   placeholder="Add skill (e.g. Financial Modeling)"
-                  className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#08A66A] focus:outline-none min-h-[44px]"
+                  className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#047857] focus:outline-none min-h-[44px]"
                 />
                 <button
                   type="button"
@@ -2181,11 +2184,11 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors min-h-[36px] ${
                           alreadyAdded
                             ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-default'
-                            : 'bg-white border-slate-300 text-[#00182D] hover:border-[#08A66A] hover:bg-[#EAF8F2]'
+                            : 'bg-white border-slate-300 text-[#00182D] hover:border-[#047857] hover:bg-[#EAF8F2]'
                         }`}
                       >
                         {alreadyAdded ? (
-                          <Check className="w-3 h-3 text-[#08A66A]" />
+                          <Check className="w-3 h-3 text-[#047857]" />
                         ) : (
                           <Plus className="w-3 h-3 text-[#047857]" />
                         )}
@@ -2211,7 +2214,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     max={45}
                     value={yearsExpInput}
                     onChange={(e) => setYearsExpInput(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#08A66A] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-[#047857] focus:outline-none"
                   />
                 </div>
                 <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 cursor-pointer min-h-[44px]">
@@ -2222,7 +2225,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                     type="checkbox"
                     checked={openRecruitersInput}
                     onChange={(e) => setOpenRecruitersInput(e.target.checked)}
-                    className="w-4 h-4 accent-[#08A66A]"
+                    className="w-4 h-4 accent-[#047857]"
                   />
                 </label>
               </div>
@@ -2253,7 +2256,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                   type="button"
                   disabled={savingStep}
                   onClick={() => void handleCompleteSkillsStep('complete')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] disabled:opacity-60 text-white text-sm font-semibold transition-colors min-h-[44px]"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{savingStep ? 'Saving...' : 'Save & Complete Profile'}</span>
@@ -2278,7 +2281,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             <button
               type="button"
               onClick={() => navigate('/jobs')}
-              className="text-xs font-semibold text-[#08A66A] hover:underline shrink-0 self-start sm:self-center min-h-[36px] inline-flex items-center"
+              className="text-xs font-semibold text-[#047857] hover:underline shrink-0 self-start sm:self-center min-h-[36px] inline-flex items-center"
             >
               Browse All Jobs →
             </button>
@@ -2341,7 +2344,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
               <button
                 type="button"
                 onClick={() => navigate('/jobs')}
-                className="mt-4 px-5 py-2.5 rounded-lg bg-[#08A66A] text-white text-sm font-semibold"
+                className="mt-4 px-5 py-2.5 rounded-lg bg-[#047857] text-white text-sm font-semibold"
               >
                 Find Jobs to Apply
               </button>
@@ -2374,7 +2377,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                         <button
                           type="button"
                           onClick={() => job && navigate(`/jobs/${job.id}`)}
-                          className="font-display text-base sm:text-lg font-bold text-[#102A43] hover:text-[#08A66A] text-left break-words"
+                          className="font-display text-base sm:text-lg font-bold text-[#102A43] hover:text-[#047857] text-left break-words"
                         >
                           {job?.title || 'Job Vacancy'}
                         </button>
@@ -2395,7 +2398,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                           )}
                         </p>
                         {app.applicantConfirmationSent && (
-                          <p className="text-[11px] text-[#08A66A] mt-1 font-medium">
+                          <p className="text-[11px] text-[#047857] mt-1 font-medium">
                             Confirmation email sent
                           </p>
                         )}
@@ -2470,7 +2473,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                             <div key={stage} className="space-y-1.5">
                               <div
                                 className={`h-1.5 rounded-full ${
-                                  active ? 'bg-[#08A66A]' : 'bg-slate-200'
+                                  active ? 'bg-[#047857]' : 'bg-slate-200'
                                 }`}
                               />
                               <p
@@ -2500,7 +2503,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             className="lg:col-span-5 min-w-0 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4"
           >
             <h2 className="font-display text-lg font-bold text-[#102A43] flex items-center gap-2">
-              <Plus className="w-4 h-4 text-[#08A66A]" />
+              <Plus className="w-4 h-4 text-[#047857]" />
               Create Job Alert
             </h2>
             <div>
@@ -2510,7 +2513,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 value={alertTitle}
                 onChange={(e) => setAlertTitle(e.target.value)}
                 placeholder="e.g. Kampala Banking Roles"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div>
@@ -2520,7 +2523,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 value={alertKeyword}
                 onChange={(e) => setAlertKeyword(e.target.value)}
                 placeholder="e.g. Credit Analyst, React"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#08A66A] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#047857] focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -2589,7 +2592,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-[#08A66A] hover:bg-[#068957] text-white text-sm font-semibold"
+              className="w-full py-2.5 rounded-lg bg-[#047857] hover:bg-[#036348] text-white text-sm font-semibold"
             >
               Save Job Alert
             </button>
@@ -2626,7 +2629,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       onClick={() => toggleJobAlert(alert.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
                         alert.active
-                          ? 'border-[#08A66A] bg-[#EAF8F2] text-[#08A66A]'
+                          ? 'border-[#047857] bg-[#EAF8F2] text-[#047857]'
                           : 'border-slate-200 text-slate-500'
                       }`}
                     >
@@ -2666,7 +2669,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 type="checkbox"
                 checked={seekerProfile.openToRecruiters}
                 onChange={(e) => updateSeekerProfile({ openToRecruiters: e.target.checked })}
-                className="w-4 h-4 accent-[#08A66A]"
+                className="w-4 h-4 accent-[#047857]"
               />
             </label>
 
@@ -2681,7 +2684,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 type="checkbox"
                 checked={seekerProfile.emailAlertsEnabled}
                 onChange={(e) => updateSeekerProfile({ emailAlertsEnabled: e.target.checked })}
-                className="w-4 h-4 accent-[#08A66A]"
+                className="w-4 h-4 accent-[#047857]"
               />
             </label>
 
@@ -2696,7 +2699,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                 type="checkbox"
                 checked={seekerProfile.weeklyDigestEnabled}
                 onChange={(e) => updateSeekerProfile({ weeklyDigestEnabled: e.target.checked })}
-                className="w-4 h-4 accent-[#08A66A]"
+                className="w-4 h-4 accent-[#047857]"
               />
             </label>
           </div>

@@ -19,11 +19,11 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   if (hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#102A43] via-[#1B3B5A] to-[#08A66A]/80 text-white p-6 ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#102A43] via-[#1B3B5A] to-[#047857]/85 text-white p-6 ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Briefcase className="w-8 h-8 text-[#08A66A] mb-2" />
+        <Briefcase className="w-8 h-8 text-[#00E879] mb-2" aria-hidden="true" />
         <span className="text-sm font-medium text-white/90 text-center">
           {fallbackTitle || alt}
         </span>

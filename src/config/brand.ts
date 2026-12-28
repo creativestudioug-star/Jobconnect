@@ -22,7 +22,7 @@ export const BRAND = {
     navy: '#00182D',
     secondaryNavy: '#032542',
     emeraldAccent: '#00E879',
-    emeraldReadable: '#08A66A',
+    emeraldReadable: '#047857',
     emeraldDark: '#047857',
   },
 } as const;

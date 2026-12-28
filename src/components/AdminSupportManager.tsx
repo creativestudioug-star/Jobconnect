@@ -227,7 +227,7 @@ export const AdminSupportManager: React.FC = () => {
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
           <p className="text-xs text-slate-500">Answered</p>
-          <p className="text-2xl font-semibold text-[#08A66A] tabular-nums mt-1">
+          <p className="text-2xl font-semibold text-[#047857] tabular-nums mt-1">
             {counts.answered}
           </p>
           <p className="text-[11px] text-slate-500 mt-0.5">Replied by support team</p>
@@ -311,7 +311,7 @@ export const AdminSupportManager: React.FC = () => {
                       }}
                       className={`w-full text-left px-4 py-3.5 transition-colors space-y-1.5 ${
                         isSelected
-                          ? 'bg-[#EAF8F2]/60 border-l-4 border-[#08A66A]'
+                          ? 'bg-[#EAF8F2]/60 border-l-4 border-[#047857]'
                           : 'hover:bg-slate-50 border-l-4 border-transparent'
                       }`}
                     >
