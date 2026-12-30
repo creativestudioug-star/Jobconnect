@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import {
   CAREER_ARTICLES,
-  CAREER_BANNER_IMAGE_URL,
   POPULAR_SEARCHES,
   UGANDA_LOCATIONS,
 } from '../data/constants';
@@ -691,58 +690,47 @@ export const HomePage: React.FC = () => {
       <section className="bg-[#EAF0F4] py-8 lg:py-11 border-t border-slate-200/80">
         <div className={sectionInnerClass}>
           <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-6 min-w-0 p-5 sm:p-9 lg:p-10 flex flex-col justify-center">
-                <p className="type-eyebrow text-[#047857]">
-                  Accelerate Your Career
-                </p>
-                <h2
-                  className="type-section-title text-[#00182D] mt-2"
-                  style={{ textWrap: 'balance' }}
+            <div className="p-5 sm:p-9 lg:p-10 flex flex-col justify-center max-w-3xl">
+              <p className="type-eyebrow text-[#047857]">
+                Accelerate Your Career
+              </p>
+              <h2
+                className="type-section-title text-[#00182D] mt-2"
+                style={{ textWrap: 'balance' }}
+              >
+                Upload your CV once and let top Ugandan recruiters find you
+              </h2>
+              <p className="mt-3 type-body text-slate-600">
+                Build a verified candidate profile, receive tailored job alerts in Kampala or
+                upcountry hubs, and track every application from submission to interview.
+              </p>
+
+              <ul className="mt-4 space-y-2 text-sm text-[#00182D]">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" />
+                  <span>One-click applications to verified Ugandan employers</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" />
+                  <span>Real-time application status & interview notifications</span>
+                </li>
+              </ul>
+
+              <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('/register/seeker')}
+                  className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 text-center"
                 >
-                  Upload your CV once and let top Ugandan recruiters find you
-                </h2>
-                <p className="mt-3 type-body text-slate-600">
-                  Build a verified candidate profile, receive tailored job alerts in Kampala or
-                  upcountry hubs, and track every application from submission to interview.
-                </p>
-
-                <ul className="mt-4 space-y-2 text-sm text-[#00182D]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" />
-                    <span>One-click applications to verified Ugandan employers</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" />
-                    <span>Real-time application status & interview notifications</span>
-                  </li>
-                </ul>
-
-                <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate('/register/seeker')}
-                    className="px-6 py-3 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 text-center"
-                  >
-                    Create Seeker Profile
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/career-advice')}
-                    className="px-6 py-3 rounded-lg border border-slate-300 hover:border-[#00182D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 text-center"
-                  >
-                    Read Career Advice
-                  </button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 min-w-0 min-h-[220px] sm:min-h-[240px] lg:min-h-[320px]">
-                <ResilientImage
-                  src={CAREER_BANNER_IMAGE_URL}
-                  alt="Ugandan professional reviewing career growth opportunities"
-                  className="w-full h-full object-cover lg:h-full"
-                  fallbackTitle={`Career Growth with ${BRAND.name}`}
-                />
+                  Create Seeker Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/career-advice')}
+                  className="px-6 py-3 rounded-lg border border-slate-300 hover:border-[#00182D] text-[#00182D] type-btn transition-colors whitespace-nowrap shrink-0 text-center"
+                >
+                  Read Career Advice
+                </button>
               </div>
             </div>
           </div>
