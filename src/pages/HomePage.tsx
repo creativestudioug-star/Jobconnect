@@ -21,8 +21,24 @@ import { JobCard } from '../components/JobCard';
 import { ResilientImage } from '../components/ResilientImage';
 import { ApplyModal } from '../components/ApplyModal';
 import { JobCategoryDropdown } from '../components/JobCategoryDropdown';
-import { BannerAdSlot } from '../components/BannerAdSlot';
+import { ManagedBannerAd, useEligibleBannerAds } from '../components/BannerAdSlot';
 import { BRAND } from '../config/brand';
+
+function useIsLargeDesktop(): boolean {
+  const [matches, setMatches] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : true
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1280px)');
+    const onChange = () => setMatches(media.matches);
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  return matches;
+}
 
 export const HomePage: React.FC = () => {
   const {
@@ -45,6 +61,35 @@ export const HomePage: React.FC = () => {
 
   const [visibleCount, setVisibleCount] = useState(12);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const [adRotationOffset, setAdRotationOffset] = useState(0);
+
+  const isLargeDesktop = useIsLargeDesktop();
+  const { ads: bannerAds, device: adDevice, currentPath: adCurrentPath } = useEligibleBannerAds();
+
+  const hasBannerAds = bannerAds.length > 0;
+  const showSideRails = isLargeDesktop && hasBannerAds;
+
+  const leftRailAd = hasBannerAds
+    ? bannerAds[adRotationOffset % bannerAds.length]
+    : null;
+  const rightRailAd = hasBannerAds
+    ? bannerAds[(adRotationOffset + 1) % bannerAds.length]
+    : null;
+  const inlineBannerAd = hasBannerAds
+    ? bannerAds[(adRotationOffset + 2) % bannerAds.length]
+    : null;
+  const mobileTopAd = leftRailAd;
+  const mobileBottomAd = rightRailAd;
+
+  const sectionInnerClass = showSideRails
+    ? 'px-5 sm:px-6 lg:px-7'
+    : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8';
+
+  const handleAdvanceAd = () => {
+    if (bannerAds.length > 1) {
+      setAdRotationOffset((prev) => (prev + 1) % bannerAds.length);
+    }
+  };
 
   const activeSectors = useMemo(() => sectors.filter((s) => s.isActive), [sectors]);
 
@@ -199,14 +244,67 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Featured Opportunities: Sidebar + 2-Column Grid */}
-      <section className="bg-[#F3F6F8] py-8 lg:py-11">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <h2 className="type-section-title text-[#00182D]">
-                Featured Opportunities
-              </h2>
+      {/* Small-screen Top ("Up") Advertisement */}
+      {!isLargeDesktop && mobileTopAd && (
+        <section
+          aria-label="Sponsored top advertisement"
+          className="bg-[#F3F6F8] pt-5 px-4 sm:px-6 lg:px-8"
+        >
+          <div className="max-w-7xl mx-auto">
+            <ManagedBannerAd
+              ad={mobileTopAd}
+              device={adDevice}
+              currentPath={adCurrentPath}
+              variant="banner"
+              autoPlayVideo={true}
+              loopVideo={bannerAds.length <= 1}
+              onVideoEnded={handleAdvanceAd}
+            />
+          </div>
+        </section>
+      )}
+
+      {/* Main Content Area — Flanked by Sticky Side-Rail Ads on Large Screens */}
+      <div className={showSideRails ? 'bg-[#F3F6F8] py-4' : ''}>
+        <div
+          className={
+            showSideRails
+              ? 'max-w-[1720px] mx-auto px-4 2xl:px-6 grid grid-cols-[176px_minmax(0,1fr)_176px] 2xl:grid-cols-[208px_minmax(0,1fr)_208px] gap-4 2xl:gap-6 items-start'
+              : ''
+          }
+        >
+          {showSideRails && leftRailAd && (
+            <aside
+              aria-label="Sponsored left sidebar advertisement"
+              className="sticky top-20 pt-3 min-w-0"
+            >
+              <ManagedBannerAd
+                ad={leftRailAd}
+                device={adDevice}
+                currentPath={adCurrentPath}
+                variant="rail"
+                autoPlayVideo={false}
+                loopVideo={bannerAds.length <= 1}
+                onVideoEnded={handleAdvanceAd}
+              />
+            </aside>
+          )}
+
+          <div
+            className={
+              showSideRails
+                ? 'min-w-0 rounded-2xl overflow-x-clip border border-slate-200/70 shadow-xs'
+                : ''
+            }
+          >
+            {/* Featured Opportunities: Sidebar + Job Listings Grid */}
+            <section className="bg-[#F3F6F8] py-8 lg:py-11">
+              <div className={sectionInnerClass}>
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                  <div>
+                    <h2 className="type-section-title text-[#00182D]">
+                      Featured Opportunities
+                    </h2>
               <p className="type-support text-slate-600 mt-1">
                 Curated openings from vetted organizations hiring across Uganda right now.
               </p>
@@ -223,7 +321,11 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Job Categories Sidebar */}
-            <aside className="lg:col-span-4 xl:col-span-3 min-w-0 space-y-5 lg:sticky lg:top-20">
+            <aside
+              className={`${
+                showSideRails ? 'lg:col-span-4 2xl:col-span-3' : 'lg:col-span-4 xl:col-span-3'
+              } min-w-0 space-y-5 lg:sticky lg:top-20`}
+            >
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="type-card-title text-[#00182D] flex items-center gap-2">
@@ -305,12 +407,26 @@ export const HomePage: React.FC = () => {
             </aside>
 
             {/* Featured Job Listings Grid */}
-            <div className="lg:col-span-8 xl:col-span-9 min-w-0 space-y-5">
-              <BannerAdSlot />
+            <div
+              className={`@container ${
+                showSideRails ? 'lg:col-span-8 2xl:col-span-9' : 'lg:col-span-8 xl:col-span-9'
+              } min-w-0 space-y-5`}
+            >
+              {isLargeDesktop && inlineBannerAd && (
+                <ManagedBannerAd
+                  ad={inlineBannerAd}
+                  device={adDevice}
+                  currentPath={adCurrentPath}
+                  variant="banner"
+                  autoPlayVideo={true}
+                  loopVideo={bannerAds.length <= 1}
+                  onVideoEnded={handleAdvanceAd}
+                />
+              )}
               {dataLoading && jobs.length === 0 ? (
                 <div
                   role="status"
-                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+                  className="grid grid-cols-1 @md:grid-cols-2 @4xl:grid-cols-3 gap-5"
                   aria-busy="true"
                   aria-label="Loading vacancies"
                 >
@@ -404,7 +520,7 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 @md:grid-cols-2 @4xl:grid-cols-3 gap-5">
                   {displayedJobs.map((job) => (
                     <JobCard
                       key={job.id}
@@ -446,7 +562,7 @@ export const HomePage: React.FC = () => {
 
       {/* Dark Navy Employer & Marketplace Banner */}
       <section className="bg-[#00182D] text-white py-9 lg:py-11">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className={sectionInnerClass}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             <div className="lg:col-span-6 min-w-0 space-y-3">
               <p className="type-eyebrow text-[#00E879]">
@@ -511,7 +627,7 @@ export const HomePage: React.FC = () => {
 
       {/* Career Advice Cards */}
       <section className="bg-[#F3F6F8] py-8 lg:py-11">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className={sectionInnerClass}>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
               <h2 className="type-section-title text-[#00182D]">
@@ -573,7 +689,7 @@ export const HomePage: React.FC = () => {
 
       {/* Job-Seeker Promotional Section */}
       <section className="bg-[#EAF0F4] py-8 lg:py-11 border-t border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className={sectionInnerClass}>
           <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
               <div className="lg:col-span-6 min-w-0 p-5 sm:p-9 lg:p-10 flex flex-col justify-center">
@@ -632,6 +748,46 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+          </div>
+
+          {showSideRails && rightRailAd && (
+            <aside
+              aria-label="Sponsored right sidebar advertisement"
+              className="sticky top-20 pt-3 min-w-0"
+            >
+              <ManagedBannerAd
+                ad={rightRailAd}
+                device={adDevice}
+                currentPath={adCurrentPath}
+                variant="rail"
+                autoPlayVideo={false}
+                loopVideo={bannerAds.length <= 1}
+                onVideoEnded={handleAdvanceAd}
+              />
+            </aside>
+          )}
+        </div>
+      </div>
+
+      {/* Small-screen Bottom ("Below") Advertisement */}
+      {!isLargeDesktop && mobileBottomAd && (
+        <section
+          aria-label="Sponsored bottom advertisement"
+          className="bg-[#EAF0F4] pb-8 pt-2 px-4 sm:px-6 lg:px-8"
+        >
+          <div className="max-w-7xl mx-auto">
+            <ManagedBannerAd
+              ad={mobileBottomAd}
+              device={adDevice}
+              currentPath={adCurrentPath}
+              variant="banner"
+              autoPlayVideo={false}
+              loopVideo={bannerAds.length <= 1}
+              onVideoEnded={handleAdvanceAd}
+            />
+          </div>
+        </section>
+      )}
 
       <ApplyModal
         job={applyingJob}

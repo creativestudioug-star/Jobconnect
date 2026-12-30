@@ -5,6 +5,9 @@ import { useApp } from '../context/AppContext';
 import { ADS_UPDATED_EVENT, adService } from '../services/adService';
 import {
   detectAdMediaTypeFromUrl,
+  isAdCurrentlyActive,
+  isAdEligibleForPage,
+  isPopupPlacement,
   resolveTargetPageFromPath,
   selectNextSequentialAd,
   validateDestinationUrl,
@@ -45,16 +48,20 @@ function writeBannerCycleState(state: BannerCycleState): void {
 
 interface BannerAdCardProps {
   ad: Advertisement;
+  variant?: 'banner' | 'rail';
   isPreview?: boolean;
   loopVideo?: boolean;
+  autoPlayVideo?: boolean;
   onAdClick?: () => void;
   onVideoEnded?: () => void;
 }
 
 export const BannerAdCard: React.FC<BannerAdCardProps> = ({
   ad,
+  variant = 'banner',
   isPreview = false,
   loopVideo = false,
+  autoPlayVideo = true,
   onAdClick,
   onVideoEnded,
 }) => {
@@ -84,6 +91,78 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
     onAdClick?.();
   };
 
+  if (variant === 'rail') {
+    return (
+      <div className="relative group w-full bg-white rounded-xl border border-slate-200/90 hover:border-[#00E879] shadow-xs hover:shadow-md transition-all overflow-hidden">
+        {/* Vertical Media Slot */}
+        <div className="w-full bg-[#00182D] overflow-hidden">
+          {resolvedMediaType === 'video' ? (
+            <AdVideoPlayer
+              src={ad.imageUrl}
+              posterUrl={ad.posterUrl}
+              title={ad.title}
+              advertiserName={ad.advertiserName}
+              autoPlay={autoPlayVideo}
+              loop={loopVideo || isPreview}
+              playbackPriority="banner"
+              variant="rail"
+              isPreview={isPreview}
+              onVideoEnded={onVideoEnded}
+            />
+          ) : (
+            <div className="w-full aspect-[4/5] overflow-hidden">
+              <ResilientImage
+                src={ad.imageUrl}
+                alt={`${ad.title} — ${ad.advertiserName}`}
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                fallbackTitle={ad.advertiserName}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Stretched Clickable Body */}
+        <a
+          href={safeHref}
+          target={isPreview ? undefined : '_blank'}
+          rel={isPreview ? undefined : 'noopener noreferrer sponsored'}
+          onClick={handleLinkClick}
+          aria-label={`${ad.title} — Sponsored by ${ad.advertiserName}. ${ad.ctaLabel || 'Learn More'}`}
+          className="block p-3.5 space-y-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#047857] after:absolute after:inset-0 after:z-10"
+        >
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="self-start text-[10px] font-semibold uppercase tracking-wider text-[#00182D] bg-[#EAF0F4] px-1.5 py-0.5 rounded">
+              Sponsored
+            </span>
+            <span className="text-[11px] font-medium text-slate-600 truncate">
+              {ad.advertiserName}
+            </span>
+          </div>
+
+          <h3 className="text-sm font-bold leading-snug text-[#00182D] group-hover:text-[#032542] transition-colors line-clamp-3">
+            {ad.title}
+          </h3>
+
+          {ad.description && (
+            <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+              {ad.description}
+            </p>
+          )}
+
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <span className="inline-flex w-full items-center justify-center gap-1 min-h-[36px] px-3 py-1.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-xs font-semibold transition-colors">
+              <span className="truncate">{ad.ctaLabel || 'Learn More'}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </span>
+            <span className="block text-[10px] text-slate-500 truncate text-center">
+              {destinationHost}
+            </span>
+          </div>
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className="relative group w-full bg-white rounded-xl border border-slate-200/90 hover:border-[#00E879] shadow-xs hover:shadow-md transition-all overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-stretch">
@@ -95,7 +174,7 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
               posterUrl={ad.posterUrl}
               title={ad.title}
               advertiserName={ad.advertiserName}
-              autoPlay={true}
+              autoPlay={autoPlayVideo}
               loop={loopVideo || isPreview}
               playbackPriority="banner"
               variant="banner"
@@ -121,7 +200,7 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
           rel={isPreview ? undefined : 'noopener noreferrer sponsored'}
           onClick={handleLinkClick}
           aria-label={`${ad.title} — Sponsored by ${ad.advertiserName}. ${ad.ctaLabel || 'Learn More'}`}
-          className="flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#00E879] after:absolute after:inset-0 after:z-10"
+          className="flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#047857] after:absolute after:inset-0 after:z-10"
         >
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 text-[11px] min-w-0">
@@ -149,6 +228,112 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
           </div>
         </a>
       </div>
+    </div>
+  );
+};
+
+export function useEligibleBannerAds(): {
+  ads: Advertisement[];
+  device: 'desktop' | 'mobile';
+  currentPath: string;
+} {
+  const { currentPath } = useApp();
+  const [device, setDevice] = useState<'desktop' | 'mobile'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop'
+  );
+  const [ads, setAds] = useState<Advertisement[]>([]);
+
+  useEffect(() => {
+    const onResize = () => {
+      setDevice(window.innerWidth < 768 ? 'mobile' : 'desktop');
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const loadAds = useCallback(async () => {
+    const targetPage = resolveTargetPageFromPath(currentPath);
+    if (!targetPage) {
+      setAds([]);
+      return;
+    }
+
+    const loaded = await adService.fetchActiveBannerAds(device);
+    const now = new Date();
+    const eligible = loaded
+      .filter((ad) => !isPopupPlacement(ad.placement))
+      .filter((ad) => isAdCurrentlyActive(ad, now))
+      .filter((ad) => ad.deviceTarget === 'both' || ad.deviceTarget === device)
+      .filter((ad) => isAdEligibleForPage(ad, targetPage))
+      .sort((a, b) => {
+        if (b.priority !== a.priority) return b.priority - a.priority;
+        const timeDiff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        if (!Number.isNaN(timeDiff) && timeDiff !== 0) return timeDiff;
+        return a.id.localeCompare(b.id);
+      });
+
+    setAds(eligible);
+  }, [currentPath, device]);
+
+  useEffect(() => {
+    void loadAds();
+
+    const handleAdsChange = () => {
+      void loadAds();
+    };
+    window.addEventListener(ADS_UPDATED_EVENT, handleAdsChange);
+    return () => {
+      window.removeEventListener(ADS_UPDATED_EVENT, handleAdsChange);
+    };
+  }, [loadAds]);
+
+  return { ads, device, currentPath };
+}
+
+interface ManagedBannerAdProps {
+  ad: Advertisement;
+  device: 'desktop' | 'mobile';
+  currentPath: string;
+  variant?: 'banner' | 'rail';
+  autoPlayVideo?: boolean;
+  loopVideo?: boolean;
+  className?: string;
+  onVideoEnded?: () => void;
+}
+
+export const ManagedBannerAd: React.FC<ManagedBannerAdProps> = ({
+  ad,
+  device,
+  currentPath,
+  variant = 'banner',
+  autoPlayVideo = true,
+  loopVideo = true,
+  className = '',
+  onVideoEnded,
+}) => {
+  const recordedImpressionIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!ad.id) return;
+    const key = `${ad.id}:${variant}`;
+    if (recordedImpressionIdRef.current === key) return;
+    recordedImpressionIdRef.current = key;
+
+    void adService.recordImpression(ad.id, ad.placement, device, currentPath);
+  }, [ad.id, ad.placement, currentPath, device, variant]);
+
+  return (
+    <div className={className}>
+      <BannerAdCard
+        ad={ad}
+        variant={variant}
+        autoPlayVideo={autoPlayVideo}
+        loopVideo={loopVideo}
+        onVideoEnded={onVideoEnded}
+        onAdClick={() => {
+          void adService.recordClick(ad.id, ad.placement, device, currentPath);
+        }}
+      />
     </div>
   );
 };

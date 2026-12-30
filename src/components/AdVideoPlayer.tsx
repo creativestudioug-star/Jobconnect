@@ -16,7 +16,7 @@ interface AdVideoPlayerProps {
   autoPlay?: boolean;
   loop?: boolean;
   playbackPriority?: 'popup' | 'banner';
-  variant?: 'popup' | 'banner';
+  variant?: 'popup' | 'banner' | 'rail';
   isPreview?: boolean;
   onVideoEnded?: () => void;
 }
@@ -178,9 +178,13 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
       ? isPortrait
         ? 'w-full h-[320px] sm:h-[380px] max-h-[50vh]'
         : 'w-full aspect-[16/9] max-h-[48vh]'
-      : isPortrait
-        ? 'w-full h-[210px] sm:h-[180px]'
-        : 'w-full aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[148px]';
+      : variant === 'rail'
+        ? isPortrait
+          ? 'w-full aspect-[3/4] max-h-[280px]'
+          : 'w-full aspect-[4/3]'
+        : isPortrait
+          ? 'w-full h-[210px] sm:h-[180px]'
+          : 'w-full aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[148px]';
 
   return (
     <div
@@ -287,27 +291,33 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
           )}
 
           {/* Isolated Video Controls (Play/Pause & Mute/Unmute) — Never trigger parent ad link */}
-          <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5">
+          <div
+            className={`absolute z-20 flex items-center gap-1.5 ${
+              variant === 'rail' ? 'bottom-2 right-2' : 'bottom-2.5 right-2.5'
+            }`}
+          >
             <button
               type="button"
               onClick={handleTogglePlay}
               aria-label={hasEnded ? 'Replay video' : isPlaying ? 'Pause video' : 'Play video'}
-              className="inline-flex items-center justify-center gap-1 min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer"
+              className={`inline-flex items-center justify-center gap-1 min-h-[34px] min-w-[34px] rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer ${
+                variant === 'rail' ? 'px-2 py-1' : 'px-2.5 py-1'
+              }`}
             >
               {hasEnded ? (
                 <>
                   <RotateCcw className="w-3.5 h-3.5 text-[#00E879]" />
-                  <span>Replay</span>
+                  {variant !== 'rail' && <span>Replay</span>}
                 </>
               ) : isPlaying ? (
                 <>
                   <Pause className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Pause</span>
+                  {variant !== 'rail' && <span className="hidden sm:inline">Pause</span>}
                 </>
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 text-[#00E879]" />
-                  <span>Play</span>
+                  {variant !== 'rail' && <span>Play</span>}
                 </>
               )}
             </button>
@@ -317,17 +327,19 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
               onClick={handleToggleMute}
               aria-label={isMuted ? 'Unmute video sound' : 'Mute video sound'}
               aria-pressed={!isMuted}
-              className="inline-flex items-center justify-center gap-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer"
+              className={`inline-flex items-center justify-center gap-1 min-h-[34px] min-w-[34px] rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer ${
+                variant === 'rail' ? 'px-2 py-1' : 'px-2.5 py-1'
+              }`}
             >
               {isMuted ? (
                 <>
                   <VolumeX className="w-3.5 h-3.5 text-slate-300" />
-                  <span>Unmute</span>
+                  {variant !== 'rail' && <span>Unmute</span>}
                 </>
               ) : (
                 <>
                   <Volume2 className="w-3.5 h-3.5 text-[#00E879]" />
-                  <span>Sound On</span>
+                  {variant !== 'rail' && <span>Sound On</span>}
                 </>
               )}
             </button>
