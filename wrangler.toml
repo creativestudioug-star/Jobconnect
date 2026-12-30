@@ -1,0 +1,37 @@
+name = "jobconnect256"
+main = "worker.ts"
+compatibility_date = "2025-04-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = [
+  "/api/*",
+  "/",
+  "/home",
+  "/jobs",
+  "/jobs/*",
+  "/companies",
+  "/companies/*",
+  "/career-advice",
+  "/about",
+  "/contact",
+  "/support",
+  "/documentation",
+  "/welcome",
+  "/login",
+  "/register",
+  "/register/*",
+  "/forgot-password",
+  "/reset-password",
+  "/dashboard/*",
+  "/applications",
+  "/wishlist",
+  "/profile",
+  "/post-job",
+  "/manage-jobs",
+  "/applicants",
+  "/company-profile",
+  "/notifications"
+]

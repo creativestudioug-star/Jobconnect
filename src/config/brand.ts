@@ -13,8 +13,14 @@ export const BRAND = {
   headquarters: 'Plot 14 Nakasero Road, 3rd Floor, Kampala, Uganda',
   shortAddress: 'Plot 14 Nakasero Road, Kampala, Uganda',
   phone: '+256 312 480 900',
-  supportEmail: import.meta.env.VITE_BRAND_SUPPORT_EMAIL || 'support@jobconnect.ug',
-  employerEmail: import.meta.env.VITE_BRAND_EMPLOYER_EMAIL || 'employers@jobconnect.ug',
+  supportEmail:
+    import.meta.env.VITE_BRAND_SUPPORT_EMAIL ||
+    (typeof window !== 'undefined' && window.__JOBCONNECT_ENV__?.VITE_BRAND_SUPPORT_EMAIL) ||
+    'support@jobconnect.ug',
+  employerEmail:
+    import.meta.env.VITE_BRAND_EMPLOYER_EMAIL ||
+    (typeof window !== 'undefined' && window.__JOBCONNECT_ENV__?.VITE_BRAND_EMPLOYER_EMAIL) ||
+    'employers@jobconnect.ug',
   defaultPreviewUrl: 'https://jobconnect.ug',
   ogImagePath: '/og-preview.jpg',
   faviconPath: '/favicon.svg',

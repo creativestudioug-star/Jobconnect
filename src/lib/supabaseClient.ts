@@ -6,8 +6,26 @@ export interface SupabaseConfig {
   isConfigured: boolean;
 }
 
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
+declare global {
+  interface Window {
+    __JOBCONNECT_ENV__?: {
+      VITE_SUPABASE_URL?: string;
+      VITE_SUPABASE_ANON_KEY?: string;
+      VITE_BRAND_SUPPORT_EMAIL?: string;
+      VITE_BRAND_EMPLOYER_EMAIL?: string;
+    };
+  }
+}
+
+const runtimeEnv = typeof window !== 'undefined' ? window.__JOBCONNECT_ENV__ : undefined;
+
+const supabaseUrl = (
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) || runtimeEnv?.VITE_SUPABASE_URL
+)?.trim();
+const supabaseAnonKey = (
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+  runtimeEnv?.VITE_SUPABASE_ANON_KEY
+)?.trim();
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
