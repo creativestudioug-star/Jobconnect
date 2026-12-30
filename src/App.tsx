@@ -6,6 +6,7 @@ import { Footer } from './components/Footer';
 import { ToastContainer } from './components/ToastContainer';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { AuthLandingPage } from './pages/AuthLandingPage';
+import { LandingPage } from './pages/LandingPage';
 import { HomePage } from './pages/HomePage';
 import { BrowseJobsPage } from './pages/BrowseJobsPage';
 import { JobDetailsPage } from './pages/JobDetailsPage';
@@ -226,12 +227,13 @@ const AppRouter: React.FC = () => {
   if (cleanPath === '/forgot-password') return <ForgotPasswordPage />;
   if (cleanPath === '/reset-password') return <ResetPasswordPage />;
 
-  if (cleanPath === '/' || cleanPath === '') {
-    if (!currentUser) return <AuthLandingPage />;
-  }
+  if (cleanPath === '/welcome' && !currentUser) return <AuthLandingPage />;
 
   const renderPublicPage = () => {
-    if (cleanPath === '/' || cleanPath === '' || cleanPath === '/home') return <HomePage />;
+    if (cleanPath === '/' || cleanPath === '') {
+      return currentUser ? <HomePage /> : <LandingPage />;
+    }
+    if (cleanPath === '/home') return <HomePage />;
     if (cleanPath === '/jobs') return <BrowseJobsPage />;
     if (cleanPath.startsWith('/jobs/')) {
       const id = cleanPath.replace('/jobs/', '').split('/')[0];
@@ -246,13 +248,10 @@ const AppRouter: React.FC = () => {
     if (cleanPath === '/about') return <AboutUsPage />;
     if (cleanPath === '/contact' || cleanPath === '/support') return <ContactUsPage />;
     if (cleanPath === '/documentation') return <DocumentationPage />;
-    return currentUser ? <HomePage /> : <AuthLandingPage />;
+    return currentUser ? <HomePage /> : <LandingPage />;
   };
 
   const resolvedPublicPage = renderPublicPage();
-  if (!currentUser && resolvedPublicPage.type === AuthLandingPage) {
-    return <AuthLandingPage />;
-  }
 
   return (
     <>
