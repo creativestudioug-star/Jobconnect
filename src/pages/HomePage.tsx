@@ -247,7 +247,7 @@ export const HomePage: React.FC = () => {
       {!isLargeDesktop && mobileTopAd && (
         <section
           aria-label="Sponsored top advertisement"
-          className="bg-[#F3F6F8] pt-5 px-4 sm:px-6 lg:px-8"
+          className="bg-[#F3F6F8] pt-3 sm:pt-5 px-3 sm:px-6 lg:px-8"
         >
           <div className="max-w-7xl mx-auto">
             <ManagedBannerAd
@@ -255,6 +255,7 @@ export const HomePage: React.FC = () => {
               device={adDevice}
               currentPath={adCurrentPath}
               variant="banner"
+              compactMobile={true}
               autoPlayVideo={true}
               loopVideo={bannerAds.length <= 1}
               onVideoEnded={handleAdvanceAd}
@@ -425,7 +426,7 @@ export const HomePage: React.FC = () => {
               {dataLoading && jobs.length === 0 ? (
                 <div
                   role="status"
-                  className="grid grid-cols-1 @md:grid-cols-2 @4xl:grid-cols-3 gap-5"
+                  className="grid grid-cols-1 @[34rem]:grid-cols-2 @[56rem]:grid-cols-3 gap-5"
                   aria-busy="true"
                   aria-label="Loading vacancies"
                 >
@@ -519,7 +520,7 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 @md:grid-cols-2 @4xl:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 @[34rem]:grid-cols-2 @[56rem]:grid-cols-3 gap-5">
                   {displayedJobs.map((job) => (
                     <JobCard
                       key={job.id}

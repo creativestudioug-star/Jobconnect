@@ -17,6 +17,7 @@ interface AdVideoPlayerProps {
   loop?: boolean;
   playbackPriority?: 'popup' | 'banner';
   variant?: 'popup' | 'banner' | 'rail';
+  compactMobile?: boolean;
   isPreview?: boolean;
   onVideoEnded?: () => void;
 }
@@ -30,6 +31,7 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
   loop = false,
   playbackPriority = 'banner',
   variant = 'popup',
+  compactMobile = false,
   isPreview = false,
   onVideoEnded,
 }) => {
@@ -182,9 +184,13 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
         ? isPortrait
           ? 'w-full aspect-[3/4] max-h-[280px]'
           : 'w-full aspect-[4/3]'
-        : isPortrait
-          ? 'w-full h-[210px] sm:h-[180px]'
-          : 'w-full aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[148px]';
+        : compactMobile
+          ? isPortrait
+            ? 'w-full h-full min-h-[88px] sm:h-[180px]'
+            : 'w-full h-full min-h-[88px] sm:min-h-[148px]'
+          : isPortrait
+            ? 'w-full h-[210px] sm:h-[180px]'
+            : 'w-full aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[148px]';
 
   return (
     <div
@@ -198,18 +204,18 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
               alt={`${title} — ${advertiserName}`}
               className="w-full h-full object-contain bg-[#00182D]"
             />
-            <div className="absolute inset-0 bg-[#00182D]/55 flex flex-col items-center justify-center gap-1.5 p-4 text-center text-white">
-              <Film className="w-7 h-7 text-[#00E879]" />
-              <p className="text-xs font-semibold">
+            <div className="absolute inset-0 bg-[#00182D]/55 flex flex-col items-center justify-center gap-1.5 p-2 sm:p-4 text-center text-white">
+              <Film className="w-5 h-5 sm:w-7 sm:h-7 text-[#00E879]" />
+              <p className={`${compactMobile ? 'hidden sm:block' : ''} text-xs font-semibold`}>
                 {isPreview ? 'Upload an MP4 or WebM video to preview playback' : 'Video ad loading...'}
               </p>
             </div>
           </div>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#00182D] to-[#032542] text-white p-5 text-center">
-            <Film className="w-8 h-8 text-[#00E879]" />
-            <p className="text-sm font-semibold">{advertiserName}</p>
-            <p className="text-xs text-slate-300">
+          <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 sm:gap-2 bg-gradient-to-br from-[#00182D] to-[#032542] text-white p-2 sm:p-5 text-center">
+            <Film className="w-5 h-5 sm:w-8 sm:h-8 text-[#00E879]" />
+            <p className={`${compactMobile ? 'hidden sm:block' : ''} text-sm font-semibold`}>{advertiserName}</p>
+            <p className={`${compactMobile ? 'hidden sm:block' : ''} text-xs text-slate-300`}>
               {isPreview ? 'Upload an MP4 or WebM video to preview playback' : 'Video playback unavailable'}
             </p>
           </div>
@@ -222,16 +228,16 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
               alt={`${title} — ${advertiserName}`}
               className="w-full h-full object-contain bg-[#00182D]"
             />
-            <div className="absolute inset-0 bg-[#00182D]/60 flex flex-col items-center justify-center gap-1.5 p-4 text-center text-white">
-              <Film className="w-7 h-7 text-[#00E879]" />
-              <p className="text-xs font-semibold">Video unavailable · Tap to open offer</p>
+            <div className="absolute inset-0 bg-[#00182D]/60 flex flex-col items-center justify-center gap-1.5 p-2 sm:p-4 text-center text-white">
+              <Film className="w-5 h-5 sm:w-7 sm:h-7 text-[#00E879]" />
+              <p className={`${compactMobile ? 'hidden sm:block' : ''} text-xs font-semibold`}>Video unavailable · Tap to open offer</p>
             </div>
           </div>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#00182D] to-[#032542] text-white p-5 text-center">
-            <Film className="w-8 h-8 text-[#00E879]" />
-            <p className="text-sm font-semibold">{advertiserName}</p>
-            <p className="text-xs text-slate-300">Video playback unavailable · Tap to learn more</p>
+          <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 sm:gap-2 bg-gradient-to-br from-[#00182D] to-[#032542] text-white p-2 sm:p-5 text-center">
+            <Film className="w-5 h-5 sm:w-8 sm:h-8 text-[#00E879]" />
+            <p className={`${compactMobile ? 'hidden sm:block' : ''} text-sm font-semibold`}>{advertiserName}</p>
+            <p className={`${compactMobile ? 'hidden sm:block' : ''} text-xs text-slate-300`}>Video playback unavailable · Tap to learn more</p>
           </div>
         )
       ) : (
@@ -273,7 +279,7 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
               setIsLoading(false);
               setVideoFailed(true);
             }}
-            className="w-full h-full object-contain bg-[#00182D]"
+            className={`w-full h-full ${compactMobile ? 'object-cover sm:object-contain' : 'object-contain'} bg-[#00182D]`}
           />
 
           {/* Buffering / Loading Indicator */}
@@ -283,41 +289,53 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
               className="absolute inset-0 flex items-center justify-center bg-[#00182D]/45 pointer-events-none"
               aria-label="Loading video"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#00182D]/90 text-white text-xs font-semibold border border-white/15">
+              <div className="inline-flex items-center gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-[#00182D]/90 text-white text-xs font-semibold border border-white/15">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00E879]" />
-                <span>Loading video...</span>
+                <span className={compactMobile ? 'hidden sm:inline' : ''}>Loading video...</span>
               </div>
             </div>
           )}
 
           {/* Isolated Video Controls (Play/Pause & Mute/Unmute) — Never trigger parent ad link */}
           <div
-            className={`absolute z-20 flex items-center gap-1.5 ${
-              variant === 'rail' ? 'bottom-2 right-2' : 'bottom-2.5 right-2.5'
+            className={`absolute z-20 flex items-center ${
+              variant === 'rail'
+                ? 'bottom-2 right-2 gap-1.5'
+                : compactMobile
+                  ? 'bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 gap-1 sm:gap-1.5'
+                  : 'bottom-2.5 right-2.5 gap-1.5'
             }`}
           >
             <button
               type="button"
               onClick={handleTogglePlay}
               aria-label={hasEnded ? 'Replay video' : isPlaying ? 'Pause video' : 'Play video'}
-              className={`inline-flex items-center justify-center gap-1 min-h-[34px] min-w-[34px] rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer ${
-                variant === 'rail' ? 'px-2 py-1' : 'px-2.5 py-1'
+              className={`inline-flex items-center justify-center gap-1 rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer ${
+                variant === 'rail'
+                  ? 'min-h-[34px] min-w-[34px] px-2 py-1'
+                  : compactMobile
+                    ? 'min-h-[28px] min-w-[28px] sm:min-h-[34px] sm:min-w-[34px] px-1.5 sm:px-2.5 py-1'
+                    : 'min-h-[34px] min-w-[34px] px-2.5 py-1'
               }`}
             >
               {hasEnded ? (
                 <>
-                  <RotateCcw className="w-3.5 h-3.5 text-[#00E879]" />
-                  {variant !== 'rail' && <span>Replay</span>}
+                  <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00E879]" />
+                  {variant !== 'rail' && (
+                    <span className={compactMobile ? 'hidden sm:inline' : ''}>Replay</span>
+                  )}
                 </>
               ) : isPlaying ? (
                 <>
-                  <Pause className="w-3.5 h-3.5" />
+                  <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   {variant !== 'rail' && <span className="hidden sm:inline">Pause</span>}
                 </>
               ) : (
                 <>
-                  <Play className="w-3.5 h-3.5 text-[#00E879]" />
-                  {variant !== 'rail' && <span>Play</span>}
+                  <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00E879]" />
+                  {variant !== 'rail' && (
+                    <span className={compactMobile ? 'hidden sm:inline' : ''}>Play</span>
+                  )}
                 </>
               )}
             </button>
@@ -327,19 +345,27 @@ export const AdVideoPlayer: React.FC<AdVideoPlayerProps> = ({
               onClick={handleToggleMute}
               aria-label={isMuted ? 'Unmute video sound' : 'Mute video sound'}
               aria-pressed={!isMuted}
-              className={`inline-flex items-center justify-center gap-1 min-h-[34px] min-w-[34px] rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer ${
-                variant === 'rail' ? 'px-2 py-1' : 'px-2.5 py-1'
+              className={`inline-flex items-center justify-center gap-1 rounded-lg bg-[#00182D]/85 hover:bg-[#00182D] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-xs transition-colors cursor-pointer ${
+                variant === 'rail'
+                  ? 'min-h-[34px] min-w-[34px] px-2 py-1'
+                  : compactMobile
+                    ? 'min-h-[28px] min-w-[28px] sm:min-h-[34px] sm:min-w-[34px] px-1.5 sm:px-2.5 py-1'
+                    : 'min-h-[34px] min-w-[34px] px-2.5 py-1'
               }`}
             >
               {isMuted ? (
                 <>
-                  <VolumeX className="w-3.5 h-3.5 text-slate-300" />
-                  {variant !== 'rail' && <span>Unmute</span>}
+                  <VolumeX className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-300" />
+                  {variant !== 'rail' && (
+                    <span className={compactMobile ? 'hidden sm:inline' : ''}>Unmute</span>
+                  )}
                 </>
               ) : (
                 <>
-                  <Volume2 className="w-3.5 h-3.5 text-[#00E879]" />
-                  {variant !== 'rail' && <span>Sound On</span>}
+                  <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00E879]" />
+                  {variant !== 'rail' && (
+                    <span className={compactMobile ? 'hidden sm:inline' : ''}>Sound On</span>
+                  )}
                 </>
               )}
             </button>

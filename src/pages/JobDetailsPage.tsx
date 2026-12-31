@@ -218,7 +218,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                   </div>
                 </div>
 
-                <div className="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mt-5 pt-5 border-t border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="w-4 h-4 text-slate-400" />
@@ -243,44 +243,44 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full xl:w-auto shrink-0">
                     <a
                       href={whatsAppShareUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-lg border border-slate-200 text-[#00182D] hover:bg-[#E8FBF2] hover:border-[#047857]/40 hover:text-[#047857] text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] whitespace-nowrap"
+                      className="justify-center px-3.5 py-2.5 rounded-lg border border-slate-200 text-[#00182D] hover:bg-[#E8FBF2] hover:border-[#047857]/40 hover:text-[#047857] text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] whitespace-nowrap"
                     >
-                      <Share2 className="w-4 h-4" aria-hidden="true" />
+                      <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>WhatsApp</span>
                     </a>
 
                     <button
                       type="button"
                       onClick={() => toggleSaveJob(job.id)}
-                      className={`flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] whitespace-nowrap ${
+                      className={`justify-center px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] whitespace-nowrap ${
                         isSaved
                           ? 'border-[#047857] bg-[#E8FBF2] text-[#047857]'
                           : 'border-slate-200 text-[#00182D] hover:bg-[#EAF0F4]'
                       }`}
                     >
-                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-                      {isSaved ? 'Saved' : 'Save Job'}
+                      <Bookmark className={`w-4 h-4 shrink-0 ${isSaved ? 'fill-current' : ''}`} />
+                      <span>{isSaved ? 'Saved' : 'Save Job'}</span>
                     </button>
 
                     {existingApplication ? (
                       <button
                         type="button"
                         onClick={() => navigate('/applications')}
-                        className="flex-1 sm:flex-none justify-center px-5 py-2.5 rounded-lg bg-[#E8FBF2] text-[#047857] text-sm font-semibold inline-flex items-center gap-2 min-h-[44px] whitespace-nowrap"
+                        className="col-span-2 sm:col-span-1 justify-center px-5 py-2.5 rounded-lg bg-[#E8FBF2] text-[#047857] text-sm font-semibold inline-flex items-center gap-2 min-h-[44px] whitespace-nowrap"
                       >
-                        <CheckCircle2 className="w-4 h-4" />
-                        Application Submitted
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Application Submitted</span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setApplyTarget(job)}
-                        className="flex-1 sm:flex-none justify-center px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors min-h-[44px] whitespace-nowrap"
+                        className="col-span-2 sm:col-span-1 justify-center px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors min-h-[44px] whitespace-nowrap"
                       >
                         Apply Now
                       </button>

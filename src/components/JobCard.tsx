@@ -248,15 +248,15 @@ export const JobCard: React.FC<JobCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-2 shrink-0 pt-2 md:pt-0">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 shrink-0 pt-2 md:pt-0">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handleToggleSave}
               aria-label={isSaved ? 'Remove job from saved' : 'Save job'}
               aria-pressed={isSaved}
               title={isSaved ? 'Saved' : 'Save job'}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
                 isSaved
                   ? 'bg-[#E8FBF2] text-[#047857]'
                   : 'text-slate-400 hover:bg-slate-100 hover:text-[#00182D]'
@@ -275,7 +275,7 @@ export const JobCard: React.FC<JobCardProps> = ({
               onClick={(e) => e.stopPropagation()}
               aria-label={`Share ${job.title} on WhatsApp`}
               title="Share on WhatsApp"
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:bg-[#E8FBF2] hover:text-[#047857] transition-colors shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-slate-400 hover:bg-[#E8FBF2] hover:text-[#047857] transition-colors shrink-0"
             >
               <Share2 className="w-[18px] h-[18px]" aria-hidden="true" />
             </a>
@@ -284,7 +284,7 @@ export const JobCard: React.FC<JobCardProps> = ({
           <button
             type="button"
             onClick={() => (onApplyClick ? onApplyClick(job) : handleOpenJob())}
-            className="px-4 py-2.5 rounded-xl bg-[#00182D] hover:bg-[#032542] text-white text-[13.5px] font-semibold inline-flex items-center gap-2 shadow-[0_4px_12px_rgba(0,24,45,0.16)] transition-colors whitespace-nowrap shrink-0 min-h-[42px]"
+            className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#00182D] hover:bg-[#032542] text-white text-[13px] sm:text-[13.5px] font-semibold inline-flex items-center gap-1.5 sm:gap-2 shadow-[0_4px_12px_rgba(0,24,45,0.16)] transition-colors whitespace-nowrap shrink-0 min-h-[40px] sm:min-h-[42px]"
           >
             <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{onApplyClick ? 'Quick Apply' : 'View Details'}</span>
@@ -343,15 +343,15 @@ export const JobCard: React.FC<JobCardProps> = ({
       </div>
 
       {/* 3. Card Footer: Save + WhatsApp Share + Bottom-Right Action */}
-      <div className="mt-5 pt-1 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
+      <div className="mt-5 pt-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={handleToggleSave}
             aria-label={isSaved ? 'Remove job from saved' : 'Save job'}
             aria-pressed={isSaved}
             title={isSaved ? 'Saved' : 'Save job'}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
               isSaved
                 ? 'bg-[#E8FBF2] text-[#047857]'
                 : 'text-slate-400 hover:bg-slate-100 hover:text-[#00182D]'
@@ -370,7 +370,7 @@ export const JobCard: React.FC<JobCardProps> = ({
             onClick={(e) => e.stopPropagation()}
             aria-label={`Share ${job.title} on WhatsApp`}
             title="Share on WhatsApp"
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:bg-[#E8FBF2] hover:text-[#047857] transition-colors shrink-0"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-slate-400 hover:bg-[#E8FBF2] hover:text-[#047857] transition-colors shrink-0"
           >
             <Share2 className="w-[18px] h-[18px]" aria-hidden="true" />
           </a>
@@ -379,7 +379,7 @@ export const JobCard: React.FC<JobCardProps> = ({
         <button
           type="button"
           onClick={handleOpenJob}
-          className="ml-auto px-4 py-2.5 rounded-xl bg-[#00182D] hover:bg-[#032542] text-white text-[13.5px] font-semibold inline-flex items-center gap-2 shadow-[0_4px_12px_rgba(0,24,45,0.16)] transition-colors whitespace-nowrap shrink-0 min-h-[42px]"
+          className="ml-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#00182D] hover:bg-[#032542] text-white text-[13px] sm:text-[13.5px] font-semibold inline-flex items-center gap-1.5 sm:gap-2 shadow-[0_4px_12px_rgba(0,24,45,0.16)] transition-colors whitespace-nowrap shrink-0 min-h-[40px] sm:min-h-[42px]"
         >
           <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>View Details</span>

@@ -172,10 +172,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
           type="button"
           onClick={() => void refreshData()}
           disabled={dataLoading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-xs sm:text-sm font-semibold text-[#102A43] whitespace-nowrap shrink-0"
+          aria-label="Refresh data"
+          title="Refresh Data"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[38px] min-w-[38px] sm:min-h-[40px] px-2.5 sm:px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-xs sm:text-sm font-semibold text-[#102A43] whitespace-nowrap shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
-          Refresh Data
+          <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${dataLoading ? 'animate-spin' : ''}`} />
+          <span className="hidden sm:inline">Refresh Data</span>
         </button>
       }
     >
@@ -693,7 +695,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialTab = 'ov
                   <p className="text-xs text-slate-500">Reported by: {rep.reportedByEmail}</p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {rep.status === 'open' ? (
                     <>
                       <button

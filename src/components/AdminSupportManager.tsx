@@ -406,7 +406,7 @@ export const AdminSupportManager: React.FC = () => {
                       </select>
 
                       {confirmDeleteId === selectedTicket.id ? (
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => void handleDelete(selectedTicket.id)}

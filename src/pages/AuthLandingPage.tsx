@@ -43,28 +43,28 @@ export const AuthLandingPage: React.FC = () => {
       </a>
       {/* Minimal SaaS Header */}
       <header className="bg-white/90 backdrop-blur-xs border-b border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex items-center gap-2.5 text-left shrink-0 min-h-[44px]"
+            className="flex items-center gap-1.5 sm:gap-2.5 text-left min-w-0 shrink min-h-[40px]"
           >
-            <BrandMark className="w-8 h-8" />
-            <BrandWordmark variant="dark" className="text-lg" />
+            <BrandMark className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+            <BrandWordmark variant="dark" className="text-[15px] sm:text-lg truncate" />
           </button>
 
-          <nav className="flex items-center gap-2 sm:gap-5" aria-label="Primary links">
+          <nav className="flex items-center gap-1.5 sm:gap-4 shrink-0" aria-label="Primary links">
             <button
               type="button"
               onClick={() => navigate('/jobs')}
-              className="px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px]"
+              className="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-medium text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px] whitespace-nowrap"
             >
               Find Jobs
             </button>
             <button
               type="button"
               onClick={() => navigate('/companies')}
-              className="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-medium text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px]"
+              className="hidden sm:inline-flex items-center px-2.5 py-2 text-sm font-medium text-slate-600 hover:text-[#00182D] transition-colors min-h-[44px] whitespace-nowrap"
             >
               Companies
             </button>
@@ -73,7 +73,7 @@ export const AuthLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={handleSignIn}
-              className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:border-[#00182D] text-xs sm:text-sm font-semibold text-[#00182D] transition-colors min-h-[44px]"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-slate-300 bg-white hover:border-[#00182D] text-xs sm:text-sm font-semibold text-[#00182D] transition-colors min-h-[38px] sm:min-h-[44px] whitespace-nowrap shrink-0 inline-flex items-center justify-center"
             >
               Sign In
             </button>
@@ -238,7 +238,7 @@ export const AuthLandingPage: React.FC = () => {
 
       {/* Minimal Footer */}
       <footer className="py-5 px-4 sm:px-6 border-t border-slate-200/70 bg-white/60">
-        <div className="max-w-4xl mx-auto flex items-center justify-center gap-6 text-xs text-slate-500 font-medium">
+        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 font-medium">
           <button
             type="button"
             onClick={() => navigate('/jobs')}

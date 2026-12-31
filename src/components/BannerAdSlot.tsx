@@ -49,6 +49,7 @@ function writeBannerCycleState(state: BannerCycleState): void {
 interface BannerAdCardProps {
   ad: Advertisement;
   variant?: 'banner' | 'rail';
+  compactMobile?: boolean;
   isPreview?: boolean;
   loopVideo?: boolean;
   autoPlayVideo?: boolean;
@@ -59,6 +60,7 @@ interface BannerAdCardProps {
 export const BannerAdCard: React.FC<BannerAdCardProps> = ({
   ad,
   variant = 'banner',
+  compactMobile = false,
   isPreview = false,
   loopVideo = false,
   autoPlayVideo = true,
@@ -165,9 +167,15 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
 
   return (
     <div className="relative group w-full bg-white rounded-xl border border-slate-200/90 hover:border-[#00E879] shadow-xs hover:shadow-md transition-all overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-stretch">
+      <div className={compactMobile ? 'flex flex-row items-stretch' : 'flex flex-col sm:flex-row sm:items-stretch'}>
         {/* Media Slot: Live HTML5 Video Player (with isolated z-20 controls) or Image */}
-        <div className="w-full sm:w-56 md:w-68 bg-[#00182D] overflow-hidden shrink-0">
+        <div
+          className={
+            compactMobile
+              ? 'w-24 min-[360px]:w-28 sm:w-56 md:w-68 bg-[#00182D] overflow-hidden shrink-0'
+              : 'w-full sm:w-56 md:w-68 bg-[#00182D] overflow-hidden shrink-0'
+          }
+        >
           {resolvedMediaType === 'video' ? (
             <AdVideoPlayer
               src={ad.imageUrl}
@@ -178,11 +186,18 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
               loop={loopVideo || isPreview}
               playbackPriority="banner"
               variant="banner"
+              compactMobile={compactMobile}
               isPreview={isPreview}
               onVideoEnded={onVideoEnded}
             />
           ) : (
-            <div className="w-full aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[140px]">
+            <div
+              className={
+                compactMobile
+                  ? 'w-full h-full min-h-[88px] sm:min-h-[140px]'
+                  : 'w-full aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-[140px]'
+              }
+            >
               <ResilientImage
                 src={ad.imageUrl}
                 alt={`${ad.title} — ${ad.advertiserName}`}
@@ -200,30 +215,66 @@ export const BannerAdCard: React.FC<BannerAdCardProps> = ({
           rel={isPreview ? undefined : 'noopener noreferrer sponsored'}
           onClick={handleLinkClick}
           aria-label={`${ad.title} — Sponsored by ${ad.advertiserName}. ${ad.ctaLabel || 'Learn More'}`}
-          className="flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#047857] after:absolute after:inset-0 after:z-10"
+          className={
+            compactMobile
+              ? 'flex-1 min-w-0 p-2.5 sm:p-5 flex flex-col justify-between gap-1.5 sm:gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#047857] after:absolute after:inset-0 after:z-10'
+              : 'flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#047857] after:absolute after:inset-0 after:z-10'
+          }
         >
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center gap-2 text-[11px] min-w-0">
-              <span className="font-semibold uppercase tracking-wider text-[#00182D] bg-[#EAF0F4] px-2 py-0.5 rounded shrink-0">
+          <div className={compactMobile ? 'space-y-1 sm:space-y-1.5 min-w-0' : 'space-y-1.5 min-w-0'}>
+            <div className={compactMobile ? 'flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] min-w-0' : 'flex items-center gap-2 text-[11px] min-w-0'}>
+              <span
+                className={
+                  compactMobile
+                    ? 'font-semibold uppercase tracking-wider text-[#00182D] bg-[#EAF0F4] px-1.5 sm:px-2 py-0.5 rounded shrink-0'
+                    : 'font-semibold uppercase tracking-wider text-[#00182D] bg-[#EAF0F4] px-2 py-0.5 rounded shrink-0'
+                }
+              >
                 Sponsored
               </span>
               <span className="font-medium text-slate-600 truncate">{ad.advertiserName}</span>
             </div>
 
-            <h3 className="type-card-title text-base sm:text-[17px] text-[#00182D] group-hover:text-[#032542] transition-colors line-clamp-2">
+            <h3
+              className={
+                compactMobile
+                  ? 'type-card-title text-[13px] sm:text-[17px] leading-snug text-[#00182D] group-hover:text-[#032542] transition-colors line-clamp-1 sm:line-clamp-2'
+                  : 'type-card-title text-base sm:text-[17px] text-[#00182D] group-hover:text-[#032542] transition-colors line-clamp-2'
+              }
+            >
               {ad.title}
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+            <p
+              className={
+                compactMobile
+                  ? 'hidden sm:block text-sm text-slate-600 leading-relaxed line-clamp-2'
+                  : 'text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2'
+              }
+            >
               {ad.description}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <span className="text-xs text-slate-500 truncate">{destinationHost}</span>
-            <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0">
+          <div
+            className={
+              compactMobile
+                ? 'flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pt-1 sm:pt-2 sm:border-t sm:border-slate-100'
+                : 'flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100'
+            }
+          >
+            <span className={compactMobile ? 'hidden sm:inline text-xs text-slate-500 truncate' : 'text-xs text-slate-500 truncate'}>
+              {destinationHost}
+            </span>
+            <span
+              className={
+                compactMobile
+                  ? 'inline-flex items-center gap-1 sm:gap-1.5 min-h-[28px] sm:min-h-[38px] px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0'
+                  : 'inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-lg bg-[#00E879] group-hover:bg-[#00D16D] text-[#00182D] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0'
+              }
+            >
               <span>{ad.ctaLabel || 'Learn More'}</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <ArrowUpRight className={compactMobile ? 'w-3 h-3 sm:w-4 sm:h-4' : 'w-4 h-4'} />
             </span>
           </div>
         </a>
@@ -295,6 +346,7 @@ interface ManagedBannerAdProps {
   device: 'desktop' | 'mobile';
   currentPath: string;
   variant?: 'banner' | 'rail';
+  compactMobile?: boolean;
   autoPlayVideo?: boolean;
   loopVideo?: boolean;
   className?: string;
@@ -306,6 +358,7 @@ export const ManagedBannerAd: React.FC<ManagedBannerAdProps> = ({
   device,
   currentPath,
   variant = 'banner',
+  compactMobile = false,
   autoPlayVideo = true,
   loopVideo = true,
   className = '',
@@ -327,6 +380,7 @@ export const ManagedBannerAd: React.FC<ManagedBannerAdProps> = ({
       <BannerAdCard
         ad={ad}
         variant={variant}
+        compactMobile={compactMobile}
         autoPlayVideo={autoPlayVideo}
         loopVideo={loopVideo}
         onVideoEnded={onVideoEnded}

@@ -1523,7 +1523,7 @@ export const EmployerDashboard: React.FC<EmployerDashboardProps> = ({ initialTab
 
               {postError && <p className="text-xs font-medium text-red-600">{postError}</p>}
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setActiveTab('vacancies')}

@@ -31,20 +31,20 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/90">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-2 md:gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-2 md:gap-4 lg:gap-8">
         {/* Zone 1: Brand wordmark only, single line */}
         <button
           type="button"
           onClick={() => handleLinkClick('/')}
-          className="flex items-center gap-1.5 sm:gap-2.5 text-left whitespace-nowrap min-w-0 focus-visible:outline-none"
+          className="flex items-center gap-1.5 sm:gap-2.5 text-left whitespace-nowrap min-w-0 shrink focus-visible:outline-none"
         >
           <BrandMark className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-          <BrandWordmark variant="dark" className="text-base sm:text-xl truncate" />
+          <BrandWordmark variant="dark" className="text-[15px] sm:text-lg lg:text-xl truncate" />
         </button>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: concise single-line text nav links */}
         <nav
-          className="hidden md:flex items-center gap-7 type-nav text-slate-600"
+          className="hidden md:flex items-center md:gap-4 lg:gap-7 md:text-[13px] lg:text-sm type-nav text-slate-600 min-w-0"
           aria-label="Primary navigation"
         >
           {navLinks.map((item) => {
@@ -71,24 +71,24 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Zone 3: Install + Theme switch + 1 primary action */}
-        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+        <div className="hidden md:flex items-center md:gap-1.5 lg:gap-2.5 shrink-0">
           <PWAInstallButton variant="icon" />
           <ThemeToggle variant="icon" />
           <button
             type="button"
             onClick={() => handleLinkClick(getDashboardPath())}
-            className="px-5 py-2.5 rounded-lg type-btn text-white bg-[#00182D] hover:bg-[#032542] dark:bg-[#00E879] dark:text-[#00182D] dark:hover:bg-[#00D16D] transition-colors duration-150 whitespace-nowrap shrink-0 inline-flex items-center justify-center"
+            className="md:px-3.5 lg:px-5 md:py-2 lg:py-2.5 rounded-lg type-btn md:text-[13px] lg:text-sm text-white bg-[#00182D] hover:bg-[#032542] dark:bg-[#00E879] dark:text-[#00182D] dark:hover:bg-[#00D16D] transition-colors duration-150 whitespace-nowrap shrink-0 inline-flex items-center justify-center min-h-[40px]"
           >
             {currentUser ? 'My Dashboard' : 'Sign In'}
           </button>
         </div>
 
-        {/* Mobile quick Dashboard + theme + notifications + menu trigger */}
+        {/* Mobile quick Dashboard + notifications + menu trigger */}
         <div className="md:hidden flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => handleLinkClick(getDashboardPath())}
-            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#00182D] hover:bg-[#032542] dark:bg-[#00E879] dark:text-[#00182D] dark:hover:bg-[#00D16D] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center min-h-[36px]"
+            className="hidden min-[380px]:inline-flex px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#00182D] hover:bg-[#032542] dark:bg-[#00E879] dark:text-[#00182D] dark:hover:bg-[#00D16D] text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors items-center justify-center min-h-[36px]"
           >
             Dashboard
           </button>

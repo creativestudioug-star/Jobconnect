@@ -274,7 +274,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                 onClick={() => setNotifOpen((prev) => !prev)}
                 aria-label="Workspace notifications"
                 aria-expanded={notifOpen}
-                className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:text-[#00182D] hover:bg-slate-50 transition-colors"
+                className="relative min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:text-[#00182D] hover:bg-slate-50 transition-colors shrink-0"
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (

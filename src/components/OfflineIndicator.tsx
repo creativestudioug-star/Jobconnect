@@ -25,7 +25,7 @@ export const OfflineIndicator: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-[76px] md:bottom-4 left-4 right-4 sm:right-auto z-[70] inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl bg-[#00182D] text-white border border-amber-400/50 px-4 py-2.5 text-xs font-semibold shadow-lg"
+      className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] md:bottom-4 left-4 right-4 sm:right-auto z-[70] inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl bg-[#00182D] text-white border border-amber-400/50 px-4 py-2.5 text-xs font-semibold shadow-lg"
     >
       <WifiOff className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
       <span>You are offline — showing cached content where available.</span>

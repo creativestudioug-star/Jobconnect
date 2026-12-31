@@ -1372,7 +1372,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <label className="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#102A43] hover:bg-[#0B1F33] text-white text-xs font-semibold min-h-[40px]">
                       <Upload className="w-3.5 h-3.5" />
                       {uploadingCv ? 'Uploading...' : seekerProfile.cvFileName ? 'Replace' : 'Upload CV'}
@@ -2430,7 +2430,7 @@ export const SeekerDashboard: React.FC<SeekerDashboardProps> = ({ initialTab = '
                       <p className="text-xs text-red-800 font-medium">
                         Withdraw your application for {job?.title}? The employer will be notified.
                       </p>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
                           type="button"
                           disabled={withdrawingId === app.id}

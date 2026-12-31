@@ -57,7 +57,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           onClick={handleClick}
           aria-label={label}
           title={label}
-          className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-slate-200 text-[#00182D] hover:bg-[#EAF0F4] transition-colors shrink-0 ${className}`.trim()}
+          className={`min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-[40px] inline-flex items-center justify-center rounded-lg border border-slate-200 text-[#00182D] hover:bg-[#EAF0F4] transition-colors shrink-0 ${className}`.trim()}
         >
           <Download className="w-4 h-4" aria-hidden="true" />
         </button>
