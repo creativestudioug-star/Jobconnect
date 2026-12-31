@@ -117,6 +117,15 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
+                  onClick={() => navigate('/contact?topic=advertise')}
+                  className="hover:text-[#00E879] transition-colors text-slate-200"
+                >
+                  Advertise With Us
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => navigate('/login?role=employer')}
                   className="hover:text-[#00E879] transition-colors"
                 >

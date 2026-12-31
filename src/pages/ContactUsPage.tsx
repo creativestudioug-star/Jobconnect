@@ -5,18 +5,30 @@ import { BRAND } from '../config/brand';
 import { supportService } from '../services/supportService';
 
 export const ContactUsPage: React.FC = () => {
-  const { currentUser, pushToast, navigate } = useApp();
+  const { currentPath, currentUser, pushToast, navigate } = useApp();
+  const isAdvertiseQuery = /(?:^|[?&])topic=advertise(?:&|$)/i.test(currentPath.split('?')[1] ? `?${currentPath.split('?')[1]}` : '');
+
   const [name, setName] = useState(currentUser?.fullName || '');
   const [email, setEmail] = useState(currentUser?.email || '');
   const [topic, setTopic] = useState(
-    currentUser?.role === 'employer'
-      ? 'Employer Verification & Hiring Plans'
-      : 'Job Seeker Support'
+    isAdvertiseQuery
+      ? 'Advertise with Us'
+      : currentUser?.role === 'employer'
+        ? 'Employer Verification & Hiring Plans'
+        : 'Job Seeker Support'
   );
+  const [companyName, setCompanyName] = useState('');
+  const [adPlacement, setAdPlacement] = useState('Full Campaign Package (Banners + Side Rails)');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAdvertiseQuery) {
+      setTopic('Advertise with Us');
+    }
+  }, [isAdvertiseQuery]);
 
   useEffect(() => {
     if (currentUser) {
@@ -44,12 +56,24 @@ export const ContactUsPage: React.FC = () => {
     setErrors({});
     setSubmitting(true);
     try {
+      const formattedMessage =
+        topic === 'Advertise with Us'
+          ? [
+              companyName.trim() ? `Brand / Company: ${companyName.trim()}` : '',
+              `Preferred Ad Format: ${adPlacement}`,
+              '',
+              message.trim(),
+            ]
+              .filter(Boolean)
+              .join('\n')
+          : message.trim();
+
       const ticket = await supportService.createTicket({
         userId: currentUser?.id,
         name: name.trim(),
         email: email.trim(),
         topic,
-        message: message.trim(),
+        message: formattedMessage,
       });
       setSubmittedRef(ticket.ticketReference);
       pushToast(
@@ -233,14 +257,64 @@ export const ContactUsPage: React.FC = () => {
                   >
                     <option value="Job Seeker Support">Job Seeker Support</option>
                     <option value="Employer Verification & Hiring Plans">
-                      Employer Verification & Hiring Plans
+                      Employer Verification &amp; Hiring Plans
                     </option>
+                    <option value="Advertise with Us">Advertise with Us</option>
                     <option value="Report a Listing / Trust & Safety">
-                      Report a Listing / Trust & Safety
+                      Report a Listing / Trust &amp; Safety
                     </option>
-                    <option value="Partnerships & Press">Partnerships & Press</option>
+                    <option value="Partnerships & Press">Partnerships &amp; Press</option>
                   </select>
                 </div>
+
+                {topic === 'Advertise with Us' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-[#F3F6F8] border border-slate-200/80 p-4">
+                    <div>
+                      <label
+                        htmlFor="contact-company"
+                        className="block type-label text-[#00182D] mb-1.5"
+                      >
+                        Company or Brand Name
+                      </label>
+                      <input
+                        id="contact-company"
+                        type="text"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        placeholder="e.g. Kampala Motors Ltd"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-ad-format"
+                        className="block type-label text-[#00182D] mb-1.5"
+                      >
+                        Preferred Ad Format
+                      </label>
+                      <select
+                        id="contact-ad-format"
+                        value={adPlacement}
+                        onChange={(e) => setAdPlacement(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#00182D] focus:border-[#00182D]"
+                      >
+                        <option value="Full Campaign Package (Banners + Side Rails)">
+                          Full Campaign Package (Banners + Side Rails)
+                        </option>
+                        <option value="Homepage Side Rails (Desktop)">
+                          Homepage Side Rails (Desktop)
+                        </option>
+                        <option value="Top & Bottom Banner (Mobile + Desktop)">
+                          Top &amp; Bottom Banner (Mobile + Desktop)
+                        </option>
+                        <option value="Pop-Up Overlay (10s Countdown)">
+                          Pop-Up Overlay (10s Countdown)
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                )}
 
                 <div>
                   <label

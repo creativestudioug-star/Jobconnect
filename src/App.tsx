@@ -1,33 +1,77 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastContainer } from './components/ToastContainer';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { AuthLandingPage } from './pages/AuthLandingPage';
 import { HomePage } from './pages/HomePage';
-import { BrowseJobsPage } from './pages/BrowseJobsPage';
-import { JobDetailsPage } from './pages/JobDetailsPage';
-import { BrowseCompaniesPage } from './pages/BrowseCompaniesPage';
-import { CompanyProfilePage } from './pages/CompanyProfilePage';
-import { CareerAdvicePage } from './pages/CareerAdvicePage';
-import { AboutUsPage } from './pages/AboutUsPage';
-import { ContactUsPage } from './pages/ContactUsPage';
-import {
-  EmployerRegisterPage,
-  ForgotPasswordPage,
-  LoginPage,
-  RegisterPage,
-  ResetPasswordPage,
-  SeekerRegisterPage,
-} from './pages/AuthPages';
-import { DocumentationPage } from './pages/DocumentationPage';
-import { SeekerDashboard } from './pages/SeekerDashboard';
-import { EmployerDashboard } from './pages/EmployerDashboard';
-import { AdminDashboard } from './pages/AdminDashboard';
 import { InterstitialAdManager } from './components/InterstitialAdManager';
 import { UserRole } from './types/database';
+
+const BrowseJobsPage = lazy(() =>
+  import('./pages/BrowseJobsPage').then((m) => ({ default: m.BrowseJobsPage }))
+);
+const JobDetailsPage = lazy(() =>
+  import('./pages/JobDetailsPage').then((m) => ({ default: m.JobDetailsPage }))
+);
+const BrowseCompaniesPage = lazy(() =>
+  import('./pages/BrowseCompaniesPage').then((m) => ({ default: m.BrowseCompaniesPage }))
+);
+const CompanyProfilePage = lazy(() =>
+  import('./pages/CompanyProfilePage').then((m) => ({ default: m.CompanyProfilePage }))
+);
+const CareerAdvicePage = lazy(() =>
+  import('./pages/CareerAdvicePage').then((m) => ({ default: m.CareerAdvicePage }))
+);
+const AboutUsPage = lazy(() =>
+  import('./pages/AboutUsPage').then((m) => ({ default: m.AboutUsPage }))
+);
+const ContactUsPage = lazy(() =>
+  import('./pages/ContactUsPage').then((m) => ({ default: m.ContactUsPage }))
+);
+const DocumentationPage = lazy(() =>
+  import('./pages/DocumentationPage').then((m) => ({ default: m.DocumentationPage }))
+);
+const SeekerDashboard = lazy(() =>
+  import('./pages/SeekerDashboard').then((m) => ({ default: m.SeekerDashboard }))
+);
+const EmployerDashboard = lazy(() =>
+  import('./pages/EmployerDashboard').then((m) => ({ default: m.EmployerDashboard }))
+);
+const AdminDashboard = lazy(() =>
+  import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const LoginPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage }))
+);
+const SeekerRegisterPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.SeekerRegisterPage }))
+);
+const EmployerRegisterPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.EmployerRegisterPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage }))
+);
+
+const RouteFallback: React.FC = () => (
+  <div
+    role="status"
+    aria-label="Loading page"
+    className="min-h-[50dvh] flex items-center justify-center bg-[#F3F6F8] px-4"
+  >
+    <div className="w-8 h-8 rounded-full border-2 border-slate-300 border-t-[#047857] animate-spin" />
+  </div>
+);
 
 const ProtectedWorkspace: React.FC<{
   allowedRole: UserRole;
@@ -278,8 +322,11 @@ export default function App() {
   return (
     <ThemeProvider>
       <AppProvider>
-        <AppRouter />
+        <Suspense fallback={<RouteFallback />}>
+          <AppRouter />
+        </Suspense>
         <InterstitialAdManager />
+        <OfflineIndicator />
         <ToastContainer />
       </AppProvider>
     </ThemeProvider>

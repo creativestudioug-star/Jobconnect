@@ -27,6 +27,10 @@ const QUICK_REPLIES = [
     label: 'Listing Review',
     text: 'We take trust and safety seriously. Our moderation team is reviewing the reported listing and will take appropriate action right away.',
   },
+  {
+    label: 'Advertising Inquiry',
+    text: 'Thank you for your interest in advertising on JobConnect256. We offer homepage banner, side-rail, and pop-up placements targeted across Uganda. Please share your preferred dates and artwork format so we can send you our rate card.',
+  },
 ];
 
 function formatDateTime(iso: string): string {
@@ -153,13 +157,29 @@ export const AdminSupportManager: React.FC = () => {
         ticketReference: selectedTicket.ticketReference,
       });
 
+      const emailResult = await supportService.sendReplyEmail({
+        ticketId: selectedTicket.id,
+        replyMessage: replyText.trim(),
+        adminName: currentUser?.fullName || 'Support Team',
+      });
+
       setReplyText('');
       if (updated) {
         setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       } else {
         await loadTickets();
       }
-      pushToast('Reply sent', `Response recorded for ${selectedTicket.ticketReference}.`);
+      if (emailResult.sent) {
+        pushToast(
+          'Reply sent & emailed',
+          `Response saved and emailed to ${selectedTicket.email}.`
+        );
+      } else {
+        pushToast(
+          'Reply saved in app',
+          `Response recorded for ${selectedTicket.ticketReference}. Email delivery skipped until Resend is configured.`
+        );
+      }
     } catch (err) {
       pushToast(
         'Could not send reply',

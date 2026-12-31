@@ -452,4 +452,42 @@ export const supportService = {
     writeLocalTickets(tickets);
     emitSupportUpdated();
   },
+
+  async sendReplyEmail(params: {
+    ticketId: string;
+    replyMessage: string;
+    adminName?: string;
+  }): Promise<{ sent: boolean; reason?: string }> {
+    if (!supabase || !isSupabaseConfigured) {
+      return { sent: false, reason: 'Supabase is not configured.' };
+    }
+    try {
+      const { data, error } = await supabase.functions.invoke('send-support-reply-email', {
+        body: {
+          ticketId: params.ticketId,
+          replyMessage: params.replyMessage,
+          adminName: params.adminName,
+        },
+      });
+      if (error) {
+        return {
+          sent: false,
+          reason: error.message || 'Email function unavailable.',
+        };
+      }
+      const payload = (data || {}) as { ok?: boolean; reason?: string; error?: string };
+      if (payload.ok) {
+        return { sent: true };
+      }
+      return {
+        sent: false,
+        reason: payload.reason || payload.error || 'Email delivery not configured.',
+      };
+    } catch (err) {
+      return {
+        sent: false,
+        reason: err instanceof Error ? err.message : 'Email delivery unavailable.',
+      };
+    }
+  },
 };

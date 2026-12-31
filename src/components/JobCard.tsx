@@ -19,6 +19,7 @@ import {
   Plane,
   Radio,
   Scale,
+  Share2,
   ShieldCheck,
   ShoppingBag,
   Sprout,
@@ -31,6 +32,7 @@ import {
 } from 'lucide-react';
 import { Company, EmploymentType, JobListing } from '../types/database';
 import { useApp } from '../context/AppContext';
+import { buildWhatsAppJobShareLink } from '../utils/whatsapp';
 
 interface JobCardProps {
   job: JobListing;
@@ -154,6 +156,8 @@ function getCategoryIcon(categoryText: string) {
 
 export const JobCard: React.FC<JobCardProps> = ({
   job,
+  company,
+  onApplyClick,
   variant = 'grid',
 }) => {
   const { navigate, savedJobIds, toggleSaveJob, resolveSectorForJob } = useApp();
@@ -179,6 +183,11 @@ export const JobCard: React.FC<JobCardProps> = ({
   const CategoryIcon = useMemo(
     () => getCategoryIcon(`${categoryLabel} ${job.subcategoryName || ''} ${job.title}`),
     [categoryLabel, job.subcategoryName, job.title]
+  );
+
+  const whatsAppShareUrl = useMemo(
+    () => buildWhatsAppJobShareLink(job, company),
+    [job, company]
   );
 
   const handleOpenJob = () => {
@@ -239,32 +248,46 @@ export const JobCard: React.FC<JobCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-3 shrink-0 pt-2 md:pt-0">
-          <button
-            type="button"
-            onClick={handleToggleSave}
-            aria-label={isSaved ? 'Remove job from saved' : 'Save job'}
-            aria-pressed={isSaved}
-            title={isSaved ? 'Saved' : 'Save job'}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
-              isSaved
-                ? 'bg-[#E8FBF2] text-[#047857]'
-                : 'text-slate-400 hover:bg-slate-100 hover:text-[#00182D]'
-            }`}
-          >
-            <Bookmark
-              className={`w-[18px] h-[18px] ${isSaved ? 'fill-current' : ''}`}
-              aria-hidden="true"
-            />
-          </button>
+        <div className="flex items-center justify-between md:justify-end gap-2 shrink-0 pt-2 md:pt-0">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleToggleSave}
+              aria-label={isSaved ? 'Remove job from saved' : 'Save job'}
+              aria-pressed={isSaved}
+              title={isSaved ? 'Saved' : 'Save job'}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
+                isSaved
+                  ? 'bg-[#E8FBF2] text-[#047857]'
+                  : 'text-slate-400 hover:bg-slate-100 hover:text-[#00182D]'
+              }`}
+            >
+              <Bookmark
+                className={`w-[18px] h-[18px] ${isSaved ? 'fill-current' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            <a
+              href={whatsAppShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              aria-label={`Share ${job.title} on WhatsApp`}
+              title="Share on WhatsApp"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:bg-[#E8FBF2] hover:text-[#047857] transition-colors shrink-0"
+            >
+              <Share2 className="w-[18px] h-[18px]" aria-hidden="true" />
+            </a>
+          </div>
 
           <button
             type="button"
-            onClick={handleOpenJob}
+            onClick={() => (onApplyClick ? onApplyClick(job) : handleOpenJob())}
             className="px-4 py-2.5 rounded-xl bg-[#00182D] hover:bg-[#032542] text-white text-[13.5px] font-semibold inline-flex items-center gap-2 shadow-[0_4px_12px_rgba(0,24,45,0.16)] transition-colors whitespace-nowrap shrink-0 min-h-[42px]"
           >
             <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>View Details</span>
+            <span>{onApplyClick ? 'Quick Apply' : 'View Details'}</span>
           </button>
         </div>
       </article>
@@ -319,25 +342,39 @@ export const JobCard: React.FC<JobCardProps> = ({
         </div>
       </div>
 
-      {/* 3. Card Footer: Save Job + Bottom-Right View Details Button */}
-      <div className="mt-5 pt-1 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={handleToggleSave}
-          aria-label={isSaved ? 'Remove job from saved' : 'Save job'}
-          aria-pressed={isSaved}
-          title={isSaved ? 'Saved' : 'Save job'}
-          className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
-            isSaved
-              ? 'bg-[#E8FBF2] text-[#047857]'
-              : 'text-slate-400 hover:bg-slate-100 hover:text-[#00182D]'
-          }`}
-        >
-          <Bookmark
-            className={`w-[18px] h-[18px] ${isSaved ? 'fill-current' : ''}`}
-            aria-hidden="true"
-          />
-        </button>
+      {/* 3. Card Footer: Save + WhatsApp Share + Bottom-Right Action */}
+      <div className="mt-5 pt-1 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleToggleSave}
+            aria-label={isSaved ? 'Remove job from saved' : 'Save job'}
+            aria-pressed={isSaved}
+            title={isSaved ? 'Saved' : 'Save job'}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
+              isSaved
+                ? 'bg-[#E8FBF2] text-[#047857]'
+                : 'text-slate-400 hover:bg-slate-100 hover:text-[#00182D]'
+            }`}
+          >
+            <Bookmark
+              className={`w-[18px] h-[18px] ${isSaved ? 'fill-current' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <a
+            href={whatsAppShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Share ${job.title} on WhatsApp`}
+            title="Share on WhatsApp"
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:bg-[#E8FBF2] hover:text-[#047857] transition-colors shrink-0"
+          >
+            <Share2 className="w-[18px] h-[18px]" aria-hidden="true" />
+          </a>
+        </div>
 
         <button
           type="button"

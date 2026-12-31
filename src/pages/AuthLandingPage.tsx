@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { BRAND } from '../config/brand';
 import { BrandMark, BrandWordmark } from '../components/BrandMark';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 
 type SelectedRole = 'job_seeker' | 'employer';
 
@@ -67,6 +68,7 @@ export const AuthLandingPage: React.FC = () => {
             >
               Companies
             </button>
+            <PWAInstallButton variant="icon" />
             <ThemeToggle variant="icon" />
             <button
               type="button"

@@ -3,6 +3,7 @@ import { Bell, Menu, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BrandMark, BrandWordmark } from './BrandMark';
 import { ThemeToggle } from './ThemeToggle';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export const Navbar: React.FC = () => {
   const { currentPath, navigate, currentUser, adminVerified, notifications } = useApp();
@@ -69,8 +70,9 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Zone 3: Theme switch + 1 primary action */}
+        {/* Zone 3: Install + Theme switch + 1 primary action */}
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <PWAInstallButton variant="icon" />
           <ThemeToggle variant="icon" />
           <button
             type="button"
@@ -137,7 +139,8 @@ export const Navbar: React.FC = () => {
               </button>
             );
           })}
-          <div className="pt-2 border-t border-slate-100">
+          <div className="pt-2 border-t border-slate-100 space-y-1">
+            <PWAInstallButton variant="menu-row" />
             <ThemeToggle variant="menu-row" />
           </div>
           <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">

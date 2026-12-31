@@ -8,6 +8,8 @@ import {
   Eye,
   Flag,
   MapPin,
+  MessageCircle,
+  Share2,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -16,6 +18,10 @@ import { CompanyLogo } from '../components/BrandMark';
 import { ApplyModal } from '../components/ApplyModal';
 import { JobCard } from '../components/JobCard';
 import { JobListing } from '../types/database';
+import {
+  buildWhatsAppDirectApplyLink,
+  buildWhatsAppJobShareLink,
+} from '../utils/whatsapp';
 
 interface JobDetailsPageProps {
   jobId: string;
@@ -101,6 +107,8 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
   const existingApplication = applications.find(
     (a) => a.jobId === job.id && Boolean(currentUser?.id) && a.seekerId === currentUser?.id
   );
+  const whatsAppShareUrl = buildWhatsAppJobShareLink(job, company);
+  const whatsAppQuickApplyUrl = buildWhatsAppDirectApplyLink(job, company);
 
   const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,10 +244,20 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                    <a
+                      href={whatsAppShareUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-lg border border-slate-200 text-[#00182D] hover:bg-[#E8FBF2] hover:border-[#047857]/40 hover:text-[#047857] text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] whitespace-nowrap"
+                    >
+                      <Share2 className="w-4 h-4" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+
                     <button
                       type="button"
                       onClick={() => toggleSaveJob(job.id)}
-                      className={`flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] ${
+                      className={`flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 transition-colors min-h-[44px] whitespace-nowrap ${
                         isSaved
                           ? 'border-[#047857] bg-[#E8FBF2] text-[#047857]'
                           : 'border-slate-200 text-[#00182D] hover:bg-[#EAF0F4]'
@@ -253,7 +271,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                       <button
                         type="button"
                         onClick={() => navigate('/applications')}
-                        className="flex-1 sm:flex-none justify-center px-5 py-2.5 rounded-lg bg-[#E8FBF2] text-[#047857] text-sm font-semibold inline-flex items-center gap-2 min-h-[44px]"
+                        className="flex-1 sm:flex-none justify-center px-5 py-2.5 rounded-lg bg-[#E8FBF2] text-[#047857] text-sm font-semibold inline-flex items-center gap-2 min-h-[44px] whitespace-nowrap"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         Application Submitted
@@ -262,7 +280,7 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                       <button
                         type="button"
                         onClick={() => setApplyTarget(job)}
-                        className="flex-1 sm:flex-none justify-center px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors min-h-[44px]"
+                        className="flex-1 sm:flex-none justify-center px-6 py-2.5 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors min-h-[44px] whitespace-nowrap"
                       >
                         Apply Now
                       </button>
@@ -386,15 +404,37 @@ export const JobDetailsPage: React.FC<JobDetailsPageProps> = ({ jobId }) => {
                     </div>
                   )}
                 </dl>
-                {!existingApplication && (
-                  <button
-                    type="button"
-                    onClick={() => setApplyTarget(job)}
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors"
+                <div className="space-y-2.5">
+                  {!existingApplication && (
+                    <button
+                      type="button"
+                      onClick={() => setApplyTarget(job)}
+                      className="w-full py-2.5 px-4 rounded-lg bg-[#00E879] hover:bg-[#00D16D] text-[#00182D] type-btn transition-colors min-h-[44px]"
+                    >
+                      Submit Application
+                    </button>
+                  )}
+                  {whatsAppQuickApplyUrl && (
+                    <a
+                      href={whatsAppQuickApplyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-2.5 px-4 rounded-lg bg-[#032542] hover:bg-white/15 border border-white/15 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                    >
+                      <MessageCircle className="w-4 h-4 text-[#00E879]" aria-hidden="true" />
+                      <span>Quick Apply via WhatsApp</span>
+                    </a>
+                  )}
+                  <a
+                    href={whatsAppShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2 px-4 rounded-lg border border-white/15 hover:border-[#00E879]/60 text-slate-200 hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors min-h-[40px]"
                   >
-                    Submit Application
-                  </button>
-                )}
+                    <Share2 className="w-3.5 h-3.5 text-[#00E879]" aria-hidden="true" />
+                    <span>Share Job on WhatsApp</span>
+                  </a>
+                </div>
               </div>
 
               {company && (
